@@ -537,3 +537,62 @@ delete from public.message_reactions a
 
 create unique index if not exists message_reactions_one_per_user_idx
   on public.message_reactions (message_id, user_id);
+
+alter table public.profiles add column if not exists is_verified boolean not null default false;
+
+drop policy if exists "Users can update their own profile" on public.profiles;
+drop policy if exists "Users can update own or verify profiles" on public.profiles;
+create policy "Users can update own or verify profiles"
+  on public.profiles for update
+  using (auth.uid() = id or auth.uid() = 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid)
+  with check (auth.uid() = id or auth.uid() = 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid);
+
+create or replace function public.enforce_profile_verified_permission()
+returns trigger as $$
+begin
+  if tg_op = 'INSERT' then
+    if coalesce(new.is_verified, false) = true
+       and auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid
+       and current_setting('role', true) <> 'service_role' then
+      raise exception 'unauthorized verified insert' using errcode = '42501';
+    end if;
+    return new;
+  end if;
+
+  if new.is_verified is distinct from old.is_verified then
+    if auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid
+       and current_setting('role', true) <> 'service_role' then
+      raise exception 'unauthorized verified update' using errcode = '42501';
+    end if;
+  end if;
+
+  if auth.uid() is distinct from old.id and current_setting('role', true) <> 'service_role' then
+    if (new.display_name is distinct from old.display_name)
+       or (new.username is distinct from old.username)
+       or (new.avatar_url is distinct from old.avatar_url)
+       or (new.email is distinct from old.email)
+       or (new.bio is distinct from old.bio)
+       or (new.banner_url is distinct from old.banner_url)
+       or (new.banner_dim is distinct from old.banner_dim)
+       or (new.song_url is distinct from old.song_url)
+       or (new.song_title is distinct from old.song_title)
+       or (new.last_seen is distinct from old.last_seen) then
+      raise exception 'cannot edit another user profile' using errcode = '42501';
+    end if;
+  end if;
+
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+drop trigger if exists check_profile_verified_permission on public.profiles;
+create trigger check_profile_verified_permission
+  before insert or update on public.profiles
+  for each row execute procedure public.enforce_profile_verified_permission();
+
+do $$
+begin
+  alter publication supabase_realtime add table public.profiles;
+exception
+  when duplicate_object then null;
+end $$;

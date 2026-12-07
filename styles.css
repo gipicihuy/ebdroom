@@ -308,6 +308,15 @@ html.has-session .login-screen{display:none!important}
 .presence-dot.inline{position:static;display:inline-block;width:8px;height:8px;border:0;margin-right:6px;vertical-align:middle}
 .users-row small.users-row-seen{font-family:inherit;letter-spacing:0;font-size:.74rem;color:var(--text-muted)}
 .users-row small.users-row-seen.online,.cover-seen.online{color:#3ddc84}
+.verified-badge{display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;flex-shrink:0;vertical-align:middle;line-height:1}
+.verified-badge svg{width:100%;height:100%;display:block}
+.message .user .user-name-wrap{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;flex:0 1 auto}
+.users-hero-name-text{min-width:0;overflow-wrap:anywhere}
+.cover-verify-btn{height:40px;padding:0 16px;border:1px solid rgba(66,165,245,.38);border-radius:20px;background:rgba(66,165,245,.16);color:#7cc4fa;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:var(--transition)}
+.cover-verify-btn:hover{background:rgba(66,165,245,.26)}
+.cover-verify-btn.is-verified{border-color:rgba(239,79,90,.38);background:rgba(239,79,90,.16);color:#ff8a93}
+.cover-verify-btn.is-verified:hover{background:rgba(239,79,90,.26)}
+.cover-verify-btn:disabled{opacity:.6;cursor:default}
 .cover-seen{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 #reactionSheet .bottom-sheet-body{min-height:min(260px,45dvh)}
 .message-content:has(>.reaction-bar){padding-bottom:16px}

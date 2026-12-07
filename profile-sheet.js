@@ -127,6 +127,9 @@
 			: '';
 
 		const badgesHtml = typeof userBadges === 'function' && user.id ? userBadges(user) : '';
+		const verifiedHtml = window.ebVerifiedBadge
+			? window.ebVerifiedBadge.html(Boolean(user.verified || (typeof isUserVerified === 'function' && isUserVerified(user.id))))
+			: '';
 		const fmt = typeof fmtUserDate === 'function' ? fmtUserDate : () => '-';
 
 		const body = ctrl.open(`
@@ -135,7 +138,7 @@
 				${songHtml}
 				<img src="${esc(user.avatar || 'default-avatar.jpg')}" alt="" onerror="this.src='default-avatar.jpg'" ${avatarStyle}>
 				<div class="users-hero-name-wrap">
-					<h3 class="users-hero-name" ${nameStyle}>${esc(user.name)}</h3>
+					<h3 class="users-hero-name" ${nameStyle}><span class="users-hero-name-text">${esc(user.name)}</span>${verifiedHtml}</h3>
 				</div>
 				<span class="users-hero-handle">@${esc(user.username || (typeof normalizeUsername === 'function' ? normalizeUsername(user.name) : user.name))}</span>
 				<div class="users-hero-badges">${badgesHtml}</div>
@@ -157,6 +160,9 @@
 				<button type="button" class="profile-sheet-btn" id="sheetCopyLinkBtn"><i class="fas fa-link"></i> Salin link profil</button>
 			</div>
 		`);
+
+		const sheetEl = document.getElementById('profileSheet');
+		if (sheetEl) sheetEl.dataset.uid = user.id || '';
 
 		const copyIdBtn = body.querySelector('#sheetCopyIdBtn');
 		if (copyIdBtn) {
