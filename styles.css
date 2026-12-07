@@ -317,6 +317,8 @@ html.has-session .login-screen{display:none!important}
 .cover-verify-btn.is-verified{border-color:rgba(239,79,90,.38);background:rgba(239,79,90,.16);color:#ff8a93}
 .cover-verify-btn.is-verified:hover{background:rgba(239,79,90,.26)}
 .cover-verify-btn:disabled{opacity:.6;cursor:default}
+.rx-name-wrap{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;font-size:.9rem}
+.rx-name-wrap .rx-name{min-width:0;flex:0 1 auto}
 .cover-seen{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 #reactionSheet .bottom-sheet-body{min-height:min(260px,45dvh)}
 .message-content:has(>.reaction-bar){padding-bottom:16px}

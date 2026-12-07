@@ -235,10 +235,11 @@
 				const isMe = r.user_id === uid;
 				const p = personOf(r.user_id);
 				const name = isMe ? 'Anda' : p ? p.name : 'User';
+				const verified = window.ebVerifiedBadge && typeof isUserVerified === 'function' ? window.ebVerifiedBadge.html(isUserVerified(r.user_id)) : '';
 				const avatar = (p && p.avatar) || (isMe && typeof currentProfile !== 'undefined' && currentProfile && currentProfile.avatar_url ? toMediaUrl(currentProfile.avatar_url) : '') || 'default-avatar.jpg';
 				return `<${isMe ? 'button' : 'div'} class="rx-row${isMe ? ' me' : ''}"${isMe ? ' type="button" data-remove="1"' : ''}>
 					<img class="rx-avatar" src="${esc(avatar)}" alt="" loading="lazy" onerror="this.src='default-avatar.jpg'">
-					<span class="rx-info"><span class="rx-name">${esc(name)}</span>${isMe ? '<span class="rx-sub">Ketuk untuk menghapus</span>' : ''}</span>
+					<span class="rx-info"><span class="rx-name-wrap"><span class="rx-name">${esc(name)}</span>${verified}</span>${isMe ? '<span class="rx-sub">Ketuk untuk menghapus</span>' : ''}</span>
 					<span class="rx-emoji">${esc(r.emoji)}</span>
 				</${isMe ? 'button' : 'div'}>`;
 			})
@@ -330,6 +331,9 @@
 		renderBar,
 		toggle,
 		openSheet,
+		refreshSheet: () => {
+			if (sheetMsgId) renderSheet();
+		},
 		subscribe,
 		reset,
 	};
