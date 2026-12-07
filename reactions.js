@@ -65,7 +65,10 @@
 		const sb = getClient();
 		if (!sb || !ids || !ids.length) return;
 		const { data, error } = await sb.from('message_reactions').select('*').in('message_id', ids);
-		if (error || !Array.isArray(data)) return;
+		if (error || !Array.isArray(data)) {
+			console.error('[reactions] gagal load:', error && (error.message || error));
+			return;
+		}
 		ids.forEach((id) => cache.set(id, []));
 		data.forEach((r) => {
 			const arr = cache.get(r.message_id) || [];
@@ -87,12 +90,25 @@
 				list.filter((r) => !(r.user_id === uid && r.emoji === emoji))
 			);
 			renderBar(msgId);
-			await sb.from('message_reactions').delete().eq('message_id', msgId).eq('user_id', uid).eq('emoji', emoji);
+			const { error } = await sb.from('message_reactions').delete().eq('message_id', msgId).eq('user_id', uid).eq('emoji', emoji);
+			if (error) {
+				console.error('[reactions] gagal hapus:', error.message || error);
+				cache.set(msgId, [...(cache.get(msgId) || []), existing]);
+				renderBar(msgId);
+			}
 		} else {
 			const temp = { message_id: msgId, user_id: uid, emoji };
 			cache.set(msgId, [...list, temp]);
 			renderBar(msgId);
-			await sb.from('message_reactions').insert(temp);
+			const { error } = await sb.from('message_reactions').insert(temp);
+			if (error) {
+				console.error('[reactions] gagal simpan:', error.message || error);
+				cache.set(
+					msgId,
+					(cache.get(msgId) || []).filter((r) => r !== temp)
+				);
+				renderBar(msgId);
+			}
 		}
 	}
 
