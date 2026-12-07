@@ -1006,7 +1006,7 @@ async function handlePreview(req,urlObj){
     return new Response("Forbidden URL",{status:403});
   }
   const cache=typeof caches!=="undefined"&&caches.default?caches.default:null;
-  const cacheKey=new Request(urlObj.toString(),{method:"GET"});
+  const cacheKey=new Request(urlObj.toString()+"&_pv=2",{method:"GET"});
   if(cache){
     const hit=await cache.match(cacheKey);
     if(hit)return hit;
@@ -1017,7 +1017,7 @@ async function handlePreview(req,urlObj){
     const resp=await fetch(target.toString(),{
       signal:ctrl.signal,
       redirect:"follow",
-      headers:{"user-agent":"Mozilla/5.0 (compatible; EbdroomPreview/1.0)","accept":"text/html,application/xhtml+xml"}
+      headers:{"user-agent":"Mozilla/5.0 (compatible; WhatsApp/2.23.20.76; EbdroomPreview/1.0)","accept":"text/html,application/xhtml+xml"}
     });
     const finalUrl=new URL(resp.url||target.toString());
     if(isPrivateHost(finalUrl.hostname))return new Response("Forbidden URL",{status:403});
@@ -1036,7 +1036,7 @@ async function handlePreview(req,urlObj){
         if(done)break;
         total+=value.byteLength;
         html+=dec.decode(value,{stream:true});
-        if(html.includes("</head>"))break;
+        if(html.includes("</head>")&&/og:(?:title|image)/i.test(html))break;
       }
       try{await reader.cancel()}catch{}
     }
