@@ -46,9 +46,8 @@
 			return;
 		}
 		const textEl = el.querySelector('#pinnedBannerText');
-		const sender = (pinnedMsg.user_name || '').trim();
 		const snippet = getSnippet(pinnedMsg);
-		textEl.textContent = sender ? `${sender}: ${snippet}` : snippet;
+		textEl.textContent = snippet;
 		el.hidden = false;
 		document.body.classList.add('has-pinned-banner');
 	}

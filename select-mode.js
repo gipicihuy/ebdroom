@@ -161,6 +161,23 @@
 		return Boolean(msgEl && msgEl.id && msgEl.id.startsWith('message-') && !msgEl.classList.contains('deleted-message') && !msgEl.classList.contains('system-label'));
 	}
 
+	function messageAtY(y) {
+		const box = document.getElementById('messages');
+		if (!box) return null;
+		let best = null;
+		let bestDist = Infinity;
+		box.querySelectorAll('.message').forEach((el) => {
+			const r = el.getBoundingClientRect();
+			if (!r.height) return;
+			const dist = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+			if (dist < bestDist) {
+				bestDist = dist;
+				best = el;
+			}
+		});
+		return bestDist <= 8 ? best : null;
+	}
+
 	function init() {
 		if (initialized) return;
 		const box = document.getElementById('messages');
@@ -200,7 +217,7 @@
 			'click',
 			(e) => {
 				if (!active) return;
-				const msgEl = e.target.closest('.message');
+				const msgEl = e.target.closest('.message') || messageAtY(e.clientY);
 				if (!isSelectable(msgEl)) return;
 				e.preventDefault();
 				e.stopImmediatePropagation();

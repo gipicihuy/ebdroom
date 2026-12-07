@@ -194,6 +194,7 @@
 	}
 
 	function handleTrigger(e, fromContext) {
+		if (window.ebSelectMode && window.ebSelectMode.isActive() && e.target.closest && e.target.closest('#messages')) return;
 		const mention = e.target.closest && e.target.closest('.mention[data-mention]');
 		if (mention && !fromContext) {
 			e.preventDefault();
