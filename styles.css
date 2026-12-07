@@ -202,3 +202,12 @@
 .cover-info-val{font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cover-copy-btn{width:34px;height:34px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0;background:transparent;color:var(--text-muted);cursor:pointer;flex-shrink:0}
 .cover-copy-btn:hover{color:var(--text-primary)}
+
+.cover-banner{border-radius:0!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important}
+.cover-name .vip-badge,.cover-name .admin-badge,.cover-name .users-you,.vip-badge,.vip-badge .badge-text{-webkit-text-fill-color:initial!important}
+.cover-song-pill{height:36px;padding:0 14px 0 5px;background:rgba(18,16,15,.58);border:1px solid rgba(255,255,255,.15);gap:8px}
+.cover-song-play{width:26px;height:26px}
+.cover-song-pill.playing .cover-song-play{animation:none;background:#f0ebe5;color:#1e1b19}
+.sheet-song-pill{top:12px;right:12px;bottom:auto;z-index:5}
+.user-row-song-btn{border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--border-hover)}
+.user-row-song-btn.playing{animation:none;box-shadow:0 0 0 2px var(--accent-dim)}
