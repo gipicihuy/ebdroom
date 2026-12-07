@@ -213,10 +213,8 @@
 		}
 		const uid = getUid();
 		const grouped = groupReactions(list).sort((a, b) => b.count - a.count);
-		if (sheetTab !== 'all' && !grouped.some((g) => g.emoji === sheetTab)) sheetTab = 'all';
 
 		const rows = list
-			.filter((r) => sheetTab === 'all' || r.emoji === sheetTab)
 			.sort((a, b) => {
 				if (a.user_id === uid) return -1;
 				if (b.user_id === uid) return 1;
@@ -228,7 +226,7 @@
 			grouped
 				.map(
 					(g) =>
-						`<button type="button" class="rx-tab${sheetTab === g.emoji ? ' active' : ''}" data-tab="${esc(g.emoji)}"><span class="rx-tab-emoji">${esc(g.emoji)}</span><b>${g.count}</b></button>`
+						`<button type="button" class="rx-tab${g.mine ? ' active' : ''}" data-tab="${esc(g.emoji)}"><span class="rx-tab-emoji">${esc(g.emoji)}</span><b>${g.count}</b></button>`
 				)
 				.join('');
 
@@ -251,11 +249,9 @@
 		body.innerHTML = `<div class="rx-sheet"><div class="rx-title">${list.length} reaksi</div><div class="rx-tabs">${tabs}</div><div class="rx-list">${items}</div></div>`;
 		body.scrollTop = prevScroll;
 
+		// tab emoji = tombol reaksi: orange cuma di emoji milik sendiri, klik emoji orang lain = ikut nambah
 		body.querySelectorAll('.rx-tab[data-tab]').forEach((b) =>
-			b.addEventListener('click', () => {
-				sheetTab = sheetTab === b.dataset.tab ? 'all' : b.dataset.tab;
-				renderSheet();
-			})
+			b.addEventListener('click', () => toggle(sheetMsgId, b.dataset.tab))
 		);
 		const addBtn = body.querySelector('.rx-tab-add');
 		if (addBtn)
