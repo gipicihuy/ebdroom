@@ -309,3 +309,4 @@ html.has-session .login-screen{display:none!important}
 .users-row small.users-row-seen{font-family:inherit;letter-spacing:0;font-size:.74rem;color:var(--text-muted)}
 .users-row small.users-row-seen.online,.cover-seen.online{color:#3ddc84}
 .cover-seen{font-size:.8rem;color:var(--text-muted);margin-top:2px}
+#reactionSheet .bottom-sheet-body{min-height:min(260px,45dvh)}
