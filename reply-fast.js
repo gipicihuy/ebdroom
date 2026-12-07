@@ -3,7 +3,12 @@
 
 	function describe(msg) {
 		const p = msg.querySelector('.message-content > p');
-		const text = p ? p.textContent.trim() : '';
+		let text = '';
+		if (p) {
+			const clone = p.cloneNode(true);
+			clone.querySelectorAll('.timestamp-inline').forEach((el) => el.remove());
+			text = clone.textContent.trim();
+		}
 		if (text) return text;
 		if (msg.classList.contains('sticker-message') || msg.querySelector('.sticker-wrap')) return 'Sticker';
 		if (msg.querySelector('img.chat-media')) return '\u{1F4F7} Foto';
