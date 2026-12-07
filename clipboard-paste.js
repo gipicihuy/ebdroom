@@ -1,7 +1,10 @@
 (function () {
+	let initialized = false;
 	function init() {
+		if (initialized) return;
 		const input = document.getElementById('messageInput');
 		if (!input) return;
+		initialized = true;
 		input.addEventListener('paste', (e) => {
 			const items = e.clipboardData && e.clipboardData.items;
 			if (!items) return;
@@ -19,4 +22,6 @@
 	}
 
 	window.ebClipboard = { init };
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+	else init();
 })();

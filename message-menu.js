@@ -5,6 +5,7 @@
 	let editModalEl = null;
 	let pressTimer = null;
 	let pressMoved = false;
+	let initialized = false;
 
 	function uid() {
 		return typeof currentUser !== 'undefined' && currentUser ? currentUser.id : null;
@@ -172,8 +173,10 @@
 	}
 
 	function init() {
+		if (initialized) return;
 		const box = document.getElementById('messages');
 		if (!box) return;
+		initialized = true;
 
 		box.addEventListener(
 			'touchstart',
@@ -219,4 +222,6 @@
 		registerMessage,
 		close: closeMenu,
 	};
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+	else init();
 })();

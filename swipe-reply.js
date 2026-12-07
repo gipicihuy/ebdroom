@@ -2,6 +2,7 @@
 	const THRESHOLD = 52;
 	const MAX_DRAG = 72;
 	let active = null;
+	let initialized = false;
 
 	function isMobile() {
 		return window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
@@ -24,8 +25,10 @@
 	}
 
 	function init() {
+		if (initialized) return;
 		const box = document.getElementById('messages');
 		if (!box) return;
+		initialized = true;
 
 		box.addEventListener(
 			'touchstart',
@@ -118,4 +121,6 @@
 	}
 
 	window.ebSwipeReply = { init };
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+	else init();
 })();
