@@ -137,7 +137,7 @@
 				<div class="users-hero-name-wrap">
 					<h3 class="users-hero-name" ${nameStyle}>${esc(user.name)}</h3>
 				</div>
-				<span class="users-hero-handle">@${esc(user.name)}</span>
+				<span class="users-hero-handle">@${esc(user.username || (typeof normalizeUsername === 'function' ? normalizeUsername(user.name) : user.name))}</span>
 				<div class="users-hero-badges">${badgesHtml}</div>
 				${user.bio ? `<p class="users-bio">${esc(user.bio)}</p>` : ''}
 			</div>
@@ -165,12 +165,13 @@
 			});
 		}
 
+		const handleName = user.username || (typeof normalizeUsername === 'function' ? normalizeUsername(user.name) : user.name);
 		body.querySelector('#sheetTagBtn').addEventListener('click', () => {
 			ctrl.close();
 			const inp = document.getElementById('messageInput');
 			if (!inp) return;
 			const cur = inp.value;
-			const add = (cur && !/\s$/.test(cur) ? ' ' : '') + '@' + user.name + ' ';
+			const add = (cur && !/\s$/.test(cur) ? ' ' : '') + '@' + handleName + ' ';
 			inp.value = cur + add;
 			inp.focus();
 			inp.setSelectionRange(inp.value.length, inp.value.length);
@@ -179,11 +180,11 @@
 
 		body.querySelector('#sheetFullBtn').addEventListener('click', () => {
 			ctrl.close(true);
-			if (typeof openUserProfile === 'function') openUserProfile(user.id, user.name);
+			if (typeof openUserProfile === 'function') openUserProfile(user.id, handleName);
 		});
 
 		body.querySelector('#sheetCopyLinkBtn').addEventListener('click', () => {
-			if (typeof copyProfileSlug === 'function') copyProfileSlug(user.name);
+			if (typeof copyProfileSlug === 'function') copyProfileSlug(handleName);
 		});
 	}
 

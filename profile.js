@@ -30,6 +30,7 @@ const avatarLetter=document.getElementById("profileAvatarLetter");
 const avatarInput=document.getElementById("profileAvatarInput");
 
 const nameInput=document.getElementById("profileNameInput");
+const usernameInput=document.getElementById("profileUsernameInput");
 const bioRow=document.getElementById("profileBioRow");
 const bioInput=document.getElementById("profileBioInput");
 const bioCount=document.getElementById("profileBioCount");
@@ -63,6 +64,7 @@ let originalSongUrl="";
 let originalSongTitle="";
 
 let originalName="";
+let originalUsername="";
 let originalBio="";
 let bioSupported=!1;
 let bannerSupported=!0;
@@ -129,7 +131,7 @@ function renderSong(url, title){
 
 async function checkNameAvailability(val){
   const trimmed=(val||"").trim();
-  if(!trimmed||trimmed.toLowerCase()===originalName.toLowerCase()){
+  if(!trimmed||trimmed.toLowerCase()===originalUsername.toLowerCase()){
     nameIsAvailable=!0;
     if(nameFeedback)nameFeedback.style.display="none";
     refreshSaveState();
@@ -149,14 +151,14 @@ async function checkNameAvailability(val){
     const{data:res,error:err}=await supabaseClient
       .from("profiles")
       .select("id")
-      .ilike("display_name",trimmed)
+      .ilike("username",trimmed)
       .neq("id",currentUser.id)
       .limit(1);
     if(err){nameIsAvailable=!0;return!0}
     if(res&&res.length>0){
       nameIsAvailable=!1;
       if(nameFeedback){
-        nameFeedback.textContent=`Nama @${trimmed} sudah terpakai! Pilih nama lain.`;
+        nameFeedback.textContent=`Username @${trimmed} sudah terpakai! Pilih username lain.`;
         nameFeedback.className="profile-name-feedback error";
         nameFeedback.style.display="block";
       }
@@ -165,7 +167,7 @@ async function checkNameAvailability(val){
     }else{
       nameIsAvailable=!0;
       if(nameFeedback){
-        nameFeedback.textContent=`Nama @${trimmed} tersedia!`;
+        nameFeedback.textContent=`Username @${trimmed} tersedia!`;
         nameFeedback.className="profile-name-feedback success";
         nameFeedback.style.display="block";
       }
@@ -180,6 +182,7 @@ async function checkNameAvailability(val){
 
 function refreshSaveState(){
   const nameChanged = nameInput.value.trim() !== originalName;
+  const usernameChanged = usernameInput ? usernameInput.value.trim() !== originalUsername : !1;
   const bioChanged = bioSupported && bioInput.value.trim() !== originalBio;
   const bannerChanged = currentBannerUrl !== originalBannerUrl || selectedBannerFile !== null;
   const dimChanged = currentBannerUrl && Number(bannerDimInput.value) !== Number(originalBannerDim);
@@ -189,8 +192,9 @@ function refreshSaveState(){
 
   bioCount.textContent = bioInput.value.length + "/150";
 
-  const isDirty = nameChanged || bioChanged || bannerChanged || dimChanged || avatarChanged || songUrlChanged || songTitleChanged;
-  saveBtn.disabled = !currentUser || !isDirty || nameInput.value.trim().length === 0 || !nameIsAvailable;
+  const isDirty = nameChanged || usernameChanged || bioChanged || bannerChanged || dimChanged || avatarChanged || songUrlChanged || songTitleChanged;
+  const hasUsername = !usernameInput || usernameInput.value.trim().length > 0;
+  saveBtn.disabled = !currentUser || !isDirty || nameInput.value.trim().length === 0 || !hasUsername || !nameIsAvailable;
 }
 
 function setStatus(e,t){
@@ -224,6 +228,8 @@ async function initProfilePage(e){
   
   originalName=currentProfile.display_name||"";
   nameInput.value=originalName;
+  originalUsername=currentProfile.username||"";
+  if(usernameInput)usernameInput.value=originalUsername;
 
   bioSupported="bio" in currentProfile;
   originalBio=(currentProfile.bio||"").trim();
@@ -377,12 +383,17 @@ if (btnDelSong) {
 // Avatar & text interactions
 nameInput.addEventListener("input",()=>{
   selectedAvatarFile||currentProfile?.avatar_url||renderAvatar("");
-  clearTimeout(nameCheckTimer);
-  nameCheckTimer=setTimeout(()=>{
-    checkNameAvailability(nameInput.value);
-  },350);
   refreshSaveState();
 });
+if(usernameInput){
+  usernameInput.addEventListener("input",()=>{
+    refreshSaveState();
+    clearTimeout(nameCheckTimer);
+    nameCheckTimer=setTimeout(()=>{
+      checkNameAvailability(usernameInput.value);
+    },350);
+  });
+}
 bioInput.addEventListener("input",refreshSaveState);
 
 avatarWrap.addEventListener("click",()=>avatarInput.click());
@@ -402,10 +413,14 @@ avatarInput.addEventListener("change",e=>{
 saveBtn.addEventListener("click",async()=>{
   if(!currentUser)return;
   const e=nameInput.value.trim();
-  if(!e)return void setStatus("Username tidak boleh kosong.","error");
-  if(!/^[a-z0-9](?:[a-z0-9._]{1,18}[a-z0-9])?$/.test(e))return void setStatus("Username harus 3-20 karakter huruf kecil (a-z), angka, . atau _, tanpa spasi & kapital.","error");
-  const avail=await checkNameAvailability(e);
-  if(!avail||!nameIsAvailable)return void setStatus("Username tersebut tidak valid atau sudah terpakai.","error");
+  const uname=usernameInput?usernameInput.value.trim():"";
+  if(!e)return void setStatus("Nama tampilan tidak boleh kosong.","error");
+  if(usernameInput){
+    if(!uname)return void setStatus("Username tidak boleh kosong.","error");
+    if(!/^[a-z0-9](?:[a-z0-9._]{1,18}[a-z0-9])?$/.test(uname))return void setStatus("Username harus 3-20 karakter huruf kecil (a-z), angka, . atau _, tanpa spasi & kapital.","error");
+    const avail=await checkNameAvailability(uname);
+    if(!avail||!nameIsAvailable)return void setStatus("Username tersebut tidak valid atau sudah terpakai.","error");
+  }
   
   saveBtn.disabled=!0;
   const t=saveBtn.textContent;
@@ -440,6 +455,7 @@ saveBtn.addEventListener("click",async()=>{
       song_url: songUrl || null,
       song_title: songTitle || null
     };
+    if(usernameInput && uname) updateData.username = uname;
     if(bioSupported) updateData.bio = r || null;
 
     let { error: i } = await supabaseClient.from("profiles").update(updateData).eq("id",currentUser.id);
