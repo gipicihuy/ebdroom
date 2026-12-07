@@ -9,6 +9,7 @@
 	let reactRaf = 0;
 	let reactScrollTop = 0;
 	let enteredAt = 0;
+	let longPressHandled = false;
 	const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
 	function uid() {
@@ -55,6 +56,11 @@
 		return toolbarEl;
 	}
 
+	function latestId() {
+		const ids = Array.from(selectedIds);
+		return ids.length ? ids[ids.length - 1] : null;
+	}
+
 	function ensureReactBar() {
 		if (reactEl) return reactEl;
 		reactEl = document.createElement('div');
@@ -66,7 +72,7 @@
 			b.textContent = em;
 			b.addEventListener('click', (e) => {
 				e.stopPropagation();
-				const id = Array.from(selectedIds)[0];
+				const id = latestId();
 				if (!id) return;
 				exit();
 				if (window.ebReactions) window.ebReactions.toggle(id, em);
@@ -80,7 +86,7 @@
 		more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
 		more.addEventListener('click', (e) => {
 			e.stopPropagation();
-			const id = Array.from(selectedIds)[0];
+			const id = latestId();
 			if (!id) return;
 			exit();
 			if (window.ebEmojiPicker) window.ebEmojiPicker.openForReaction(id);
@@ -92,7 +98,7 @@
 
 	function positionReactBar() {
 		if (!reactEl || reactEl.hidden) return;
-		const id = Array.from(selectedIds)[0];
+		const id = latestId();
 		const el = id ? document.getElementById('message-' + id) : null;
 		if (!el) {
 			reactEl.hidden = true;
@@ -132,7 +138,7 @@
 
 	function updateReactBar() {
 		const bar = ensureReactBar();
-		const id = active && selectedIds.size === 1 ? Array.from(selectedIds)[0] : null;
+		const id = active ? latestId() : null;
 		const msg = id ? getMsgData(id) : null;
 		if (!id || (msg && msg.deleted)) {
 			bar.hidden = true;
@@ -209,6 +215,16 @@
 		}
 		if (selectedIds.size === 0) exit();
 		else updateToolbar();
+	}
+
+	function addLatest(id) {
+		if (!active || !id) return;
+		const el = document.getElementById('message-' + id);
+		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
+		selectedIds.delete(id);
+		selectedIds.add(id);
+		el.classList.add('selected');
+		updateToolbar();
 	}
 
 	function exit() {
@@ -307,7 +323,8 @@
 		box.addEventListener(
 			'touchstart',
 			(e) => {
-				if (active || e.touches.length !== 1) return;
+				longPressHandled = false;
+				if (e.touches.length !== 1) return;
 				const msgEl = e.target.closest('.message') || messageAtY(e.touches[0].clientY);
 				if (!isSelectable(msgEl)) return;
 				pressMoved = false;
@@ -315,7 +332,11 @@
 				pressTimer = setTimeout(() => {
 					if (!pressMoved) {
 						if (navigator.vibrate) navigator.vibrate(15);
-						enter(msgEl.id.replace('message-', ''));
+						const mid = msgEl.id.replace('message-', '');
+						if (active) {
+							longPressHandled = true;
+							addLatest(mid);
+						} else enter(mid);
 					}
 				}, 440);
 			},
@@ -342,6 +363,10 @@
 				e.preventDefault();
 				e.stopImmediatePropagation();
 				if (Date.now() - enteredAt < 450) return;
+				if (longPressHandled) {
+					longPressHandled = false;
+					return;
+				}
 				toggle(msgEl.id.replace('message-', ''));
 			},
 			true
