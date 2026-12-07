@@ -1,6 +1,11 @@
 (function () {
 	const cache = new Map();
+	const profiles = new Map();
+	const queues = new Map();
 	let channel = null;
+	let sheetCtrl = null;
+	let sheetMsgId = null;
+	let sheetTab = 'all';
 
 	function getClient() {
 		return typeof supabaseClient !== 'undefined' ? supabaseClient : null;
@@ -8,6 +13,17 @@
 
 	function getUid() {
 		return typeof currentUser !== 'undefined' && currentUser ? currentUser.id : null;
+	}
+
+	function esc(s) {
+		return typeof escapeHtml === 'function'
+			? escapeHtml(String(s || ''))
+			: String(s || '')
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;')
+					.replace(/'/g, '&#039;');
 	}
 
 	function groupReactions(list) {
@@ -24,6 +40,7 @@
 
 	function renderBar(msgId) {
 		const msgEl = document.getElementById(`message-${msgId}`);
+		if (sheetMsgId === msgId) renderSheet();
 		if (!msgEl || msgEl.classList.contains('deleted-message')) return;
 		const content = msgEl.querySelector('.message-content');
 		if (!content) return;
@@ -55,7 +72,7 @@
 			}
 			btn.addEventListener('click', (e) => {
 				e.stopPropagation();
-				toggle(msgId, g.emoji);
+				openSheet(msgId, g.emoji);
 			});
 			bar.appendChild(btn);
 		});
@@ -78,39 +95,188 @@
 		ids.forEach((id) => renderBar(id));
 	}
 
-	async function toggle(msgId, emoji) {
+	/* ---------- 1 user = 1 reaksi per pesan ---------- */
+
+	function enqueue(msgId, fn) {
+		const prev = queues.get(msgId) || Promise.resolve();
+		const next = prev.then(fn, fn).catch((e) => console.error('[reactions]', e));
+		queues.set(msgId, next);
+		next.then(() => {
+			if (queues.get(msgId) === next) queues.delete(msgId);
+		});
+		return next;
+	}
+
+	function toggle(msgId, emoji) {
 		const sb = getClient();
 		const uid = getUid();
-		if (!sb || !uid || !msgId || !emoji) return;
+		if (!sb || !uid || !msgId || !emoji) return Promise.resolve();
+		return enqueue(msgId, () => doToggle(sb, uid, msgId, emoji));
+	}
+
+	async function doToggle(sb, uid, msgId, emoji) {
 		const list = cache.get(msgId) || [];
-		const existing = list.find((r) => r.user_id === uid && r.emoji === emoji);
-		if (existing) {
+		const mine = list.filter((r) => r.user_id === uid);
+		const same = mine.find((r) => r.emoji === emoji);
+
+		if (same) {
+			// klik emoji yang sama = hapus reaksi
 			cache.set(
 				msgId,
-				list.filter((r) => !(r.user_id === uid && r.emoji === emoji))
+				list.filter((r) => r.user_id !== uid)
 			);
 			renderBar(msgId);
-			const { error } = await sb.from('message_reactions').delete().eq('message_id', msgId).eq('user_id', uid).eq('emoji', emoji);
+			const { error } = await sb.from('message_reactions').delete().eq('message_id', msgId).eq('user_id', uid);
 			if (error) {
 				console.error('[reactions] gagal hapus:', error.message || error);
-				cache.set(msgId, [...(cache.get(msgId) || []), existing]);
+				cache.set(msgId, [...(cache.get(msgId) || []), ...mine]);
 				renderBar(msgId);
 			}
-		} else {
-			const temp = { message_id: msgId, user_id: uid, emoji };
-			cache.set(msgId, [...list, temp]);
-			renderBar(msgId);
-			const { error } = await sb.from('message_reactions').insert(temp);
-			if (error) {
-				console.error('[reactions] gagal simpan:', error.message || error);
-				cache.set(
-					msgId,
-					(cache.get(msgId) || []).filter((r) => r !== temp)
-				);
+			return;
+		}
+
+		// emoji beda = ganti reaksi lama (kalau ada)
+		const temp = { message_id: msgId, user_id: uid, emoji, created_at: new Date().toISOString() };
+		cache.set(msgId, [...list.filter((r) => r.user_id !== uid), temp]);
+		renderBar(msgId);
+
+		if (mine.length) {
+			const { error: delErr } = await sb.from('message_reactions').delete().eq('message_id', msgId).eq('user_id', uid);
+			if (delErr) {
+				console.error('[reactions] gagal ganti:', delErr.message || delErr);
+				cache.set(msgId, [...(cache.get(msgId) || []).filter((r) => r !== temp), ...mine]);
 				renderBar(msgId);
+				return;
 			}
 		}
+		const { created_at, ...row } = temp;
+		const { error } = await sb.from('message_reactions').insert(row);
+		if (error) {
+			console.error('[reactions] gagal simpan:', error.message || error);
+			cache.set(
+				msgId,
+				(cache.get(msgId) || []).filter((r) => r !== temp)
+			);
+			renderBar(msgId);
+		}
 	}
+
+	/* ---------- bottom sheet (gaya WhatsApp) ---------- */
+
+	function getSheet() {
+		if (!sheetCtrl && window.ebBottomSheet) {
+			sheetCtrl = window.ebBottomSheet.create({
+				id: 'reactionSheet',
+				maxHeight: '70dvh',
+				onClose: () => {
+					sheetMsgId = null;
+				},
+			});
+		}
+		return sheetCtrl;
+	}
+
+	function personOf(uid) {
+		const p = profiles.get(uid);
+		if (p) return p;
+		if (typeof mentionPeople !== 'undefined' && mentionPeople && mentionPeople.forEach) {
+			let found = null;
+			mentionPeople.forEach((v) => {
+				if (!found && v.id === uid) found = v;
+			});
+			if (found) return { name: found.name, avatar: found.avatar || '' };
+		}
+		return null;
+	}
+
+	async function fetchProfiles(uids) {
+		const sb = getClient();
+		const missing = uids.filter((u) => u && !profiles.has(u));
+		if (!sb || !missing.length) return;
+		const { data, error } = await sb.from('profiles').select('id,display_name,username,avatar_url').in('id', missing);
+		if (error || !Array.isArray(data)) return;
+		data.forEach((p) => {
+			const name = (p.display_name || '').trim() || p.username || 'User';
+			const avatar = typeof toMediaUrl === 'function' ? toMediaUrl(p.avatar_url) : p.avatar_url;
+			profiles.set(p.id, { name, avatar: avatar || '' });
+		});
+		if (sheetMsgId) renderSheet();
+	}
+
+	function renderSheet() {
+		const ctrl = getSheet();
+		if (!ctrl || !sheetMsgId) return;
+		const list = (cache.get(sheetMsgId) || []).slice();
+		if (!list.length) {
+			ctrl.close();
+			return;
+		}
+		const uid = getUid();
+		const grouped = groupReactions(list).sort((a, b) => b.count - a.count);
+		if (sheetTab !== 'all' && !grouped.some((g) => g.emoji === sheetTab)) sheetTab = 'all';
+
+		const rows = list
+			.filter((r) => sheetTab === 'all' || r.emoji === sheetTab)
+			.sort((a, b) => {
+				if (a.user_id === uid) return -1;
+				if (b.user_id === uid) return 1;
+				return String(a.created_at || '').localeCompare(String(b.created_at || ''));
+			});
+
+		const tabs =
+			`<button type="button" class="rx-tab${sheetTab === 'all' ? ' active' : ''}" data-tab="all">Semua <b>${list.length}</b></button>` +
+			grouped
+				.map(
+					(g) =>
+						`<button type="button" class="rx-tab${sheetTab === g.emoji ? ' active' : ''}" data-tab="${esc(g.emoji)}"><span class="rx-tab-emoji">${esc(g.emoji)}</span> <b>${g.count}</b></button>`
+				)
+				.join('');
+
+		const items = rows
+			.map((r) => {
+				const isMe = r.user_id === uid;
+				const p = personOf(r.user_id);
+				const name = isMe ? 'Kamu' : p ? p.name : 'User';
+				const avatar = (p && p.avatar) || (isMe && typeof currentProfile !== 'undefined' && currentProfile && currentProfile.avatar_url ? toMediaUrl(currentProfile.avatar_url) : '') || 'default-avatar.jpg';
+				return `<${isMe ? 'button' : 'div'} class="rx-row${isMe ? ' me' : ''}"${isMe ? ' type="button" data-remove="1"' : ''}>
+					<img class="rx-avatar" src="${esc(avatar)}" alt="" loading="lazy" onerror="this.src='default-avatar.jpg'">
+					<span class="rx-info"><span class="rx-name">${esc(name)}</span>${isMe ? '<span class="rx-sub">Ketuk untuk hapus</span>' : ''}</span>
+					<span class="rx-emoji">${esc(r.emoji)}</span>
+				</${isMe ? 'button' : 'div'}>`;
+			})
+			.join('');
+
+		const body = ctrl.getBody();
+		const prevScroll = body.scrollTop;
+		body.innerHTML = `<div class="rx-sheet"><div class="rx-title">${list.length} reaksi</div><div class="rx-tabs">${tabs}</div><div class="rx-list">${items}</div></div>`;
+		body.scrollTop = prevScroll;
+
+		body.querySelectorAll('.rx-tab').forEach((b) =>
+			b.addEventListener('click', () => {
+				sheetTab = b.dataset.tab;
+				renderSheet();
+			})
+		);
+		const rm = body.querySelector('.rx-row[data-remove]');
+		if (rm) {
+			const mineR = list.find((r) => r.user_id === uid);
+			rm.addEventListener('click', () => {
+				if (mineR) toggle(sheetMsgId, mineR.emoji);
+			});
+		}
+	}
+
+	function openSheet(msgId, tab) {
+		const ctrl = getSheet();
+		if (!ctrl || !(cache.get(msgId) || []).length) return;
+		sheetMsgId = msgId;
+		sheetTab = tab || 'all';
+		ctrl.open('');
+		renderSheet();
+		fetchProfiles([...new Set((cache.get(msgId) || []).map((r) => r.user_id))]);
+	}
+
+	/* ---------- realtime ---------- */
 
 	function subscribe() {
 		const sb = getClient();
@@ -121,26 +287,34 @@
 			.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'message_reactions' }, (p) => {
 				const r = p.new;
 				const list = cache.get(r.message_id) || [];
-				if (!list.some((x) => x.user_id === r.user_id && x.emoji === r.emoji)) {
-					list.push(r);
-					cache.set(r.message_id, list);
-					renderBar(r.message_id);
-				}
+				if (list.some((x) => x.user_id === r.user_id && x.emoji === r.emoji)) return;
+				// 1 user cuma boleh 1 reaksi: buang yang lama dari user yang sama
+				const next = list.filter((x) => x.user_id !== r.user_id);
+				next.push(r);
+				cache.set(r.message_id, next);
+				renderBar(r.message_id);
 			})
 			.on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'message_reactions' }, (p) => {
-				const r = p.old;
-				const list = cache.get(r.message_id) || [];
-				cache.set(
-					r.message_id,
-					list.filter((x) => x.id !== r.id && !(x.user_id === r.user_id && x.emoji === r.emoji))
-				);
-				renderBar(r.message_id);
+				const r = p.old || {};
+				// replica identity default cuma bawa id, jadi cari di semua pesan kalau message_id kosong
+				const targets = r.message_id ? [r.message_id] : Array.from(cache.keys());
+				targets.forEach((mid) => {
+					const list = cache.get(mid) || [];
+					const next = list.filter((x) => x.id !== r.id && !(r.user_id && x.user_id === r.user_id && x.emoji === r.emoji));
+					if (next.length !== list.length) {
+						cache.set(mid, next);
+						renderBar(mid);
+					}
+				});
 			})
 			.subscribe();
 	}
 
 	function reset() {
 		cache.clear();
+		queues.clear();
+		if (sheetCtrl && sheetCtrl.isOpen()) sheetCtrl.close();
+		sheetMsgId = null;
 		const sb = getClient();
 		if (sb && channel) {
 			sb.removeChannel(channel);
@@ -152,6 +326,7 @@
 		loadForMessages,
 		renderBar,
 		toggle,
+		openSheet,
 		subscribe,
 		reset,
 	};

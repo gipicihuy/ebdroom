@@ -527,3 +527,13 @@ create trigger check_message_pin_permission
 
 -- Status online & terakhir dilihat (presence.js)
 alter table public.profiles add column if not exists last_seen timestamptz;
+
+-- 1 user = 1 reaksi per pesan (ganti reaksi = hapus yang lama). Aman dijalankan ulang.
+delete from public.message_reactions a
+  using public.message_reactions b
+  where a.message_id = b.message_id
+    and a.user_id = b.user_id
+    and (a.created_at, a.id) < (b.created_at, b.id);
+
+create unique index if not exists message_reactions_one_per_user_idx
+  on public.message_reactions (message_id, user_id);
