@@ -321,6 +321,16 @@ html.has-session .login-screen{display:none!important}
 .rx-name-wrap .rx-name{min-width:0;flex:0 1 auto}
 .users-row-name{gap:5px}
 .users-row-name .vip-badge,.users-row-name .admin-badge,.users-row-name .users-you{margin-left:0}
+@keyframes loading-ui-twin-orbit-rotate{100%{transform:rotate(360deg) translate(155%)}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.twin-orbit{position:relative;display:inline-block;width:12px;height:12px;aspect-ratio:1/1;border-radius:9999px;background:currentColor;color:var(--accent-primary);--duration:1s}
+.twin-orbit-dot{position:absolute;inset:0;border-radius:9999px;background:currentColor;transform:rotate(0deg) translate(155%);animation:loading-ui-twin-orbit-rotate var(--duration,1s) ease infinite}
+.twin-orbit-dot-b{animation-delay:calc(var(--duration,1s) / 2)}
+.twin-orbit-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 16px;color:var(--text-secondary)}
+.twin-orbit-wrap.compact{padding:14px 12px;gap:12px}
+.twin-orbit-label{font-size:.82rem;color:var(--text-muted);font-weight:500}
+.chat-loader{margin:auto;display:flex;align-items:center;justify-content:center;min-height:180px;width:100%}
+.older-messages-loader{display:flex;align-items:center;justify-content:center;padding:12px 0 8px;width:100%}
 .cover-seen{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 #reactionSheet .bottom-sheet-body{min-height:min(260px,45dvh)}
 .message-content:has(>.reaction-bar){padding-bottom:16px}
