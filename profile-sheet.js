@@ -1,8 +1,5 @@
 (function () {
-	let overlay = null;
-	let sheet = null;
-	let historyPushed = false;
-	let drag = null;
+	let sheetCtrl = null;
 
 	function esc(s) {
 		return typeof escapeHtml === 'function'
@@ -19,110 +16,11 @@
 		return typeof toMediaUrl === 'function' ? toMediaUrl(u) : u || '';
 	}
 
-	function ensureElements() {
-		if (sheet) return;
-		overlay = document.createElement('div');
-		overlay.className = 'profile-sheet-overlay';
-		overlay.id = 'profileSheetOverlay';
-		overlay.addEventListener('click', () => close());
-
-		sheet = document.createElement('div');
-		sheet.className = 'profile-sheet';
-		sheet.id = 'profileSheet';
-		sheet.setAttribute('role', 'dialog');
-		sheet.setAttribute('aria-modal', 'true');
-		sheet.innerHTML = '<div class="profile-sheet-handle-wrap"><div class="profile-sheet-handle"></div></div><div class="profile-sheet-body" id="profileSheetBody"></div>';
-
-		document.body.appendChild(overlay);
-		document.body.appendChild(sheet);
-
-		const handleWrap = sheet.querySelector('.profile-sheet-handle-wrap');
-		const bodyEl = sheet.querySelector('#profileSheetBody');
-
-		const onStart = (y, fromBody) => {
-			if (fromBody && bodyEl.scrollTop > 0) return;
-			drag = { sy: y, ly: y, lt: performance.now(), vy: 0, dy: 0, active: false };
-		};
-
-		const onMove = (y, e) => {
-			if (!drag) return;
-			const dy = y - drag.sy;
-			if (!drag.active) {
-				if (dy > 6) {
-					drag.active = true;
-					sheet.style.transition = 'none';
-				} else {
-					return;
-				}
-			}
-			if (dy < 0) {
-				drag.dy = 0;
-				sheet.style.transform = 'translate3d(-50%,0,0)';
-				return;
-			}
-			if (e && e.cancelable) e.preventDefault();
-			const now = performance.now();
-			const dt = Math.max(1, now - drag.lt);
-			drag.vy = (y - drag.ly) / dt;
-			drag.ly = y;
-			drag.lt = now;
-			drag.dy = dy;
-			sheet.style.transform = `translate3d(-50%,${dy}px,0)`;
-			overlay.style.opacity = String(Math.max(0.15, 1 - dy / 420));
-		};
-
-		const onEnd = () => {
-			if (!drag) return;
-			const cur = drag;
-			drag = null;
-			if (!cur.active) return;
-			sheet.style.transition = '';
-			overlay.style.opacity = '';
-			if (cur.dy > 110 || cur.vy > 0.45) {
-				close();
-			} else {
-				sheet.style.transform = '';
-			}
-		};
-
-		handleWrap.addEventListener(
-			'touchstart',
-			(e) => {
-				if (e.touches.length === 1) onStart(e.touches[0].clientY, false);
-			},
-			{ passive: true }
-		);
-		bodyEl.addEventListener(
-			'touchstart',
-			(e) => {
-				if (e.touches.length === 1) onStart(e.touches[0].clientY, true);
-			},
-			{ passive: true }
-		);
-		sheet.addEventListener(
-			'touchmove',
-			(e) => {
-				if (e.touches.length === 1) onMove(e.touches[0].clientY, e);
-			},
-			{ passive: false }
-		);
-		sheet.addEventListener('touchend', onEnd, { passive: true });
-		sheet.addEventListener('touchcancel', onEnd, { passive: true });
-
-		handleWrap.addEventListener('pointerdown', (e) => {
-			if (e.pointerType === 'touch') return;
-			handleWrap.setPointerCapture(e.pointerId);
-			onStart(e.clientY, false);
-		});
-		handleWrap.addEventListener('pointermove', (e) => {
-			if (e.pointerType !== 'touch') onMove(e.clientY, e);
-		});
-		handleWrap.addEventListener('pointerup', (e) => {
-			if (e.pointerType !== 'touch') onEnd();
-		});
-		handleWrap.addEventListener('pointercancel', (e) => {
-			if (e.pointerType !== 'touch') onEnd();
-		});
+	function getSheet() {
+		if (!sheetCtrl && window.ebBottomSheet) {
+			sheetCtrl = window.ebBottomSheet.create({ id: 'profileSheet', maxHeight: '85dvh' });
+		}
+		return sheetCtrl;
 	}
 
 	function findUser(uid, nameHint) {
@@ -134,7 +32,8 @@
 	}
 
 	async function open(uid, nameHint) {
-		ensureElements();
+		const ctrl = getSheet();
+		if (!ctrl) return;
 		let targetUid = uid || '';
 		if (!targetUid && nameHint && typeof mentionPeople !== 'undefined') {
 			const mp = mentionPeople.get(nameHint.trim().toLowerCase());
@@ -230,8 +129,7 @@
 		const badgesHtml = typeof userBadges === 'function' && user.id ? userBadges(user) : '';
 		const fmt = typeof fmtUserDate === 'function' ? fmtUserDate : () => '-';
 
-		const body = sheet.querySelector('#profileSheetBody');
-		body.innerHTML = `
+		const body = ctrl.open(`
 			<div class="users-hero${heroClass}" ${heroStyle}>
 				${bannerHtml}
 				${songHtml}
@@ -258,7 +156,7 @@
 				<button type="button" class="profile-sheet-btn" id="sheetFullBtn"><i class="fas fa-user"></i> Lihat profil lengkap</button>
 				<button type="button" class="profile-sheet-btn" id="sheetCopyLinkBtn"><i class="fas fa-link"></i> Salin link profil</button>
 			</div>
-		`;
+		`);
 
 		const copyIdBtn = body.querySelector('#sheetCopyIdBtn');
 		if (copyIdBtn) {
@@ -268,7 +166,7 @@
 		}
 
 		body.querySelector('#sheetTagBtn').addEventListener('click', () => {
-			close();
+			ctrl.close();
 			const inp = document.getElementById('messageInput');
 			if (!inp) return;
 			const cur = inp.value;
@@ -280,38 +178,18 @@
 		});
 
 		body.querySelector('#sheetFullBtn').addEventListener('click', () => {
-			close(true);
+			ctrl.close(true);
 			if (typeof openUserProfile === 'function') openUserProfile(user.id, user.name);
 		});
 
 		body.querySelector('#sheetCopyLinkBtn').addEventListener('click', () => {
 			if (typeof copyProfileSlug === 'function') copyProfileSlug(user.name);
 		});
-
-		body.scrollTop = 0;
-		sheet.style.transform = '';
-		overlay.style.opacity = '';
-		overlay.classList.add('open');
-		sheet.classList.add('open');
-
-		if (!history.state || !history.state.ebSheet) {
-			history.pushState({ ...(history.state || {}), ebSheet: true }, '');
-			historyPushed = true;
-		}
 	}
 
 	function close(skipHistoryBack) {
-		if (!sheet || !sheet.classList.contains('open')) return;
-		sheet.style.transform = '';
-		overlay.style.opacity = '';
-		overlay.classList.remove('open');
-		sheet.classList.remove('open');
-		if (historyPushed && !skipHistoryBack && history.state && history.state.ebSheet) {
-			historyPushed = false;
-			history.back();
-		} else {
-			historyPushed = false;
-		}
+		const ctrl = getSheet();
+		if (ctrl) ctrl.close(skipHistoryBack);
 	}
 
 	function handleTrigger(e, fromContext) {
@@ -336,15 +214,6 @@
 	function init() {
 		document.addEventListener('click', (e) => handleTrigger(e, false), true);
 		document.addEventListener('contextmenu', (e) => handleTrigger(e, true), true);
-		window.addEventListener('popstate', () => {
-			if (sheet && sheet.classList.contains('open')) {
-				historyPushed = false;
-				close(true);
-			}
-		});
-		document.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape' && sheet && sheet.classList.contains('open')) close();
-		});
 	}
 
 	window.ebProfileSheet = { open, close, init };
