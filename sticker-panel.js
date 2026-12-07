@@ -142,18 +142,33 @@
 		bar.className = 'sticker-cat-bar';
 
 		const cats = [
-			{ id: 'recent', label: 'Terbaru' },
-			{ id: 'fav', label: 'Favorit' },
-			{ id: 'default', label: 'Default' },
-			...allPacks.map((p) => ({ id: `pack:${p.id}`, label: p.name })),
-			{ id: 'explore', label: 'Jelajah' },
+			{ id: 'recent', label: 'Terbaru', icon: 'far fa-clock' },
+			{ id: 'fav', label: 'Favorit', icon: 'far fa-heart' },
+			{ id: 'default', label: 'Default', icon: 'far fa-smile' },
+			...allPacks.map((p) => ({
+				id: `pack:${p.id}`,
+				label: p.name,
+				icon: 'far fa-folder',
+				thumb: p.stickers[0]?.url || '',
+			})),
+			{ id: 'explore', label: 'Jelajah', icon: 'fas fa-compass' },
 		];
 
 		cats.forEach((cat) => {
 			const b = document.createElement('button');
 			b.type = 'button';
 			b.className = `sticker-cat-btn${activeCategory === cat.id ? ' active' : ''}`;
-			b.textContent = cat.label;
+			b.title = cat.label;
+			b.setAttribute('aria-label', cat.label);
+			if (cat.thumb) {
+				const im = document.createElement('img');
+				im.src = cat.thumb;
+				im.alt = '';
+				im.loading = 'lazy';
+				b.appendChild(im);
+			} else {
+				b.innerHTML = `<i class="${cat.icon}"></i>`;
+			}
 			b.addEventListener('click', (e) => {
 				e.stopPropagation();
 				activeCategory = cat.id;
@@ -165,7 +180,9 @@
 		const addBtn = document.createElement('button');
 		addBtn.type = 'button';
 		addBtn.className = 'sticker-cat-btn sticker-make-btn';
-		addBtn.innerHTML = '<i class="fas fa-plus"></i> Buat';
+		addBtn.title = 'Buat sticker';
+		addBtn.setAttribute('aria-label', 'Buat sticker');
+		addBtn.innerHTML = '<i class="fas fa-plus"></i>';
 		addBtn.addEventListener('click', (e) => {
 			e.stopPropagation();
 			if (window.ebStickerMaker) window.ebStickerMaker.open();
@@ -175,7 +192,9 @@
 		const newPackBtn = document.createElement('button');
 		newPackBtn.type = 'button';
 		newPackBtn.className = 'sticker-cat-btn';
-		newPackBtn.innerHTML = '<i class="fas fa-folder-plus"></i> Pack';
+		newPackBtn.title = 'Pack baru';
+		newPackBtn.setAttribute('aria-label', 'Pack baru');
+		newPackBtn.innerHTML = '<i class="fas fa-folder-plus"></i>';
 		newPackBtn.addEventListener('click', async (e) => {
 			e.stopPropagation();
 			const name = prompt('Nama pack baru (maks 40 karakter):');
