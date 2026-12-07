@@ -123,7 +123,7 @@
 			: '';
 
 		const songHtml = user.songUrl
-			? `<button type="button" class="cover-song-pill sheet-song-pill" data-song-url="${esc(user.songUrl)}" onclick="toggleProfileSong(this,'${esc(user.songUrl)}')" aria-label="Putar lagu ${esc(user.songTitle || 'Lagu Profil')}"><span class="cover-song-play"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg></span><span class="cover-song-title">${esc(user.songTitle || 'Lagu Profil')}</span></button>`
+			? `<button type="button" class="cover-song-pill sheet-song-pill" data-song-url="${esc(user.songUrl)}" onclick="toggleProfileSong(this,'${esc(user.songUrl)}')" aria-label="Putar lagu ${esc(user.songTitle || 'Lagu Profil')}"><span class="cover-song-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="cover-song-title">${esc(user.songTitle || 'Lagu Profil')}</span></button>`
 			: '';
 
 		const badgesHtml = typeof userBadges === 'function' && user.id ? userBadges(user) : '';
