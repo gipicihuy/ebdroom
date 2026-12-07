@@ -24,19 +24,20 @@
 		const bar = document.getElementById('replyPreview');
 		if (!msg || !bar) return original ? original(id, e) : undefined;
 
-		const nameEl = msg.querySelector('.message-content .user');
-		const node = nameEl && nameEl.firstChild;
-		const user = node ? node.textContent.trim() : '';
+		const nameEl = msg.querySelector('.user-name-text') || msg.querySelector('.message-content .user');
+		const user = msg.dataset.uname || (nameEl ? nameEl.textContent.trim() : '');
+		const userId = msg.dataset.uid || '';
+		const isMine = msg.classList.contains('mine') || (typeof currentUser !== 'undefined' && currentUser && userId === currentUser.id);
 		const text = describe(msg);
 		const img = msg.querySelector('img.chat-sticker, img.chat-media');
 		const thumb = img ? img.getAttribute('src') || '' : '';
 
-		document.getElementById('replyUser').textContent = user;
+		document.getElementById('replyUser').textContent = isMine ? 'Anda' : user;
 		document.getElementById('replyText').textContent = text.length > 40 ? text.slice(0, 40) + '...' : text;
 		bar.style.display = 'flex';
 
 		if (typeof replyTo !== 'undefined') {
-			replyTo = { messageId: id, user, text, thumb };
+			replyTo = { messageId: id, user, userId, text, thumb };
 		} else if (original) {
 			original(id);
 		}
