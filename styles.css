@@ -234,7 +234,7 @@
 .select-toolbar-left{display:flex;align-items:center;gap:6px}
 .select-count{font-size:1.3rem;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .select-toolbar-actions{display:flex;align-items:center;gap:2px}
-.select-toolbar .icon-btn{width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--text-primary)}.select-toolbar .icon-btn i{width:auto;height:auto;font-size:1.2rem}.select-toolbar .select-back-btn i{font-size:1.25rem}
+.select-toolbar .icon-btn{width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--text-primary)}.select-toolbar .icon-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .select-toolbar .icon-btn:active{background:rgba(255,255,255,.08);box-shadow:none}
 .select-toolbar .select-act-btn[hidden]{display:none}
 .select-toolbar .select-act-btn.active{background:transparent;color:var(--accent-primary)}
