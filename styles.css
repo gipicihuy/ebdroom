@@ -20,9 +20,14 @@
 .sticker-wrap{position:relative;display:inline-block;line-height:0}
 .chat-sticker{width:auto;height:auto;max-width:160px;max-height:160px;min-width:48px;min-height:48px;object-fit:contain;display:block;border-radius:10px;user-select:none}
 .sticker-time{position:absolute;right:6px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;padding:2px 6px;border-radius:999px;line-height:1.2}
-.reaction-bar{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.reaction-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;border:1px solid var(--border-hover);background:var(--surface-3);color:var(--text-primary);font-size:.74rem;cursor:pointer;transition:var(--transition)}
-.reaction-pill.mine{background:var(--accent-dim);border-color:var(--accent-primary)}
+.reaction-bar{position:absolute;left:8px;bottom:-15px;z-index:2;display:flex;gap:3px;margin:0}
+.message.mine .reaction-bar{left:auto;right:8px}
+.message:has(>.message-content>.reaction-bar){margin-bottom:17px}
+.reaction-pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px;border-radius:999px;border:0;background:var(--surface-3);box-shadow:0 0 0 2px var(--bg-primary);color:var(--text-secondary);font-size:.72rem;line-height:1;cursor:pointer;transition:var(--transition)}
+.reaction-pill .reaction-emoji{font-size:1rem;line-height:1}
+.reaction-pill .reaction-count{font-weight:500}
+.reaction-pill:active{transform:scale(.92)}
+.reaction-pill.mine{background:#3b2a23;color:#f5bfa9}
 .msg-context-overlay{position:fixed;inset:0;z-index:2800;background:rgba(12,10,9,.45);backdrop-filter:blur(2px)}
 .msg-context-box{position:fixed;width:236px;background:var(--bg-primary);border:1px solid var(--border-hover);border-radius:18px;padding:8px;box-shadow:var(--raise-lg);display:flex;flex-direction:column;gap:6px}
 .msg-quick-reacts{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px;background:var(--surface-3);border-radius:12px}

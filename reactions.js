@@ -43,7 +43,16 @@
 			const btn = document.createElement('button');
 			btn.type = 'button';
 			btn.className = `reaction-pill${g.mine ? ' mine' : ''}`;
-			btn.textContent = `${g.emoji} ${g.count}`;
+			const em = document.createElement('span');
+			em.className = 'reaction-emoji';
+			em.textContent = g.emoji;
+			btn.appendChild(em);
+			if (g.count > 1) {
+				const ct = document.createElement('span');
+				ct.className = 'reaction-count';
+				ct.textContent = String(g.count);
+				btn.appendChild(ct);
+			}
 			btn.addEventListener('click', (e) => {
 				e.stopPropagation();
 				toggle(msgId, g.emoji);
