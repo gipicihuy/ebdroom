@@ -10,6 +10,7 @@
 	let reactScrollTop = 0;
 	let enteredAt = 0;
 	let longPressHandled = false;
+	let reactAllowed = false;
 	const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
 	function uid() {
@@ -138,7 +139,7 @@
 
 	function updateReactBar() {
 		const bar = ensureReactBar();
-		const id = active ? latestId() : null;
+		const id = active && reactAllowed ? latestId() : null;
 		const msg = id ? getMsgData(id) : null;
 		if (!id || (msg && msg.deleted)) {
 			bar.hidden = true;
@@ -197,6 +198,7 @@
 		enteredAt = Date.now();
 		selectedIds.clear();
 		selectedIds.add(id);
+		reactAllowed = true;
 		el.classList.add('selected');
 		if (window.ebMessageMenu) window.ebMessageMenu.close();
 		updateToolbar();
@@ -206,6 +208,7 @@
 		if (!active || !id) return;
 		const el = document.getElementById('message-' + id);
 		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
+		reactAllowed = false;
 		if (selectedIds.has(id)) {
 			selectedIds.delete(id);
 			el.classList.remove('selected');
@@ -223,12 +226,14 @@
 		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
 		selectedIds.delete(id);
 		selectedIds.add(id);
+		reactAllowed = true;
 		el.classList.add('selected');
 		updateToolbar();
 	}
 
 	function exit() {
 		active = false;
+		reactAllowed = false;
 		selectedIds.clear();
 		document.querySelectorAll('.message.selected').forEach((el) => el.classList.remove('selected'));
 		updateToolbar();
