@@ -144,7 +144,7 @@
 		const cats = [
 			{ id: 'recent', label: 'Terbaru', icon: 'far fa-clock' },
 			{ id: 'fav', label: 'Favorit', icon: 'far fa-heart' },
-			{ id: 'default', label: 'Default', icon: 'far fa-smile' },
+			{ id: 'default', label: 'Default', icon: 'far fa-sticky-note' },
 			...allPacks.map((p) => ({
 				id: `pack:${p.id}`,
 				label: p.name,
