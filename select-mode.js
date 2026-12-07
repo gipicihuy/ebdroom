@@ -7,6 +7,7 @@
 	let initialized = false;
 	let reactEl = null;
 	let reactRaf = 0;
+	let enteredAt = 0;
 	const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
 	function uid() {
@@ -184,6 +185,7 @@
 		const el = document.getElementById('message-' + id);
 		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
 		active = true;
+		enteredAt = Date.now();
 		selectedIds.clear();
 		selectedIds.add(id);
 		el.classList.add('selected');
@@ -336,10 +338,28 @@
 				if (!isSelectable(msgEl)) return;
 				e.preventDefault();
 				e.stopImmediatePropagation();
+				if (Date.now() - enteredAt < 450) return;
 				toggle(msgEl.id.replace('message-', ''));
 			},
 			true
 		);
+
+		box.addEventListener(
+			'contextmenu',
+			(e) => {
+				if (e.target.closest && e.target.closest('.message')) e.preventDefault();
+			},
+			true
+		);
+
+		['showImageModal', 'showVideoModal'].forEach((name) => {
+			const orig = window[name];
+			if (typeof orig !== 'function') return;
+			window[name] = function () {
+				if (active) return undefined;
+				return orig.apply(this, arguments);
+			};
+		});
 
 		document.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape' && active) exit();

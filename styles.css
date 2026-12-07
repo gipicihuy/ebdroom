@@ -276,3 +276,4 @@ html,body,.chat-container,.messages,.message,.message-content,.pinned-banner,.se
 input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 .messages{padding-top:78px}
 @media(max-width:600px){.messages{padding-top:76px}}
+.messages img,.messages video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
