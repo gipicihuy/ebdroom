@@ -141,3 +141,9 @@
 .profile-sheet-btn.primary{background:var(--accent-primary);border-color:var(--accent-primary);color:var(--accent-ink)}
 .profile-sheet-btn.primary:hover{background:var(--accent-secondary)}
 @media(prefers-reduced-motion:reduce){.profile-sheet,.profile-sheet-overlay{transition:none}}
+
+.input-editor-wrap{flex:1;min-width:0;position:relative;display:flex;align-items:center}
+.mention-backdrop{position:absolute;inset:0;pointer-events:none;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;font:inherit;font-size:15px;line-height:1.5;padding:0 2px;color:var(--text-primary);z-index:1}
+.input-editor-wrap textarea.input-field{width:100%;position:relative;z-index:2;background:transparent!important;color:transparent!important;-webkit-text-fill-color:transparent;caret-color:var(--accent-primary)}
+.input-editor-wrap textarea.input-field::placeholder{-webkit-text-fill-color:var(--text-muted);color:var(--text-muted)}
+.input-mention{color:var(--accent-primary);background:var(--accent-dim);border-radius:4px}
