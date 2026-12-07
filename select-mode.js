@@ -106,10 +106,16 @@
 		const w = reactEl.offsetWidth;
 		const h = reactEl.offsetHeight;
 		let top = r.top - h - 8;
-		if (top < topLimit) top = r.bottom + 8;
+		let above = true;
+		if (top < topLimit) {
+			top = r.bottom + 8;
+			above = false;
+		}
 		top = Math.max(topLimit, Math.min(top, bottomLimit - h));
-		let left = el.classList.contains('mine') ? r.right - w : r.left;
+		const mine = el.classList.contains('mine');
+		let left = mine ? r.right - w : r.left;
 		left = Math.max(cont.left + 8, Math.min(left, cont.right - w - 8));
+		reactEl.style.transformOrigin = (mine ? 'right ' : 'left ') + (above ? 'bottom' : 'top');
 		reactEl.style.top = top + 'px';
 		reactEl.style.left = left + 'px';
 	}
