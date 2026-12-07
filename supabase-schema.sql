@@ -408,3 +408,51 @@ drop policy if exists "Users can update own read status" on public.user_read_sta
 create policy "Users can update own read status"
   on public.user_read_status for update
   using (auth.uid() = user_id);
+
+update public.profiles
+set display_name = regexp_replace(
+  regexp_replace(
+    regexp_replace(btrim(display_name), '\s+', '_', 'g'),
+    '[^a-zA-Z0-9._]', '', 'g'
+  ),
+  '^[._]+|[._]+$', '', 'g'
+)
+where display_name is not null and display_name ~ '(\s|[^a-zA-Z0-9._]|^[._]|[._]$)';
+
+create unique index if not exists profiles_display_name_unique_idx
+  on public.profiles (lower(display_name))
+  where display_name is not null and btrim(display_name) <> '';
+
+alter table public.profiles drop constraint if exists profiles_username_format;
+alter table public.profiles add constraint profiles_username_format
+  check (display_name is null or display_name ~ '^[a-zA-Z0-9](?:[a-zA-Z0-9._]{1,18}[a-zA-Z0-9])?$');
+
+create or replace function public.handle_new_user()
+returns trigger as $$
+declare
+  base_name text;
+  final_name text;
+begin
+  base_name := left(
+    regexp_replace(
+      regexp_replace(
+        regexp_replace(btrim(coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1), 'user')), '\s+', '_', 'g'),
+        '[^a-zA-Z0-9._]', '', 'g'
+      ),
+      '^[._]+|[._]+$', '', 'g'
+    ),
+    20
+  );
+  if char_length(base_name) < 3 then
+    base_name := left('user_' || base_name, 20);
+  end if;
+  final_name := base_name;
+  if exists (select 1 from public.profiles where lower(display_name) = lower(final_name)) then
+    final_name := left(base_name, 15) || '_' || left(replace(new.id::text, '-', ''), 4);
+  end if;
+  insert into public.profiles (id, display_name, email)
+  values (new.id, final_name, new.email)
+  on conflict (id) do nothing;
+  return new;
+end;
+$$ language plpgsql security definer;

@@ -135,10 +135,10 @@ async function checkNameAvailability(val){
     refreshSaveState();
     return!0;
   }
-  if(/[/@?#\\]/.test(trimmed)){
+  if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9._]{1,18}[a-zA-Z0-9])?$/.test(trimmed)){
     nameIsAvailable=!1;
     if(nameFeedback){
-      nameFeedback.textContent="Nama tidak boleh memakai karakter @, /, ?, #";
+      nameFeedback.textContent="Username 3-20 karakter: huruf, angka, titik (.), atau underscore (_), tanpa spasi";
       nameFeedback.className="profile-name-feedback error";
       nameFeedback.style.display="block";
     }
@@ -402,8 +402,10 @@ avatarInput.addEventListener("change",e=>{
 saveBtn.addEventListener("click",async()=>{
   if(!currentUser)return;
   const e=nameInput.value.trim();
-  if(!e)return void setStatus("Nama tidak boleh kosong.","error");
-  if(!nameIsAvailable)return void setStatus("Nama tersebut sudah terpakai oleh pengguna lain.","error");
+  if(!e)return void setStatus("Username tidak boleh kosong.","error");
+  if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9._]{1,18}[a-zA-Z0-9])?$/.test(e))return void setStatus("Username harus 3-20 karakter (huruf, angka, . atau _), tanpa spasi.","error");
+  const avail=await checkNameAvailability(e);
+  if(!avail||!nameIsAvailable)return void setStatus("Username tersebut tidak valid atau sudah terpakai.","error");
   
   saveBtn.disabled=!0;
   const t=saveBtn.textContent;
