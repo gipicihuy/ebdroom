@@ -232,13 +232,13 @@
 .select-toolbar{position:fixed;top:0;left:0;right:0;margin:auto;max-width:600px;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:var(--bg-primary);color:var(--text-primary);border-bottom:1px solid var(--border-color);z-index:1005}
 .select-toolbar[hidden]{display:none}
 .select-toolbar-left{display:flex;align-items:center;gap:6px}
-.select-count{font-size:1.3rem;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.select-count{font-size:1.3rem;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .select-toolbar-actions{display:flex;align-items:center;gap:2px}
-.select-toolbar .icon-btn{width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:#fff}.select-toolbar .icon-btn i{width:auto;height:auto;font-size:1.2rem}.select-toolbar .select-back-btn i{font-size:1.25rem}
+.select-toolbar .icon-btn{width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--text-primary)}.select-toolbar .icon-btn i{width:auto;height:auto;font-size:1.2rem}.select-toolbar .select-back-btn i{font-size:1.25rem}
 .select-toolbar .icon-btn:active{background:rgba(255,255,255,.08);box-shadow:none}
 .select-toolbar .select-act-btn[hidden]{display:none}
-.select-toolbar .select-act-btn.active{background:var(--accent-primary);color:#fff}
-.select-toolbar .select-act-btn.danger{color:#ff6b73}
+.select-toolbar .select-act-btn.active{background:transparent;color:var(--accent-primary)}
+.select-toolbar .select-act-btn.danger{color:var(--danger)}
 .message.selected{position:relative}
 .message.selected::after{content:"";position:absolute;top:-7px;bottom:-7px;left:-100vw;right:-100vw;background:rgba(219,115,84,.22);pointer-events:none;z-index:0}
 .message.selected.grouped::after{top:-2px;bottom:-2px}
