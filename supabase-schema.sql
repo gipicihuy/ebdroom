@@ -485,3 +485,42 @@ begin
   return new;
 end;
 $$ language plpgsql security definer;
+
+alter table public.messages add column if not exists pinned_at timestamptz;
+alter table public.messages add column if not exists pinned_by uuid references auth.users(id) on delete set null;
+
+create index if not exists messages_pinned_at_idx on public.messages (pinned_at) where pinned_at is not null;
+
+drop policy if exists "Users can update (soft-delete) their own messages" on public.messages;
+drop policy if exists "Users can update own or pin messages" on public.messages;
+create policy "Users can update own or pin messages"
+  on public.messages for update
+  using (auth.uid() = user_id or auth.uid() = 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid)
+  with check (auth.uid() = user_id or auth.uid() = 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid);
+
+create or replace function public.enforce_message_pin_permission()
+returns trigger as $$
+begin
+  if (new.pinned_at is distinct from old.pinned_at) or (new.pinned_by is distinct from old.pinned_by) then
+    if auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid and current_setting('role', true) <> 'service_role' then
+      raise exception 'unauthorized pin update' using errcode = '42501';
+    end if;
+    if new.pinned_at is not null and old.pinned_at is null then
+      update public.messages
+      set pinned_at = null, pinned_by = null
+      where id <> new.id and pinned_at is not null;
+    end if;
+  end if;
+  if auth.uid() is distinct from old.user_id and current_setting('role', true) <> 'service_role' then
+    if (new.text is distinct from old.text and not new.deleted) or (new.edited_at is distinct from old.edited_at) then
+      raise exception 'cannot edit another user message' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+drop trigger if exists check_message_pin_permission on public.messages;
+create trigger check_message_pin_permission
+  before update on public.messages
+  for each row execute procedure public.enforce_message_pin_permission();

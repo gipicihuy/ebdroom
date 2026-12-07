@@ -118,6 +118,10 @@
 			actions.appendChild(btn);
 		};
 
+		addItem('far fa-check-square', 'Pilih', '', () => {
+			if (window.ebSelectMode) window.ebSelectMode.enter(msgId);
+		});
+
 		addItem('fas fa-reply', 'Balas', '', () => {
 			if (typeof window.replyToMessage === 'function') window.replyToMessage(msgId);
 		});
@@ -178,38 +182,8 @@
 		if (!box) return;
 		initialized = true;
 
-		box.addEventListener(
-			'touchstart',
-			(e) => {
-				if (e.touches.length !== 1) return;
-				const msgEl = e.target.closest('.message');
-				if (!msgEl || msgEl.classList.contains('deleted-message') || !msgEl.id.startsWith('message-')) return;
-				const t = e.touches[0];
-				pressMoved = false;
-				clearTimeout(pressTimer);
-				pressTimer = setTimeout(() => {
-					if (!pressMoved) {
-						if (navigator.vibrate) navigator.vibrate(15);
-						showMenu(msgEl.id.replace('message-', ''), t.clientX, t.clientY);
-					}
-				}, 440);
-			},
-			{ passive: true }
-		);
-
-		box.addEventListener(
-			'touchmove',
-			() => {
-				pressMoved = true;
-				clearTimeout(pressTimer);
-			},
-			{ passive: true }
-		);
-
-		box.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
-		box.addEventListener('touchcancel', () => clearTimeout(pressTimer), { passive: true });
-
 		box.addEventListener('contextmenu', (e) => {
+			if (window.ebSelectMode && window.ebSelectMode.isActive()) return;
 			const msgEl = e.target.closest('.message');
 			if (!msgEl || msgEl.classList.contains('deleted-message') || !msgEl.id.startsWith('message-')) return;
 			e.preventDefault();
@@ -220,6 +194,8 @@
 	window.ebMessageMenu = {
 		init,
 		registerMessage,
+		getMessage: (id) => msgCache.get(id),
+		openEditModal,
 		close: closeMenu,
 	};
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

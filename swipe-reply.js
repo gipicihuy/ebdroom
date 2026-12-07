@@ -100,7 +100,7 @@
 		box.addEventListener(
 			'touchstart',
 			(e) => {
-				if (e.touches.length !== 1) return;
+				if ((window.ebSelectMode && window.ebSelectMode.isActive()) || e.touches.length !== 1) return;
 				const msg = e.target.closest('.message');
 				if (!msg || msg.classList.contains('deleted-message') || !msg.id.startsWith('message-')) return;
 				if (e.target.closest('a, button, video, audio, input, textarea')) return;
