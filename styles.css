@@ -166,3 +166,39 @@
 .input-editor-wrap textarea.input-field{width:100%;position:relative;z-index:2;background:transparent!important;color:transparent!important;-webkit-text-fill-color:transparent;caret-color:var(--accent-primary)}
 .input-editor-wrap textarea.input-field::placeholder{-webkit-text-fill-color:var(--text-muted);color:var(--text-muted)}
 .input-mention{color:var(--accent-primary);background:var(--accent-dim);border-radius:4px}
+
+.users-panel.detail-mode .users-head{display:none}
+.users-panel.detail-mode #usersDetail{padding:0 0 max(24px,env(safe-area-inset-bottom))}
+.cover-profile{position:relative;color:var(--text-primary)}
+.cover-banner{height:176px;background:#6e1627;background-size:cover;background-position:center;position:relative}
+.cover-round-btn{width:40px;height:40px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0;color:var(--text-primary);cursor:pointer}
+.cover-back-btn{position:absolute;left:14px;top:16px;background:rgba(0,0,0,.35)}
+.cover-song-pill{position:absolute;right:14px;bottom:12px;height:40px;max-width:230px;padding:0 16px 0 5px;border:1px solid rgba(255,255,255,.22);border-radius:20px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+.cover-song-play{width:30px;height:30px;flex-shrink:0;border-radius:50%;background:var(--accent-primary);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
+.cover-song-pill.playing .cover-song-play{animation:spinVinyl 3s linear infinite}
+.cover-song-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cover-avatar{position:absolute;left:20px;top:124px;width:96px;height:96px;border-radius:50%;border:5px solid var(--bg-primary);object-fit:cover;background:var(--surface-3);box-sizing:border-box}
+.cover-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 20px 0;min-height:52px}
+.cover-tag-btn{height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--accent-primary);color:var(--accent-ink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none}
+.cover-tag-btn:hover{background:var(--accent-secondary)}
+.cover-link-btn{border:1px solid rgba(255,255,255,.14);background:transparent}
+.cover-identity{padding:14px 20px 0}
+.cover-name{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:25px;font-weight:700;line-height:1.2}
+.cover-name .vip-badge,.cover-name .admin-badge,.cover-name .users-you{margin-left:0}
+.cover-handle{color:var(--text-muted);font-size:14px;margin-top:2px}
+.cover-bio{margin:12px 0 0;font-size:15px;line-height:1.45;color:#d6cec6;white-space:pre-line;overflow-wrap:anywhere}
+.cover-bio-empty{display:inline-block;color:var(--accent-primary);text-decoration:none;font-weight:600}
+.cover-stats{display:flex;margin:22px 20px 0;padding:14px 0;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.cover-stats div{flex:1;text-align:center}
+.cover-stat-mid{border-left:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.07)}
+.cover-stats b{display:block;font-size:16px;font-weight:700}
+.cover-stats span{font-size:12px;color:var(--text-muted)}
+.cover-info-card{margin:18px 20px 0;background:#262220;border-radius:16px;overflow:hidden}
+.cover-info-row{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.cover-info-sep{border-top:1px solid rgba(255,255,255,.06)}
+.cover-info-ico{color:var(--text-muted);display:flex;flex-shrink:0}
+.cover-info-meta{flex:1;min-width:0}
+.cover-info-lbl{font-size:12px;color:var(--text-muted)}
+.cover-info-val{font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cover-copy-btn{width:34px;height:34px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0;background:transparent;color:var(--text-muted);cursor:pointer;flex-shrink:0}
+.cover-copy-btn:hover{color:var(--text-primary)}
