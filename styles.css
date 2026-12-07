@@ -279,3 +279,9 @@ input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:
 .messages img,.messages video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
 
 html.has-session .login-screen{display:none!important}
+.users-avatar-wrap{position:relative;flex-shrink:0;display:flex}
+.presence-dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#3ddc84;border:2px solid var(--bg-primary)}
+.presence-dot.inline{position:static;display:inline-block;width:8px;height:8px;border:0;margin-right:6px;vertical-align:middle}
+.users-row small.users-row-seen{font-family:inherit;letter-spacing:0;font-size:.74rem;color:var(--text-muted)}
+.users-row small.users-row-seen.online,.cover-seen.online{color:#3ddc84}
+.cover-seen{font-size:.8rem;color:var(--text-muted);margin-top:2px}

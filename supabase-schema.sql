@@ -524,3 +524,6 @@ drop trigger if exists check_message_pin_permission on public.messages;
 create trigger check_message_pin_permission
   before update on public.messages
   for each row execute procedure public.enforce_message_pin_permission();
+
+-- Status online & terakhir dilihat (presence.js)
+alter table public.profiles add column if not exists last_seen timestamptz;
