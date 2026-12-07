@@ -143,7 +143,6 @@
 .profile-sheet-btn.danger{color:var(--danger)}
 .profile-sheet-btn.danger:hover{border-color:var(--danger)}
 @media(prefers-reduced-motion:reduce){.bottom-sheet,.bottom-sheet-overlay{transition:none}}
-.deleted-merged{display:none!important}
 .deleted-message .message-content{background:rgba(255,255,255,.035)!important;border:1px solid var(--border-color)!important;box-shadow:none!important;opacity:.78}
 .message.mine.deleted-message .message-content{background:rgba(219,115,84,.08)!important;border:1px solid rgba(219,115,84,.16)!important}
 .deleted-message .user .badge-wrap{display:none!important}
