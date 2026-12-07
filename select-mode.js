@@ -33,6 +33,7 @@
 			</div>
 			<div class="select-toolbar-actions">
 				<button type="button" class="icon-btn select-act-btn" id="selectEditBtn" title="Edit" hidden><i class="fas fa-pen"></i></button>
+				<button type="button" class="icon-btn select-act-btn" id="selectCopyBtn" title="Salin" aria-label="Salin" hidden><i class="far fa-copy"></i></button>
 				<button type="button" class="icon-btn select-act-btn" id="selectPinBtn" title="Sematkan" hidden><i class="fas fa-thumbtack"></i></button>
 				<button type="button" class="icon-btn select-act-btn danger" id="selectDeleteBtn" title="Hapus" hidden><i class="fas fa-trash"></i></button>
 			</div>
@@ -43,6 +44,7 @@
 
 		toolbarEl.querySelector('#selectBackBtn').addEventListener('click', exit);
 		toolbarEl.querySelector('#selectEditBtn').addEventListener('click', handleEdit);
+		toolbarEl.querySelector('#selectCopyBtn').addEventListener('click', handleCopy);
 		toolbarEl.querySelector('#selectPinBtn').addEventListener('click', handlePin);
 		toolbarEl.querySelector('#selectDeleteBtn').addEventListener('click', handleDelete);
 		return toolbarEl;
@@ -64,12 +66,14 @@
 		const msgs = Array.from(selectedIds).map(getMsgData).filter(Boolean);
 		const myId = uid();
 		const editBtn = tb.querySelector('#selectEditBtn');
+		const copyBtn = tb.querySelector('#selectCopyBtn');
 		const pinBtn = tb.querySelector('#selectPinBtn');
 		const delBtn = tb.querySelector('#selectDeleteBtn');
 
 		const single = msgs.length === 1 && selectedIds.size === 1 ? msgs[0] : null;
 		const canEdit = Boolean(single && single.user_id === myId && !single.deleted && !single.file_url && single.file_type !== 'sticker/webp');
 		editBtn.hidden = !canEdit;
+		copyBtn.hidden = !msgs.some((m) => m && !m.deleted && (m.text || '').trim());
 
 		const canDelAll = msgs.length === selectedIds.size && msgs.length > 0 && msgs.every((m) => !m.deleted && (m.user_id === myId || userIsAdmin()));
 		delBtn.hidden = !canDelAll;
@@ -124,6 +128,25 @@
 		exit();
 		if (msg && window.ebMessageMenu && typeof window.ebMessageMenu.openEditModal === 'function') {
 			window.ebMessageMenu.openEditModal(msg);
+		}
+	}
+
+	async function handleCopy() {
+		const msgs = Array.from(selectedIds)
+			.map(getMsgData)
+			.filter((m) => m && !m.deleted && (m.text || '').trim())
+			.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+		if (!msgs.length) return;
+		const out = msgs.length === 1 ? msgs[0].text.trim() : msgs.map((m) => `${m.user_name || ''}: ${m.text.trim()}`).join('\n');
+		exit();
+		if (typeof copyToClipboard === 'function') {
+			await copyToClipboard(out, msgs.length === 1 ? 'Pesan disalin' : `${msgs.length} pesan disalin`);
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(out);
+		} catch (err) {
+			return;
 		}
 	}
 
