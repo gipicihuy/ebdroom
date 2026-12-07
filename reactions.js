@@ -224,7 +224,7 @@
 			});
 
 		const tabs =
-			'<button type="button" class="rx-tab rx-tab-add" data-add="1" aria-label="Tambah reaksi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 1 1-8.5-8.5"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M18 2v5M15.5 4.5h5"/></svg></button>' +
+			'<button type="button" class="rx-tab rx-tab-add" data-add="1" aria-label="Tambah reaksi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 1 1-8.5-8.5"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M18 2v5M15.5 4.5h5"/></svg></button>' +
 			grouped
 				.map(
 					(g) =>
