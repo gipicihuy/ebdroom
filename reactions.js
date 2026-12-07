@@ -224,11 +224,11 @@
 			});
 
 		const tabs =
-			`<button type="button" class="rx-tab${sheetTab === 'all' ? ' active' : ''}" data-tab="all">Semua <b>${list.length}</b></button>` +
+			'<button type="button" class="rx-tab rx-tab-add" data-add="1" aria-label="Tambah reaksi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 1 1-8.5-8.5"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M18 2v5M15.5 4.5h5"/></svg></button>' +
 			grouped
 				.map(
 					(g) =>
-						`<button type="button" class="rx-tab${sheetTab === g.emoji ? ' active' : ''}" data-tab="${esc(g.emoji)}"><span class="rx-tab-emoji">${esc(g.emoji)}</span> <b>${g.count}</b></button>`
+						`<button type="button" class="rx-tab${sheetTab === g.emoji ? ' active' : ''}" data-tab="${esc(g.emoji)}"><span class="rx-tab-emoji">${esc(g.emoji)}</span><b>${g.count}</b></button>`
 				)
 				.join('');
 
@@ -236,11 +236,11 @@
 			.map((r) => {
 				const isMe = r.user_id === uid;
 				const p = personOf(r.user_id);
-				const name = isMe ? 'Kamu' : p ? p.name : 'User';
+				const name = isMe ? 'Anda' : p ? p.name : 'User';
 				const avatar = (p && p.avatar) || (isMe && typeof currentProfile !== 'undefined' && currentProfile && currentProfile.avatar_url ? toMediaUrl(currentProfile.avatar_url) : '') || 'default-avatar.jpg';
 				return `<${isMe ? 'button' : 'div'} class="rx-row${isMe ? ' me' : ''}"${isMe ? ' type="button" data-remove="1"' : ''}>
 					<img class="rx-avatar" src="${esc(avatar)}" alt="" loading="lazy" onerror="this.src='default-avatar.jpg'">
-					<span class="rx-info"><span class="rx-name">${esc(name)}</span>${isMe ? '<span class="rx-sub">Ketuk untuk hapus</span>' : ''}</span>
+					<span class="rx-info"><span class="rx-name">${esc(name)}</span>${isMe ? '<span class="rx-sub">Ketuk untuk menghapus</span>' : ''}</span>
 					<span class="rx-emoji">${esc(r.emoji)}</span>
 				</${isMe ? 'button' : 'div'}>`;
 			})
@@ -251,12 +251,19 @@
 		body.innerHTML = `<div class="rx-sheet"><div class="rx-title">${list.length} reaksi</div><div class="rx-tabs">${tabs}</div><div class="rx-list">${items}</div></div>`;
 		body.scrollTop = prevScroll;
 
-		body.querySelectorAll('.rx-tab').forEach((b) =>
+		body.querySelectorAll('.rx-tab[data-tab]').forEach((b) =>
 			b.addEventListener('click', () => {
-				sheetTab = b.dataset.tab;
+				sheetTab = sheetTab === b.dataset.tab ? 'all' : b.dataset.tab;
 				renderSheet();
 			})
 		);
+		const addBtn = body.querySelector('.rx-tab-add');
+		if (addBtn)
+			addBtn.addEventListener('click', () => {
+				const mid = sheetMsgId;
+				ctrl.close();
+				if (window.ebEmojiPicker && window.ebEmojiPicker.openForReaction) setTimeout(() => window.ebEmojiPicker.openForReaction(mid), 60);
+			});
 		const rm = body.querySelector('.rx-row[data-remove]');
 		if (rm) {
 			const mineR = list.find((r) => r.user_id === uid);
