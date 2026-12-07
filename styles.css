@@ -5,8 +5,13 @@
 @media(pointer:coarse),(max-width:768px){.reply-btn{display:none!important}}
 .messages{overflow-x:hidden;touch-action:pan-y}
 .message{position:relative;touch-action:pan-y}
-.swipe-reply-indicator{position:absolute;left:2px;top:50%;transform:translateY(-50%) scale(.55);width:32px;height:32px;border-radius:50%;background:var(--surface-3);border:1px solid var(--border-hover);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;font-size:.82rem;opacity:0;pointer-events:none;box-shadow:var(--raise-xs);transition:background-color .15s,color .15s;z-index:2}
+.swipe-reply-indicator{position:absolute;left:0;top:50%;width:32px;height:32px;border-radius:50%;background:var(--surface-3);border:1px solid var(--border-hover);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;font-size:.82rem;opacity:0;pointer-events:none;box-shadow:var(--raise-xs);will-change:transform,opacity;transition:background-color .15s,color .15s}
 .swipe-reply-indicator.ready{background:var(--accent-primary);color:var(--accent-ink);border-color:var(--accent-primary)}
+.message.swiping{user-select:none;-webkit-user-select:none}
+.message.swiping .message-content,.message.swiping .sticker-wrap,.message.swiping .message-avatar{transition:none}
+@keyframes replyBarIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+#replyPreview{animation:replyBarIn .2s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){#replyPreview{animation:none}}
 .edited-label{font-size:.64rem;color:var(--text-muted);font-style:italic}
 .chat-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;background:rgba(0,0,0,.32);padding:1px 5px;border-radius:5px;border:1px solid var(--border-color)}
 .chat-link{color:var(--accent-cyan);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
