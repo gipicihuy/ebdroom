@@ -28,13 +28,15 @@
 		const node = nameEl && nameEl.firstChild;
 		const user = node ? node.textContent.trim() : '';
 		const text = describe(msg);
+		const img = msg.querySelector('img.chat-sticker, img.chat-media');
+		const thumb = img ? img.getAttribute('src') || '' : '';
 
 		document.getElementById('replyUser').textContent = user;
 		document.getElementById('replyText').textContent = text.length > 40 ? text.slice(0, 40) + '...' : text;
 		bar.style.display = 'flex';
 
 		if (typeof replyTo !== 'undefined') {
-			replyTo = { messageId: id, user, text };
+			replyTo = { messageId: id, user, text, thumb };
 		} else if (original) {
 			original(id);
 		}

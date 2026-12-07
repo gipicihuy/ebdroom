@@ -94,24 +94,28 @@
 .unread-divider:before,.unread-divider:after{content:"";flex:1;height:1px;background:var(--accent-primary);opacity:.45}
 .unread-divider span{padding:3px 10px;border-radius:999px;background:var(--accent-dim)}
 
-.message{width:fit-content;max-width:82%}
-@media(max-width:600px){.message{max-width:88%}}
-.message.media-message{width:auto;max-width:min(420px,82%)}
-@media(max-width:600px){.message.media-message{max-width:min(420px,88%)}}
-.message-content{width:fit-content;min-width:0;max-width:calc(100% - 38px)}
-.message .user{width:0;min-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px}
+.message{width:fit-content;max-width:80%}
+@media(max-width:600px){.message{max-width:82%}}
+.message.media-message{width:auto;max-width:min(420px,80%)}
+@media(max-width:600px){.message.media-message{max-width:min(420px,82%)}}
+.message-content{width:fit-content;min-width:0;max-width:calc(100% - 38px);flex:0 1 auto}
+.message .user{width:auto;min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}
 .message .user .user-name-text{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .message .user .vip-badge,.message .user .admin-badge,.message .user .korupsi-badge,.message .user .medan-badge{margin-left:0;flex-shrink:0}
-.message-reply-container{width:0;min-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+.message-reply-container{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:100%;box-sizing:border-box;background-color:rgba(0,0,0,.22);border-left:3px solid var(--accent-primary);border-radius:10px;padding:6px 9px;margin-bottom:5px;opacity:1;white-space:normal}
+.message.mine .message-reply-container{background-color:rgba(0,0,0,.2);border-left:3px solid #f5bfa9}
+.reply-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.message-reply-container .reply-sender{font-weight:700;font-size:.75rem;line-height:1.25;color:var(--accent-cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0}
+.message.mine .message-reply-container .reply-sender{color:#f5bfa9}
+.reply-snippet{font-size:.78rem;line-height:1.35;max-height:calc(1.35em * 2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;word-break:break-word;color:var(--chat-text);opacity:.9}
+.reply-thumb{width:38px;height:38px;border-radius:6px;object-fit:cover;flex-shrink:0;background:rgba(0,0,0,.2)}
 .message-text,.message-caption{display:flow-root;margin:0}
 .timestamp-inline{float:right;display:inline-flex;align-items:center;gap:4px;margin:6px 0 -2px 10px;font-size:.66rem;color:var(--chat-timestamp);line-height:1;font-variant-numeric:tabular-nums;user-select:none}
 .message.mine .timestamp-inline{color:#d9a894}
 .reply-btn,.delete-btn{display:none!important}
-
-.message:not(.sticker-message):not(.deleted-message) .message-content{min-width:112px}
 .message .user .badge-wrap{display:inline-flex;max-width:100%;min-width:0;overflow:hidden;flex:0 1 auto;vertical-align:middle}
 .message .user .badge-wrap>*{max-width:100%!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;margin-left:0!important;box-sizing:border-box}
-.message .user .badge-wrap .vip-badge{display:inline-flex;align-items:center;gap:3px;font-size:.58rem;padding:1px 7px 1px 5px;line-height:1.45}
-.message .user .badge-wrap .vip-badge i{flex-shrink:0;font-size:.56rem}
+.message .user .badge-wrap .vip-badge{display:inline-flex;align-items:center;gap:3px;font-size:.56rem;padding:2px 6px;line-height:1.3}
+.message .user .badge-wrap .vip-badge i{flex-shrink:0;font-size:.54rem}
 .message .user .badge-wrap .badge-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.message .user .badge-wrap .admin-badge,.message .user .badge-wrap .korupsi-badge,.message .user .badge-wrap .medan-badge{display:inline-block;font-size:.58rem;padding:2px 6px;letter-spacing:.04em}
+.message .user .badge-wrap .admin-badge,.message .user .badge-wrap .korupsi-badge,.message .user .badge-wrap .medan-badge{display:inline-flex;align-items:center;font-size:.56rem;padding:2px 6px;line-height:1.3;letter-spacing:.04em}
