@@ -220,3 +220,191 @@ insert into public.vip_users (user_id, title) values
   ('e3fe4a8e-e4d4-422f-bae3-8d5ac822270c', 'ADMIN'),
   ('a48d2c9c-c5b0-446a-bdae-cb5c17b49b07', 'ADMIN')
 on conflict (user_id) do nothing;
+
+alter table public.messages add column if not exists edited_at timestamptz;
+
+create table if not exists public.message_reactions (
+  id uuid primary key default gen_random_uuid(),
+  message_id uuid not null references public.messages(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  emoji text not null check (char_length(emoji) between 1 and 16),
+  created_at timestamptz default now(),
+  unique (message_id, user_id, emoji)
+);
+
+create index if not exists message_reactions_msg_idx on public.message_reactions (message_id);
+
+alter table public.message_reactions enable row level security;
+
+drop policy if exists "Reactions viewable by everyone" on public.message_reactions;
+create policy "Reactions viewable by everyone"
+  on public.message_reactions for select
+  using (true);
+
+drop policy if exists "Users can insert their own reactions" on public.message_reactions;
+create policy "Users can insert their own reactions"
+  on public.message_reactions for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own reactions" on public.message_reactions;
+create policy "Users can delete their own reactions"
+  on public.message_reactions for delete
+  using (auth.uid() = user_id);
+
+do $$
+begin
+  alter publication supabase_realtime add table public.message_reactions;
+exception
+  when duplicate_object then null;
+end $$;
+
+create table if not exists public.sticker_packs (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check (char_length(trim(name)) between 1 and 40),
+  is_public boolean not null default false,
+  created_at timestamptz default now()
+);
+
+alter table public.sticker_packs enable row level security;
+
+drop policy if exists "Sticker packs viewable if public or owned" on public.sticker_packs;
+create policy "Sticker packs viewable if public or owned"
+  on public.sticker_packs for select
+  using (is_public or auth.uid() = owner_id);
+
+drop policy if exists "Users can create their own sticker packs" on public.sticker_packs;
+create policy "Users can create their own sticker packs"
+  on public.sticker_packs for insert
+  with check (auth.uid() = owner_id);
+
+drop policy if exists "Users can update their own sticker packs" on public.sticker_packs;
+create policy "Users can update their own sticker packs"
+  on public.sticker_packs for update
+  using (auth.uid() = owner_id);
+
+drop policy if exists "Users can delete their own sticker packs" on public.sticker_packs;
+create policy "Users can delete their own sticker packs"
+  on public.sticker_packs for delete
+  using (auth.uid() = owner_id);
+
+create table if not exists public.stickers (
+  id uuid primary key default gen_random_uuid(),
+  pack_id uuid not null references public.sticker_packs(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  url text not null,
+  created_at timestamptz default now()
+);
+
+create index if not exists stickers_pack_idx on public.stickers (pack_id);
+
+create or replace function public.enforce_sticker_pack_limit()
+returns trigger as $$
+begin
+  if (select count(*) from public.stickers where pack_id = new.pack_id) >= 30 then
+    raise exception 'pack limit reached' using errcode = '22023';
+  end if;
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists check_sticker_pack_limit on public.stickers;
+create trigger check_sticker_pack_limit
+  before insert on public.stickers
+  for each row execute procedure public.enforce_sticker_pack_limit();
+
+alter table public.stickers enable row level security;
+
+drop policy if exists "Stickers viewable if pack is public or owned" on public.stickers;
+create policy "Stickers viewable if pack is public or owned"
+  on public.stickers for select
+  using (
+    exists (
+      select 1 from public.sticker_packs p
+      where p.id = pack_id and (p.is_public or p.owner_id = auth.uid())
+    )
+  );
+
+drop policy if exists "Users can insert stickers into own packs" on public.stickers;
+create policy "Users can insert stickers into own packs"
+  on public.stickers for insert
+  with check (
+    auth.uid() = owner_id
+    and exists (
+      select 1 from public.sticker_packs p
+      where p.id = pack_id and p.owner_id = auth.uid()
+    )
+  );
+
+drop policy if exists "Users can update their own stickers" on public.stickers;
+create policy "Users can update their own stickers"
+  on public.stickers for update
+  using (auth.uid() = owner_id);
+
+drop policy if exists "Users can delete their own stickers" on public.stickers;
+create policy "Users can delete their own stickers"
+  on public.stickers for delete
+  using (auth.uid() = owner_id);
+
+create table if not exists public.user_stickers (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  sticker_url text,
+  pack_id uuid references public.sticker_packs(id) on delete cascade,
+  kind text not null check (kind in ('favorite', 'recent', 'pack')),
+  updated_at timestamptz default now()
+);
+
+create unique index if not exists user_stickers_fav_rec_idx
+  on public.user_stickers (user_id, kind, sticker_url)
+  where sticker_url is not null;
+
+create unique index if not exists user_stickers_pack_idx
+  on public.user_stickers (user_id, kind, pack_id)
+  where pack_id is not null;
+
+alter table public.user_stickers enable row level security;
+
+drop policy if exists "Users can view own user_stickers" on public.user_stickers;
+create policy "Users can view own user_stickers"
+  on public.user_stickers for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert own user_stickers" on public.user_stickers;
+create policy "Users can insert own user_stickers"
+  on public.user_stickers for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update own user_stickers" on public.user_stickers;
+create policy "Users can update own user_stickers"
+  on public.user_stickers for update
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can delete own user_stickers" on public.user_stickers;
+create policy "Users can delete own user_stickers"
+  on public.user_stickers for delete
+  using (auth.uid() = user_id);
+
+create table if not exists public.user_read_status (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  last_read_at timestamptz not null default now(),
+  last_read_message_id uuid references public.messages(id) on delete set null,
+  updated_at timestamptz default now()
+);
+
+alter table public.user_read_status enable row level security;
+
+drop policy if exists "Users can view own read status" on public.user_read_status;
+create policy "Users can view own read status"
+  on public.user_read_status for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert own read status" on public.user_read_status;
+create policy "Users can insert own read status"
+  on public.user_read_status for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update own read status" on public.user_read_status;
+create policy "Users can update own read status"
+  on public.user_read_status for update
+  using (auth.uid() = user_id);

@@ -1,14 +1,16 @@
-const S="https://cdn.zass.in/upload",U=104857600,b={zass:"https://cdn.zass.in"},A="https://athars.space";
+const S="https://cdn.zass.in/upload",U=52428800,SK=524288,b={zass:"https://cdn.zass.in",alya:"https://cdn.alyaurl.cloud"},A="https://athars.space";
 
-async function _(a){
+async function _(a,t){
   if(a.method!=="POST")return new Response("Method not allowed",{status:405});
   const n=a.headers.get("content-type")||"";
   if(!n.includes("multipart/form-data"))return new Response("Invalid content type",{status:400});
-  if(Number(a.headers.get("content-length")||0)>U)return new Response("File too large",{status:413});
+  const isSt=t&&t.searchParams.get("kind")==="sticker";
+  const lim=isSt?SK:U;
+  if(Number(a.headers.get("content-length")||0)>lim)return new Response("File too large",{status:413});
   try{
-    const t=await a.arrayBuffer();
-    if(t.byteLength>U)return new Response("File too large",{status:413});
-    const r=await fetch(S,{method:"POST",headers:{"content-type":n,accept:"application/json"},body:t}),o=await r.text();
+    const buf=await a.arrayBuffer();
+    if(buf.byteLength>lim)return new Response("File too large",{status:413});
+    const r=await fetch(S,{method:"POST",headers:{"content-type":n,accept:"application/json"},body:buf}),o=await r.text();
     let e;
     try{e=JSON.parse(o)}catch{}
     return r.ok&&e?.success&&typeof e.url=="string"&&e.url.startsWith("https://")
@@ -970,6 +972,97 @@ async function R(a, n, t) {
   return r(h(e, y, w, false));
 }
 
+function isPrivateHost(host){
+  const h=(host||"").toLowerCase().replace(/^\[|\]$/g,"");
+  if(!h||h==="localhost"||h.endsWith(".localhost")||h.endsWith(".local")||h.endsWith(".internal"))return true;
+  if(h==="::1"||h==="::"||h.startsWith("fe80:")||h.startsWith("fc")||h.startsWith("fd")||h.startsWith("::ffff:"))return true;
+  const m=h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if(m){
+    const o1=Number(m[1]),o2=Number(m[2]);
+    if(o1===0||o1===10||o1===127||(o1===169&&o2===254)||(o1===172&&o2>=16&&o2<=31)||(o1===192&&o2===168)||(o1===100&&o2>=64&&o2<=127)||o1>=224)return true;
+  }
+  if(/^\d+$/.test(h)||/^0x[0-9a-f]+$/i.test(h))return true;
+  return false;
+}
+
+function decodeEnt(s){
+  return(s||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;|&#x27;/g,"'").trim();
+}
+
+function pickMeta(html,key){
+  const esc=key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const r1=new RegExp(`<meta[^>]+(?:property|name)=["']${esc}["'][^>]+content=["']([^"']*)["']`,"i");
+  const r2=new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${esc}["']`,"i");
+  const m=html.match(r1)||html.match(r2);
+  return m?decodeEnt(m[1]):"";
+}
+
+async function handlePreview(req,urlObj){
+  if(req.method!=="GET")return new Response("Method not allowed",{status:405});
+  const raw=(urlObj.searchParams.get("url")||"").trim();
+  let target;
+  try{target=new URL(raw)}catch{return new Response("Invalid URL",{status:400})}
+  if((target.protocol!=="http:"&&target.protocol!=="https:")||isPrivateHost(target.hostname)){
+    return new Response("Forbidden URL",{status:403});
+  }
+  const cache=typeof caches!=="undefined"&&caches.default?caches.default:null;
+  const cacheKey=new Request(urlObj.toString(),{method:"GET"});
+  if(cache){
+    const hit=await cache.match(cacheKey);
+    if(hit)return hit;
+  }
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),5000);
+  try{
+    const resp=await fetch(target.toString(),{
+      signal:ctrl.signal,
+      redirect:"follow",
+      headers:{"user-agent":"Mozilla/5.0 (compatible; EbdroomPreview/1.0)","accept":"text/html,application/xhtml+xml"}
+    });
+    const finalUrl=new URL(resp.url||target.toString());
+    if(isPrivateHost(finalUrl.hostname))return new Response("Forbidden URL",{status:403});
+    const ct=(resp.headers.get("content-type")||"").toLowerCase();
+    if(!resp.ok||(!ct.includes("text/html")&&!ct.includes("application/xhtml"))){
+      return Response.json({url:finalUrl.toString(),domain:finalUrl.hostname,title:finalUrl.hostname,description:"",image:""},{headers:{"cache-control":"public, max-age=1800"}});
+    }
+    const reader=resp.body?resp.body.getReader():null;
+    let html="";
+    if(reader){
+      const dec=new TextDecoder();
+      let total=0;
+      const maxBytes=524288;
+      while(total<maxBytes){
+        const{done,value}=await reader.read();
+        if(done)break;
+        total+=value.byteLength;
+        html+=dec.decode(value,{stream:true});
+        if(html.includes("</head>"))break;
+      }
+      try{await reader.cancel()}catch{}
+    }
+    const tMatch=html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const title=pickMeta(html,"og:title")||pickMeta(html,"twitter:title")||(tMatch?decodeEnt(tMatch[1]):"")||finalUrl.hostname;
+    const description=pickMeta(html,"og:description")||pickMeta(html,"twitter:description")||pickMeta(html,"description")||"";
+    let image=pickMeta(html,"og:image")||pickMeta(html,"twitter:image")||"";
+    if(image){
+      try{image=new URL(image,finalUrl).toString()}catch{image=""}
+    }
+    const out=Response.json({
+      url:finalUrl.toString(),
+      domain:finalUrl.hostname.replace(/^www\./,""),
+      title:title.slice(0,160),
+      description:description.slice(0,260),
+      image
+    },{headers:{"cache-control":"public, max-age=3600"}});
+    if(cache)await cache.put(cacheKey,out.clone());
+    return out;
+  }catch{
+    return Response.json({url:target.toString(),domain:target.hostname,title:target.hostname,description:"",image:""},{status:200,headers:{"cache-control":"public, max-age=300"}});
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
 export default {
   async fetch(a, n) {
     const t = new URL(a.url);
@@ -977,11 +1070,13 @@ export default {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
     }
     return t.pathname === "/api/upload"
-      ? _(a)
-      : t.pathname === "/api/vip"
-        ? R(a, n, t)
-        : t.pathname.startsWith("/media/")
-          ? k(a, t.pathname)
-          : n.ASSETS.fetch(a);
+      ? _(a, t)
+      : t.pathname === "/api/preview"
+        ? handlePreview(a, t)
+        : t.pathname === "/api/vip"
+          ? R(a, n, t)
+          : t.pathname.startsWith("/media/")
+            ? k(a, t.pathname)
+            : n.ASSETS.fetch(a);
   }
 };
