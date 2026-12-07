@@ -550,23 +550,25 @@ create policy "Users can update own or verify profiles"
 create or replace function public.enforce_profile_verified_permission()
 returns trigger as $$
 begin
+  if current_setting('role', true) in ('service_role', 'postgres', 'supabase_admin') then
+    return new;
+  end if;
+
   if tg_op = 'INSERT' then
     if coalesce(new.is_verified, false) = true
-       and auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid
-       and current_setting('role', true) <> 'service_role' then
+       and auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid then
       raise exception 'unauthorized verified insert' using errcode = '42501';
     end if;
     return new;
   end if;
 
   if new.is_verified is distinct from old.is_verified then
-    if auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid
-       and current_setting('role', true) <> 'service_role' then
+    if auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid then
       raise exception 'unauthorized verified update' using errcode = '42501';
     end if;
   end if;
 
-  if auth.uid() is distinct from old.id and current_setting('role', true) <> 'service_role' then
+  if auth.uid() is distinct from old.id then
     if (new.display_name is distinct from old.display_name)
        or (new.username is distinct from old.username)
        or (new.avatar_url is distinct from old.avatar_url)
