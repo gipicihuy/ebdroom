@@ -46,7 +46,7 @@
 .file-upload-btn{width:32px;height:36px}
 .picker-toggle-btn{background:0 0;color:var(--text-secondary);border:none;border-radius:12px;width:32px;height:36px;margin-left:-6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);flex-shrink:0;font-size:1.05rem}
 .picker-toggle-btn:hover{color:var(--accent-primary);box-shadow:var(--sink-sm)}
-.picker-panel{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:40;background:var(--bg-primary);border:1px solid var(--border-hover);border-radius:18px;box-shadow:var(--raise-lg);overflow:hidden;display:flex;flex-direction:column;height:300px}
+.picker-panel{position:relative;margin-top:8px;z-index:40;background:var(--bg-primary);border:1px solid var(--border-hover);border-radius:18px;box-shadow:var(--raise-lg);overflow:hidden;display:flex;flex-direction:column;height:min(300px,40vh)}body.picker-open .messages{padding-bottom:calc(92px + min(300px,40vh))}
 .picker-panel[hidden]{display:none}
 .picker-tabs{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border-color);background:var(--surface-3)}
 .picker-tab{flex:1;padding:7px 10px;border:0;border-radius:10px;background:transparent;color:var(--text-secondary);font-size:.84rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}

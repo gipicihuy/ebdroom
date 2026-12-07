@@ -61,8 +61,15 @@
 			close();
 		});
 
+		const inp = document.getElementById('messageInput');
+		if (inp) {
+			inp.addEventListener('click', () => {
+				if (panel && !panel.hidden) close();
+			});
+		}
+
 		document.addEventListener('click', (e) => {
-			if (panel && !panel.hidden && !e.target.closest('#ebPickerPanel') && !e.target.closest('#pickerToggleBtn')) {
+			if (panel && !panel.hidden && reactionTargetId && !e.target.closest('#ebPickerPanel') && !e.target.closest('#pickerToggleBtn')) {
 				close();
 			}
 		});
@@ -82,7 +89,7 @@
 		const end = inp.selectionEnd ?? inp.value.length;
 		inp.value = inp.value.slice(0, start) + em + inp.value.slice(end);
 		const pos = start + em.length;
-		inp.focus();
+		if (window.matchMedia('(pointer: fine)').matches) inp.focus();
 		inp.setSelectionRange(pos, pos);
 		inp.dispatchEvent(new Event('input'));
 	}
@@ -98,6 +105,15 @@
 		}
 	}
 
+	function afterOpen() {
+		const inp = document.getElementById('messageInput');
+		if (inp && document.activeElement === inp && !window.matchMedia('(pointer: fine)').matches) inp.blur();
+		document.body.classList.add('picker-open');
+		setTimeout(() => {
+			if (typeof isUserAtBottom !== 'undefined' && isUserAtBottom && typeof scrollToBottom === 'function') scrollToBottom();
+		}, 60);
+	}
+
 	function toggle() {
 		const p = buildPanel();
 		reactionTargetId = null;
@@ -107,6 +123,7 @@
 		}
 		p.hidden = false;
 		switchTab(activeTab);
+		afterOpen();
 	}
 
 	function openForReaction(msgId) {
@@ -114,11 +131,13 @@
 		reactionTargetId = msgId;
 		p.hidden = false;
 		switchTab('emoji');
+		afterOpen();
 	}
 
 	function close() {
 		if (panel) panel.hidden = true;
 		reactionTargetId = null;
+		document.body.classList.remove('picker-open');
 	}
 
 	window.ebEmojiPicker = {
