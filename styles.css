@@ -250,3 +250,6 @@
 .pinned-banner-text{font-size:.82rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .has-pinned-banner .messages{padding-top:132px}
 @media(max-width:600px){.pinned-banner{top:68px;left:8px;right:8px}.has-pinned-banner .messages{padding-top:124px}}
+
+html,body,.chat-container,.messages,.message,.message-content,.pinned-banner,.select-toolbar,.header,.bottom-sheet,.users-panel{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
