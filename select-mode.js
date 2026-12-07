@@ -7,6 +7,7 @@
 	let initialized = false;
 	let reactEl = null;
 	let reactRaf = 0;
+	let reactScrollTop = 0;
 	let enteredAt = 0;
 	const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
@@ -138,6 +139,8 @@
 			return;
 		}
 		bar.hidden = false;
+		const mb = document.getElementById('messages');
+		reactScrollTop = mb ? mb.scrollTop : 0;
 		positionReactBar();
 	}
 
@@ -365,7 +368,10 @@
 			if (e.key === 'Escape' && active) exit();
 		});
 
-		box.addEventListener('scroll', schedulePosition, { passive: true });
+		box.addEventListener('scroll', () => {
+			if (!reactEl || reactEl.hidden) return;
+			if (Math.abs(box.scrollTop - reactScrollTop) > 4) reactEl.hidden = true;
+		}, { passive: true });
 		window.addEventListener('resize', schedulePosition);
 		if (window.visualViewport) window.visualViewport.addEventListener('resize', schedulePosition);
 	}
