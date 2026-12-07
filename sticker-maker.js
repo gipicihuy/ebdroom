@@ -151,7 +151,7 @@
 		const txt = (state.text || '').trim();
 		if (txt) {
 			const fontSize = Math.round(size * 0.105);
-			ctx.font = `800 ${fontSize}px Onest, Arial, sans-serif`;
+			ctx.font = `800 ${fontSize}px Inter, Arial, sans-serif`;
 			ctx.textAlign = 'center';
 			ctx.textBaseline = 'bottom';
 			ctx.lineJoin = 'round';
@@ -170,7 +170,7 @@
 		renderToCanvas(ctx, CROP_SIZE);
 		if (!img) {
 			ctx.fillStyle = 'rgba(255,255,255,0.45)';
-			ctx.font = '600 13px Onest, Arial, sans-serif';
+			ctx.font = '600 13px Inter, Arial, sans-serif';
 			ctx.textAlign = 'center';
 			ctx.fillText('Pilih gambar dulu', CROP_SIZE / 2, CROP_SIZE / 2);
 		}
