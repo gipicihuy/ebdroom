@@ -473,6 +473,10 @@ saveBtn.addEventListener("click",async()=>{
 
     // Update profil di local state
     currentProfile.display_name = e;
+    if(usernameInput && uname){
+      currentProfile.username = uname;
+      originalUsername = uname;
+    }
     currentProfile.avatar_url = avatarUrl;
     currentProfile.banner_url = bannerUrl;
     currentProfile.banner_dim = bannerDim;
