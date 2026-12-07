@@ -5,6 +5,9 @@
 	let pressTimer = null;
 	let pressMoved = false;
 	let initialized = false;
+	let reactEl = null;
+	let reactRaf = 0;
+	const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
 	function uid() {
 		return typeof currentUser !== 'undefined' && currentUser ? currentUser.id : null;
@@ -50,6 +53,87 @@
 		return toolbarEl;
 	}
 
+	function ensureReactBar() {
+		if (reactEl) return reactEl;
+		reactEl = document.createElement('div');
+		reactEl.className = 'select-react-bar';
+		reactEl.hidden = true;
+		QUICK_REACTIONS.forEach((em) => {
+			const b = document.createElement('button');
+			b.type = 'button';
+			b.textContent = em;
+			b.addEventListener('click', (e) => {
+				e.stopPropagation();
+				const id = Array.from(selectedIds)[0];
+				if (!id) return;
+				exit();
+				if (window.ebReactions) window.ebReactions.toggle(id, em);
+			});
+			reactEl.appendChild(b);
+		});
+		const more = document.createElement('button');
+		more.type = 'button';
+		more.className = 'select-react-more';
+		more.setAttribute('aria-label', 'Reaksi lainnya');
+		more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+		more.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const id = Array.from(selectedIds)[0];
+			if (!id) return;
+			exit();
+			if (window.ebEmojiPicker) window.ebEmojiPicker.openForReaction(id);
+		});
+		reactEl.appendChild(more);
+		document.body.appendChild(reactEl);
+		return reactEl;
+	}
+
+	function positionReactBar() {
+		if (!reactEl || reactEl.hidden) return;
+		const id = Array.from(selectedIds)[0];
+		const el = id ? document.getElementById('message-' + id) : null;
+		if (!el) {
+			reactEl.hidden = true;
+			return;
+		}
+		const target = el.querySelector('.message-content, .sticker-wrap') || el;
+		const r = target.getBoundingClientRect();
+		const cont = (document.querySelector('.chat-container') || document.body).getBoundingClientRect();
+		const banner = document.getElementById('pinnedBanner');
+		const topLimit = (banner && !banner.hidden ? banner.getBoundingClientRect().bottom : 60) + 6;
+		const inputArea = document.getElementById('inputAreaBottom');
+		const bottomLimit = (inputArea ? inputArea.getBoundingClientRect().top : window.innerHeight) - 6;
+		const w = reactEl.offsetWidth;
+		const h = reactEl.offsetHeight;
+		let top = r.top - h - 8;
+		if (top < topLimit) top = r.bottom + 8;
+		top = Math.max(topLimit, Math.min(top, bottomLimit - h));
+		let left = el.classList.contains('mine') ? r.right - w : r.left;
+		left = Math.max(cont.left + 8, Math.min(left, cont.right - w - 8));
+		reactEl.style.top = top + 'px';
+		reactEl.style.left = left + 'px';
+	}
+
+	function schedulePosition() {
+		if (reactRaf) return;
+		reactRaf = requestAnimationFrame(() => {
+			reactRaf = 0;
+			positionReactBar();
+		});
+	}
+
+	function updateReactBar() {
+		const bar = ensureReactBar();
+		const id = active && selectedIds.size === 1 ? Array.from(selectedIds)[0] : null;
+		const msg = id ? getMsgData(id) : null;
+		if (!id || (msg && msg.deleted)) {
+			bar.hidden = true;
+			return;
+		}
+		bar.hidden = false;
+		positionReactBar();
+	}
+
 	function updateToolbar() {
 		const tb = ensureToolbar();
 		const header = document.querySelector('.header');
@@ -57,6 +141,7 @@
 			active = false;
 			tb.hidden = true;
 			if (header) header.style.visibility = '';
+			updateReactBar();
 			return;
 		}
 		if (header) header.style.visibility = 'hidden';
@@ -85,6 +170,7 @@
 			pinBtn.title = pinned ? 'Lepas sematan' : 'Sematkan';
 			pinBtn.classList.toggle('active', pinned);
 		}
+		updateReactBar();
 	}
 
 	function enter(id) {
@@ -211,7 +297,7 @@
 			'touchstart',
 			(e) => {
 				if (active || e.touches.length !== 1) return;
-				const msgEl = e.target.closest('.message');
+				const msgEl = e.target.closest('.message') || messageAtY(e.touches[0].clientY);
 				if (!isSelectable(msgEl)) return;
 				pressMoved = false;
 				clearTimeout(pressTimer);
@@ -252,6 +338,10 @@
 		document.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape' && active) exit();
 		});
+
+		box.addEventListener('scroll', schedulePosition, { passive: true });
+		window.addEventListener('resize', schedulePosition);
+		if (window.visualViewport) window.visualViewport.addEventListener('resize', schedulePosition);
 	}
 
 	window.ebSelectMode = {
