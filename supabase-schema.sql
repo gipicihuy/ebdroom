@@ -410,14 +410,14 @@ create policy "Users can update own read status"
   using (auth.uid() = user_id);
 
 update public.profiles
-set display_name = regexp_replace(
+set display_name = lower(regexp_replace(
   regexp_replace(
     regexp_replace(btrim(display_name), '\s+', '_', 'g'),
     '[^a-zA-Z0-9._]', '', 'g'
   ),
   '^[._]+|[._]+$', '', 'g'
-)
-where display_name is not null and display_name ~ '(\s|[^a-zA-Z0-9._]|^[._]|[._]$)';
+))
+where display_name is not null and display_name ~ '(\s|[A-Z]|[^a-z0-9._]|^[._]|[._]$)';
 
 create unique index if not exists profiles_display_name_unique_idx
   on public.profiles (lower(display_name))
@@ -425,7 +425,7 @@ create unique index if not exists profiles_display_name_unique_idx
 
 alter table public.profiles drop constraint if exists profiles_username_format;
 alter table public.profiles add constraint profiles_username_format
-  check (display_name is null or display_name ~ '^[a-zA-Z0-9](?:[a-zA-Z0-9._]{1,18}[a-zA-Z0-9])?$');
+  check (display_name is null or display_name ~ '^[a-z0-9](?:[a-z0-9._]{1,18}[a-z0-9])?$');
 
 create or replace function public.handle_new_user()
 returns trigger as $$
@@ -434,13 +434,13 @@ declare
   final_name text;
 begin
   base_name := left(
-    regexp_replace(
+    lower(regexp_replace(
       regexp_replace(
         regexp_replace(btrim(coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1), 'user')), '\s+', '_', 'g'),
         '[^a-zA-Z0-9._]', '', 'g'
       ),
       '^[._]+|[._]+$', '', 'g'
-    ),
+    )),
     20
   );
   if char_length(base_name) < 3 then

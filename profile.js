@@ -135,10 +135,10 @@ async function checkNameAvailability(val){
     refreshSaveState();
     return!0;
   }
-  if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9._]{1,18}[a-zA-Z0-9])?$/.test(trimmed)){
+  if(!/^[a-z0-9](?:[a-z0-9._]{1,18}[a-z0-9])?$/.test(trimmed)){
     nameIsAvailable=!1;
     if(nameFeedback){
-      nameFeedback.textContent="Username 3-20 karakter: huruf, angka, titik (.), atau underscore (_), tanpa spasi";
+      nameFeedback.textContent="Username 3-20 karakter huruf kecil (a-z), angka, titik (.), atau underscore (_), tanpa spasi & kapital";
       nameFeedback.className="profile-name-feedback error";
       nameFeedback.style.display="block";
     }
@@ -403,7 +403,7 @@ saveBtn.addEventListener("click",async()=>{
   if(!currentUser)return;
   const e=nameInput.value.trim();
   if(!e)return void setStatus("Username tidak boleh kosong.","error");
-  if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9._]{1,18}[a-zA-Z0-9])?$/.test(e))return void setStatus("Username harus 3-20 karakter (huruf, angka, . atau _), tanpa spasi.","error");
+  if(!/^[a-z0-9](?:[a-z0-9._]{1,18}[a-z0-9])?$/.test(e))return void setStatus("Username harus 3-20 karakter huruf kecil (a-z), angka, . atau _, tanpa spasi & kapital.","error");
   const avail=await checkNameAvailability(e);
   if(!avail||!nameIsAvailable)return void setStatus("Username tersebut tidak valid atau sudah terpakai.","error");
   
