@@ -363,3 +363,22 @@ html.has-session .login-screen{display:none!important}
 .reaction-pill .reaction-count{font-size:.75rem}
 .dropdown-user-name:has(.name-text){display:flex;align-items:center;gap:5px}
 .dropdown-user-name .name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.typing-indicator-row.typing-v2{display:flex;align-items:center;gap:8px;height:30px;max-width:82%;margin:8px 0 2px 34px;opacity:1;transform:none;transition:none;pointer-events:none}
+.typing-v2 .typing-bubble{display:flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;width:54px;height:30px;border-radius:15px;background:var(--surface-3);border:1px solid var(--border-color);transform-origin:0% 100%}
+.typing-v2 .typing-bubble i{display:block;width:7px;height:7px;border-radius:50%;background:var(--text-secondary);opacity:.32;transform:scale(.74);animation:typDotWave 1.25s linear infinite}
+.typing-v2 .typing-bubble i:nth-child(1){animation-delay:-.4167s}
+.typing-v2 .typing-bubble i:nth-child(2){animation-delay:0s}
+.typing-v2 .typing-bubble i:nth-child(3){animation-delay:-.8333s}
+.typing-v2.enter .typing-bubble{animation:typBubbleIn .42s cubic-bezier(.23,1,.32,1) backwards}
+.typing-v2.enter .typing-indicator-name{animation:typNameIn .3s cubic-bezier(.23,1,.32,1) .08s backwards}
+.typing-v2.sending .typing-bubble{animation:typBubbleOut .34s cubic-bezier(.4,0,1,1) forwards}
+.typing-v2.leaving .typing-bubble{animation:typBubbleOut .26s cubic-bezier(.23,1,.32,1) forwards}
+.typing-v2 .typing-indicator-name{transition:opacity .2s ease}
+.typing-v2.sending .typing-indicator-name,.typing-v2.leaving .typing-indicator-name{opacity:0}
+@keyframes typDotWave{0%{opacity:.32;transform:scale(.74)}33.33%{opacity:1;transform:scale(1)}66.66%,to{opacity:.32;transform:scale(.74)}}
+@keyframes typBubbleIn{0%{opacity:0;transform:scale(.74)}55%{opacity:1;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+@keyframes typBubbleOut{to{opacity:0;transform:scale(.45)}}
+@keyframes typNameIn{0%{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes msgPopIn{0%{opacity:0;transform:translateY(10px) scale(.94);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.message.msg-pop{animation:msgPopIn .3s cubic-bezier(.23,1,.32,1) var(--pop-delay,0s) backwards;transform-origin:0% 100%}
+@media(prefers-reduced-motion:reduce){.typing-v2 .typing-bubble,.typing-v2 .typing-bubble i,.typing-v2 .typing-indicator-name,.message.msg-pop{animation:none!important}.typing-indicator-row.typing-v2.sending,.typing-indicator-row.typing-v2.leaving{opacity:0;transition:opacity .15s linear}.typing-v2 .typing-bubble i{opacity:.8;transform:none}}
