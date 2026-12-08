@@ -17,15 +17,20 @@
 		});
 
 		const linkTokens = [];
-		s = s.replace(/https?:\/\/[^\s<>"']+/gi, (url) => {
-			const clean = url.replace(/[.,!?;:)]+$/, '');
-			const trail = url.slice(clean.length);
-			const idx = linkTokens.length;
-			linkTokens.push(
-				`<a class="chat-link" href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>${trail}`
-			);
-			return `\x00L${idx}\x00`;
-		});
+		s = s.replace(
+			/(https?:\/\/[^\s<>"']+)|(^|[\s(>])((?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9-]{2,})*\.[a-z]{2,12}(?::\d{2,5})?(?:[\/?#][^\s<>"']*)?)/gi,
+			(_, fullUrl, lead, bareUrl) => {
+				const rawUrl = fullUrl || bareUrl;
+				const clean = rawUrl.replace(/[.,!?;:)]+$/, '');
+				const trail = rawUrl.slice(clean.length);
+				const href = fullUrl ? clean : `https://${clean}`;
+				const idx = linkTokens.length;
+				linkTokens.push(
+					`<a class="chat-link" href="${href}" target="_blank" rel="noopener noreferrer">${clean}</a>${trail}`
+				);
+				return `${lead || ''}\x00L${idx}\x00`;
+			}
+		);
 
 		s = s
 			.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')

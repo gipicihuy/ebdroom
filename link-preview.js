@@ -11,8 +11,11 @@
 	}
 
 	function extractUrl(text) {
-		const m = String(text || '').match(/https?:\/\/[^\s<>"']+/i);
-		return m ? m[0].replace(/[.,!?;:)]+$/, '') : '';
+		const s = String(text || '');
+		const m = s.match(/https?:\/\/[^\s<>"']+/i);
+		if (m) return m[0].replace(/[.,!?;:)]+$/, '');
+		const b = s.match(/(?:^|[\s(>])((?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9-]{2,})*\.[a-z]{2,12}(?::\d{2,5})?(?:[\/?#][^\s<>"']*)?)/i);
+		return b ? `https://${b[1].replace(/[.,!?;:)]+$/, '')}` : '';
 	}
 
 	function getYoutubeId(url) {
