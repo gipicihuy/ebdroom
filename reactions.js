@@ -242,11 +242,11 @@
 				const name = isMe ? 'Anda' : p ? p.name : 'User';
 				const verified = window.ebVerifiedBadge && typeof isUserVerified === 'function' ? window.ebVerifiedBadge.html(isUserVerified(r.user_id)) : '';
 				const avatar = (p && p.avatar) || (isMe && typeof currentProfile !== 'undefined' && currentProfile && currentProfile.avatar_url ? toMediaUrl(currentProfile.avatar_url) : '') || 'default-avatar.jpg';
-				return `<${isMe ? 'button' : 'div'} class="rx-row${isMe ? ' me' : ''}"${isMe ? ' type="button" data-remove="1"' : ''}>
+				return `<button type="button" class="rx-row${isMe ? ' me' : ''}" ${isMe ? 'data-remove="1"' : `data-uid="${esc(r.user_id)}" data-name="${esc(p ? p.name : '')}"`}>
 					<img class="rx-avatar" src="${esc(avatar)}" alt="" loading="lazy" onerror="this.src='default-avatar.jpg'">
 					<span class="rx-info"><span class="rx-name-wrap"><span class="rx-name">${esc(name)}</span>${verified}</span>${isMe ? '<span class="rx-sub">Ketuk untuk menghapus</span>' : ''}</span>
 					<span class="rx-emoji">${esc(r.emoji)}</span>
-				</${isMe ? 'button' : 'div'}>`;
+				</button>`;
 			})
 			.join('');
 
@@ -266,6 +266,14 @@
 				ctrl.close();
 				if (window.ebEmojiPicker && window.ebEmojiPicker.openForReaction) setTimeout(() => window.ebEmojiPicker.openForReaction(mid), 60);
 			});
+		body.querySelectorAll('.rx-row[data-uid]').forEach((el) =>
+			el.addEventListener('click', () => {
+				const id = el.dataset.uid;
+				const name = el.dataset.name || '';
+				ctrl.close();
+				if (typeof openUserProfile === 'function') setTimeout(() => openUserProfile(id, name), 60);
+			})
+		);
 		const rm = body.querySelector('.rx-row[data-remove]');
 		if (rm) {
 			const mineR = list.find((r) => r.user_id === uid);
