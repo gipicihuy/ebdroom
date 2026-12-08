@@ -331,6 +331,29 @@ html.has-session .login-screen{display:none!important}
 .twin-orbit-label{font-size:.82rem;color:var(--text-muted);font-weight:500}
 .chat-loader{margin:auto;display:flex;align-items:center;justify-content:center;min-height:180px;width:100%}
 .older-messages-loader{display:flex;align-items:center;justify-content:center;padding:12px 0 8px;width:100%}
+.cover-banner{height:150px}
+.cover-avatar{top:104px;width:92px;height:92px}
+.cover-actions{padding:10px 20px 0;min-height:50px}
+.cover-handle-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:14px;color:var(--text-muted)}
+.cover-handle-row .cover-handle{margin-top:0}
+.cover-handle-row .cover-seen{margin:0;font-size:14px}
+.cover-dot{opacity:.55}
+.cover-stats{margin:16px 20px 0;padding:0;border-top:0;border-bottom:0}
+.cover-tabs{display:flex;margin-top:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.cover-tab{flex:1;height:46px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:14px;font-weight:500;border-bottom:2px solid transparent;cursor:pointer;transition:color .18s,border-color .18s}
+.cover-tab.active{color:var(--text-primary);font-weight:600;border-bottom-color:var(--accent-primary)}
+.cover-tab-body{min-height:160px}
+.cover-msg-item{display:block;width:100%;text-align:left;padding:14px 20px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;color:var(--text-primary);font:inherit;cursor:pointer}
+.cover-msg-item:hover{background:rgba(255,255,255,.03)}
+.cover-msg-text{font-size:15px;line-height:1.4;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cover-msg-time{font-size:12px;color:var(--text-muted);margin-top:4px}
+.cover-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px}
+.cover-media-tile{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--surface-3);border:0;padding:0;cursor:pointer}
+.cover-media-tile img,.cover-media-tile video{width:100%;height:100%;object-fit:cover;display:block}
+.cover-media-badge{position:absolute;right:6px;bottom:6px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px}
+.cover-tab-empty{padding:36px 20px;text-align:center;color:var(--text-muted);font-size:14px}
+.cover-info-panel{padding:16px 20px 24px}
+.cover-info-panel .cover-info-card{margin:0}
 .cover-seen{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 #reactionSheet .bottom-sheet-body{min-height:min(260px,45dvh)}
 .message-content:has(>.reaction-bar){padding-bottom:16px}
