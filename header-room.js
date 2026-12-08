@@ -2,6 +2,7 @@
 	let statusEl = null;
 	let currentText = '';
 	let currentTyping = false;
+	let lineEl = null;
 	let roomSheetCtrl = null;
 	let initialized = false;
 
@@ -55,20 +56,29 @@
 		currentText = next.text;
 		currentTyping = next.typing;
 
-		const prev = statusEl.querySelector('.header-status-line.active');
-		if (prev) {
-			prev.classList.remove('active');
-			prev.classList.add('leaving');
+		statusEl.querySelectorAll('.header-status-line').forEach((el) => {
+			if (el !== lineEl) {
+				el.remove();
+				return;
+			}
+			el.classList.remove('entering', 'active');
+			el.classList.add('leaving');
 			setTimeout(() => {
-				if (prev.parentNode) prev.parentNode.removeChild(prev);
+				if (el.parentNode) el.parentNode.removeChild(el);
 			}, 220);
-		}
+		});
+		lineEl = null;
+
+		if (!next.text) return;
 
 		const line = document.createElement('span');
 		line.className = 'header-status-line entering' + (next.typing ? ' typing' : '');
 		line.textContent = next.text;
 		statusEl.appendChild(line);
+		lineEl = line;
+		void line.offsetWidth;
 		requestAnimationFrame(() => {
+			if (lineEl !== line) return;
 			line.classList.remove('entering');
 			line.classList.add('active');
 		});
@@ -139,7 +149,7 @@
 			<img class="header-room-avatar" src="eberardos.jpg" alt="Eberardos">
 			<span class="header-room-meta">
 				<span class="header-room-title">Eberardos</span>
-				<span class="header-room-status" id="headerRoomStatus"><span class="header-status-line active"></span></span>
+				<span class="header-room-status" id="headerRoomStatus"></span>
 			</span>
 		</button>`;
 		statusEl = document.getElementById('headerRoomStatus');
