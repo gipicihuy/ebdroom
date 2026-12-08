@@ -2,6 +2,28 @@
 	const PIN_OWNER_ID = 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c';
 	let pinnedMsg = null;
 	let bannerEl = null;
+	let msgObserver = null;
+
+	function syncBubble() {
+		const targetId = pinnedMsg && !pinnedMsg.deleted && pinnedMsg.pinned_at ? 'message-' + pinnedMsg.id : '';
+		document.querySelectorAll('.message.pinned-message').forEach((el) => {
+			if (el.id !== targetId) el.classList.remove('pinned-message');
+		});
+		if (targetId) {
+			const el = document.getElementById(targetId);
+			if (el && !el.classList.contains('pinned-message')) el.classList.add('pinned-message');
+		}
+	}
+
+	function ensureObserver() {
+		if (msgObserver) return;
+		const box = document.getElementById('messages');
+		if (!box || typeof MutationObserver === 'undefined') return;
+		msgObserver = new MutationObserver(() => {
+			if (pinnedMsg && !pinnedMsg.deleted && pinnedMsg.pinned_at) syncBubble();
+		});
+		msgObserver.observe(box, { childList: true });
+	}
 
 	function canPin() {
 		return typeof currentUser !== 'undefined' && currentUser && currentUser.id === PIN_OWNER_ID;
@@ -39,6 +61,8 @@
 	}
 
 	function render() {
+		ensureObserver();
+		syncBubble();
 		const el = ensureBanner();
 		if (!pinnedMsg || pinnedMsg.deleted || !pinnedMsg.pinned_at) {
 			el.hidden = true;
