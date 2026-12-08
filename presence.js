@@ -33,21 +33,21 @@
 
 	function ago(ts) {
 		if (!ts) return 'Terakhir dilihat lama';
-		const diff = Date.now() - ts;
-		const min = Math.floor(diff / 60000);
-		if (min < 1) return 'Terakhir dilihat baru saja';
-		if (min < 60) return 'Terakhir dilihat ' + min + ' menit lalu';
 		const d = new Date(ts);
+		if (Number.isNaN(d.getTime())) return 'Terakhir dilihat lama';
 		const now = new Date();
-		const sameDay = d.toDateString() === now.toDateString();
-		const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
 		const hm = pad(d.getHours()) + '.' + pad(d.getMinutes());
-		if (sameDay) {
-			const h = Math.floor(min / 60);
-			return h < 6 ? 'Terakhir dilihat ' + h + ' jam lalu' : 'Terakhir dilihat hari ini ' + hm;
+		if (d.toDateString() === now.toDateString()) {
+			return 'Terakhir dilihat hari ini pukul ' + hm;
 		}
-		if (d.toDateString() === y.toDateString()) return 'Terakhir dilihat kemarin ' + hm;
-		return 'Terakhir dilihat ' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+		const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+		if (d.toDateString() === y.toDateString()) {
+			return 'Terakhir dilihat kemarin pukul ' + hm;
+		}
+		const dateOpts = d.getFullYear() === now.getFullYear()
+			? { day: 'numeric', month: 'short' }
+			: { day: 'numeric', month: 'short', year: 'numeric' };
+		return 'Terakhir dilihat ' + d.toLocaleDateString('id-ID', dateOpts) + ' pukul ' + hm;
 	}
 
 	function statusText(user) {
