@@ -386,3 +386,42 @@ html.has-session .login-screen{display:none!important}
 @keyframes msgPopIn{0%{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 .message.msg-pop{animation:msgPopIn .28s cubic-bezier(.23,1,.32,1) var(--pop-delay,0s) backwards;transform-origin:0% 100%}
 @media(prefers-reduced-motion:reduce){.typing-v2 .typing-bubble,.typing-v2 .typing-bubble i,.typing-v2 .typing-indicator-name,.message.msg-pop{animation:none!important}.typing-indicator-row.typing-v2.sending,.typing-indicator-row.typing-v2.leaving{opacity:0;transition:opacity .15s linear}.typing-v2 .typing-bubble i{opacity:.8;transform:none}}
+.header-center{flex:1 1 auto;min-width:0;display:flex;align-items:center;padding:0 6px;overflow:hidden}
+.header-room-btn{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:4px 6px;border:0;border-radius:12px;background:transparent;color:var(--text-primary);text-align:left;font:inherit;cursor:pointer}
+.header-room-btn:active{background:var(--surface-3)}
+.header-room-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--surface-3)}
+.header-room-meta{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1 1 auto}
+.header-room-title{font-size:1rem;font-weight:700;line-height:1.2;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-room-status{position:relative;height:15px;overflow:hidden;margin-top:1px}
+.header-status-line{position:absolute;left:0;right:0;top:0;font-size:.74rem;line-height:15px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s ease,transform .2s ease}
+.header-status-line.typing{color:var(--accent-primary);font-weight:500}
+.header-status-line.entering{opacity:0;transform:translateY(6px)}
+.header-status-line.active{opacity:1;transform:translateY(0)}
+.header-status-line.leaving{opacity:0;transform:translateY(-6px)}
+.header-search-btn{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--text-primary);margin-right:4px;flex-shrink:0}
+.header-search-btn:active{background:var(--surface-3);box-shadow:none}
+.header-search-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search-toolbar{position:fixed;top:0;left:0;right:0;margin:auto;max-width:600px;height:60px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--bg-primary);color:var(--text-primary);border-bottom:1px solid var(--border-color);z-index:1004}
+.search-toolbar[hidden]{display:none}
+.search-toolbar .icon-btn{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--text-primary);flex-shrink:0}
+.search-toolbar .icon-btn:active{background:var(--surface-3);box-shadow:none}
+.search-toolbar .icon-btn:disabled{opacity:.35;cursor:default}
+.search-toolbar .icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search-input-wrap{flex:1 1 auto;min-width:0;display:flex;align-items:center;background:var(--surface-3);border-radius:999px;padding:0 6px 0 14px;height:38px}
+.search-toolbar-input{flex:1 1 auto;min-width:0;border:0;background:transparent;color:var(--text-primary);font:inherit;font-size:.92rem}
+.search-toolbar-input::placeholder{color:var(--text-muted)}
+.search-clear-btn{width:28px!important;height:28px!important}
+.search-clear-btn[hidden]{display:none}
+.search-toolbar-count{font-size:.76rem;color:var(--text-muted);white-space:nowrap;flex-shrink:0;padding:0 2px}
+.search-toolbar-count[hidden]{display:none}
+.search-nav-actions{display:flex;align-items:center;flex-shrink:0}
+mark.search-hit{background:var(--accent-dim);color:var(--text-primary);border-radius:3px;padding:0 1px}
+mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
+.room-sheet-head{display:flex;align-items:center;gap:12px;padding:4px 4px 14px;border-bottom:1px solid var(--border-color);margin-bottom:10px}
+.room-sheet-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--surface-3);flex-shrink:0}
+.room-sheet-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.room-sheet-title{margin:0;font-size:1.05rem;font-weight:700;color:var(--text-primary)}
+.room-sheet-sub{font-size:.8rem;color:var(--text-muted)}
+.room-sheet-list{display:flex;flex-direction:column;gap:4px}
+.room-sheet-empty{padding:24px 0;text-align:center;color:var(--text-muted);font-size:.88rem}
+@media(prefers-reduced-motion:reduce){.header-status-line{transition:none;transform:none}}

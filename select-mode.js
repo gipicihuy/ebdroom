@@ -198,6 +198,9 @@
 		if (!id) return;
 		const el = document.getElementById('message-' + id);
 		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
+		if (window.ebHeaderSearch && typeof window.ebHeaderSearch.isActive === 'function' && window.ebHeaderSearch.isActive()) {
+			window.ebHeaderSearch.close();
+		}
 		active = true;
 		enteredAt = Date.now();
 		selectedIds.clear();

@@ -70,6 +70,7 @@
 		const box = document.getElementById('messages');
 		if (!box) return;
 		roster = (list || []).slice();
+		window.dispatchEvent(new CustomEvent('ebtyping', { detail: { roster: roster.slice() } }));
 		const now = Date.now();
 		roster.forEach((u) => lastTyping.set(u.user_id, now));
 
@@ -130,6 +131,9 @@
 	}
 
 	window.renderTypingIndicator = render;
+	window.ebTyping = {
+		getRoster: () => roster.slice(),
+	};
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 	else init();
 })();

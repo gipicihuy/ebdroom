@@ -19,6 +19,12 @@
 		return online.has(id);
 	}
 
+	function onlineCount() {
+		if (!userId && online.size === 0) return 0;
+		if (online.size === 0) return 0;
+		return userId && !online.has(userId) ? online.size + 1 : online.size;
+	}
+
 	function lastSeenOf(user) {
 		if (!user) return 0;
 		const t = user.lastSeen ? Date.parse(user.lastSeen) : 0;
@@ -93,7 +99,10 @@
 		const next = new Set(Object.keys(state));
 		const changed = next.size !== online.size || Array.from(next).some((id) => !online.has(id));
 		online = next;
-		if (changed) refreshUi();
+		if (changed) {
+			refreshUi();
+			window.dispatchEvent(new CustomEvent('ebpresence'));
+		}
 	}
 
 	async function writeLastSeen() {
@@ -156,6 +165,7 @@
 		tickTimer = setInterval(refreshUi, TICK_MS);
 		document.addEventListener('visibilitychange', onVisibility);
 		window.addEventListener('pagehide', writeLastSeen);
+		window.dispatchEvent(new CustomEvent('ebpresence'));
 	}
 
 	function stop() {
@@ -170,6 +180,7 @@
 		tracking = false;
 		online = new Set();
 		userId = null;
+		window.dispatchEvent(new CustomEvent('ebpresence'));
 	}
 
 	function init() {
@@ -182,7 +193,7 @@
 		});
 	}
 
-	window.ebPresence = { isOnline, statusText, rowHtml, dotHtml, detailHtml, refresh: refreshUi };
+	window.ebPresence = { isOnline, onlineCount, statusText, rowHtml, dotHtml, detailHtml, refresh: refreshUi };
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 	else init();
 })();
