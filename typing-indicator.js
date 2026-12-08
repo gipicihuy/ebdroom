@@ -1,5 +1,5 @@
 (function () {
-	const SEND_MS = 340;
+	const SEND_MS = 300;
 	const LEAVE_MS = 260;
 	const ENTER_MS = 450;
 	const RECENT_MS = 2500;
@@ -55,12 +55,12 @@
 		if (!row) return;
 		if (row.classList.contains('sending') || row.classList.contains('leaving')) return;
 		row.classList.add(mode);
+		if (mode === 'sending') row.classList.add('ghost');
 		clearTimeout(removeTimer);
 		removeTimer = setTimeout(
 			() => {
 				if (row.parentNode) row.parentNode.removeChild(row);
 				if (typeof typingIndicatorEl !== 'undefined' && typingIndicatorEl === row) typingIndicatorEl = null;
-				scrollIfPinned();
 			},
 			mode === 'sending' ? SEND_MS : LEAVE_MS
 		);
@@ -81,7 +81,7 @@
 		let row = currentRow();
 		if (row && (row.classList.contains('sending') || row.classList.contains('leaving'))) {
 			clearTimeout(removeTimer);
-			row.classList.remove('sending', 'leaving');
+			row.classList.remove('sending', 'leaving', 'ghost');
 			row.classList.remove('enter');
 			void row.offsetWidth;
 			row.classList.add('enter');
@@ -113,7 +113,8 @@
 		const typingNow = roster.some((u) => u.user_id === uid);
 		if (row && typingNow) {
 			retire('sending');
-			node.style.setProperty('--pop-delay', SEND_MS * 0.55 + 'ms');
+			node.style.setProperty('--pop-delay', '70ms');
+			scrollIfPinned();
 		}
 		node.classList.add('msg-pop');
 		node.addEventListener('animationend', () => node.classList.remove('msg-pop'), { once: true });
