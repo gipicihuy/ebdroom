@@ -340,7 +340,7 @@ html.has-session .login-screen{display:none!important}
 .cover-dot{opacity:.55}
 .cover-stats{margin:16px 20px 0;padding:0;border-top:0;border-bottom:0}
 .cover-tabs{display:flex;width:100%;box-sizing:border-box;margin-top:14px;border-bottom:1px solid rgba(255,255,255,.08)}
-.cover-tab{flex:1;min-width:0;height:46px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:14px;font-weight:600;border-bottom:2px solid transparent;cursor:pointer;transition:color .18s,border-color .18s}
+.cover-tab{flex:1;min-width:0;height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:14px;font-weight:600;border-bottom:2px solid transparent;cursor:pointer;transition:color .18s,border-color .18s}
 .cover-tab.active{color:var(--text-primary);border-bottom-color:var(--accent-primary)}
 .cover-tab-body{width:100%;box-sizing:border-box;min-height:220px;overflow-x:hidden}
 #usersDetail{scrollbar-gutter:stable;overflow-x:hidden}

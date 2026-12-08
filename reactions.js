@@ -184,12 +184,26 @@
 	function personOf(uid) {
 		const p = profiles.get(uid);
 		if (p) return p;
+		if (typeof profileDirectory !== 'undefined' && profileDirectory && profileDirectory.get) {
+			const pd = profileDirectory.get(uid);
+			if (pd && (pd.displayName || pd.username)) {
+				return { name: pd.displayName || pd.username, avatar: pd.avatar || '' };
+			}
+		}
+		if (typeof usersCache !== 'undefined' && Array.isArray(usersCache)) {
+			const uc = usersCache.find((u) => u.id === uid);
+			if (uc) return { name: uc.name || uc.username || 'User', avatar: uc.avatar || '' };
+		}
+		if (typeof mentionDirectory !== 'undefined' && mentionDirectory && mentionDirectory.get) {
+			const md = mentionDirectory.get(uid);
+			if (md) return { name: md.displayName || md.name, avatar: md.avatar || '' };
+		}
 		if (typeof mentionPeople !== 'undefined' && mentionPeople && mentionPeople.forEach) {
 			let found = null;
 			mentionPeople.forEach((v) => {
 				if (!found && v.id === uid) found = v;
 			});
-			if (found) return { name: found.name, avatar: found.avatar || '' };
+			if (found) return { name: found.displayName || found.name, avatar: found.avatar || '' };
 		}
 		return null;
 	}
