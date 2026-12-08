@@ -337,3 +337,5 @@ html.has-session .login-screen{display:none!important}
 .reaction-pill{gap:5px;padding:0 9px}
 .reaction-emojis{display:inline-flex;align-items:center;gap:2px}
 .reaction-pill .reaction-count{font-size:.75rem}
+.dropdown-user-name:has(.name-text){display:flex;align-items:center;gap:5px}
+.dropdown-user-name .name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -7,6 +7,17 @@
 		return '<span class="verified-badge" role="img" aria-label="Terverifikasi" title="Akun terverifikasi">' + VERIFIED_BADGE_SVG + '</span>';
 	}
 
+	function decorateName(el, isVerified) {
+		if (!el || !isVerified) return;
+		const text = el.textContent;
+		el.textContent = '';
+		const label = document.createElement('span');
+		label.className = 'name-text';
+		label.textContent = text;
+		el.appendChild(label);
+		el.insertAdjacentHTML('beforeend', html(true));
+	}
+
 	function canManage(uid) {
 		return Boolean(uid && uid === OWNER_ID);
 	}
@@ -15,6 +26,7 @@
 		OWNER_ID,
 		SVG: VERIFIED_BADGE_SVG,
 		html,
+		decorateName,
 		canManage,
 	};
 })();
