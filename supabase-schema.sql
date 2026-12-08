@@ -550,7 +550,9 @@ create policy "Users can update own or verify profiles"
 create or replace function public.enforce_profile_verified_permission()
 returns trigger as $$
 begin
-  if current_setting('role', true) in ('service_role', 'postgres', 'supabase_admin') then
+  if auth.uid() is null
+     or current_setting('role', true) in ('service_role', 'postgres', 'supabase_admin')
+     or current_user in ('postgres', 'supabase_admin') then
     return new;
   end if;
 
