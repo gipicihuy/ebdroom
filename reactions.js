@@ -56,26 +56,31 @@
 			content.appendChild(bar);
 		}
 		bar.innerHTML = '';
-		grouped.forEach((g) => {
-			const btn = document.createElement('button');
-			btn.type = 'button';
-			btn.className = `reaction-pill${g.mine ? ' mine' : ''}`;
+		const total = (cache.get(msgId) || []).length;
+		const top = grouped.slice().sort((x, y) => y.count - x.count).slice(0, 3);
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = `reaction-pill${grouped.some((g) => g.mine) ? ' mine' : ''}`;
+		const group = document.createElement('span');
+		group.className = 'reaction-emojis';
+		top.forEach((g) => {
 			const em = document.createElement('span');
 			em.className = 'reaction-emoji';
 			em.textContent = g.emoji;
-			btn.appendChild(em);
-			if (g.count > 1) {
-				const ct = document.createElement('span');
-				ct.className = 'reaction-count';
-				ct.textContent = String(g.count);
-				btn.appendChild(ct);
-			}
-			btn.addEventListener('click', (e) => {
-				e.stopPropagation();
-				openSheet(msgId, g.emoji);
-			});
-			bar.appendChild(btn);
+			group.appendChild(em);
 		});
+		btn.appendChild(group);
+		if (total > 1) {
+			const ct = document.createElement('span');
+			ct.className = 'reaction-count';
+			ct.textContent = String(total);
+			btn.appendChild(ct);
+		}
+		btn.addEventListener('click', (e) => {
+			e.stopPropagation();
+			openSheet(msgId, 'all');
+		});
+		bar.appendChild(btn);
 	}
 
 	async function loadForMessages(ids) {

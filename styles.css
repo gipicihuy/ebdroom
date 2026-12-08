@@ -334,3 +334,6 @@ html.has-session .login-screen{display:none!important}
 .cover-seen{font-size:.8rem;color:var(--text-muted);margin-top:2px}
 #reactionSheet .bottom-sheet-body{min-height:min(260px,45dvh)}
 .message-content:has(>.reaction-bar){padding-bottom:16px}
+.reaction-pill{gap:5px;padding:0 9px}
+.reaction-emojis{display:inline-flex;align-items:center;gap:2px}
+.reaction-pill .reaction-count{font-size:.75rem}
