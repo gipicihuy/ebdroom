@@ -600,3 +600,40 @@ begin
 exception
   when duplicate_object then null;
 end $$;
+
+create index if not exists messages_unread_idx
+  on public.messages (created_at, user_id)
+  where deleted = false;
+
+create index if not exists user_read_status_msg_idx
+  on public.user_read_status (last_read_message_id);
+
+drop policy if exists "Users can update own read status" on public.user_read_status;
+create policy "Users can update own read status"
+  on public.user_read_status for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create or replace function public.enforce_user_read_status_monotonic()
+returns trigger as $$
+begin
+  if tg_op = 'UPDATE' and new.last_read_at < old.last_read_at then
+    new.last_read_at := old.last_read_at;
+    new.last_read_message_id := old.last_read_message_id;
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists check_user_read_status_monotonic on public.user_read_status;
+create trigger check_user_read_status_monotonic
+  before insert or update on public.user_read_status
+  for each row execute procedure public.enforce_user_read_status_monotonic();
+
+do $$
+begin
+  alter publication supabase_realtime add table public.user_read_status;
+exception
+  when duplicate_object then null;
+end $$;
