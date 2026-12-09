@@ -17,7 +17,7 @@
 		}
 		let html = '';
 		if (typeof findMentions === 'function') {
-			const list = findMentions(val);
+			const list = findMentions(val).filter((m) => !m.stale);
 			let idx = 0;
 			list.forEach((m) => {
 				html += esc(val.slice(idx, m.start));
@@ -26,7 +26,7 @@
 			});
 			html += esc(val.slice(idx));
 		} else {
-			html = esc(val).replace(/(^|\s)(@[^\s@]+)/g, '$1<span class="input-mention">$2</span>');
+			html = esc(val);
 		}
 		if (val.endsWith('\n')) html += '\n ';
 		backdrop.innerHTML = html;
