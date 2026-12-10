@@ -212,8 +212,8 @@ async function uploadFile(file){
   const t=new FormData;
   t.append("file",file);
   const a=await fetch("/api/upload",{method:"POST",body:t});
-  if(!a.ok)throw new Error("Upload gagal, status "+a.status);
   const n=(await a.text()).trim();
+  if(!a.ok)throw new Error(n||("Upload gagal, status "+a.status));
   if(!n.startsWith("http"))throw new Error("Response uploader tidak valid: "+n);
   return toMediaUrl(n);
 }
@@ -343,26 +343,40 @@ if (songTitleInput) {
 
 if (btnUploadSong && songFileInput) {
   btnUploadSong.addEventListener("click", () => songFileInput.click());
-  songFileInput.addEventListener("change", (e) => {
+  songFileInput.addEventListener("change", async (e) => {
     const file = e.target.files[0];
+    e.target.value = "";
     if (!file) return;
-    if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) {
-      return void setStatus("Hanya file audio (MP3, WAV, M4A, OGG) yang diizinkan!", "error");
+    if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|wav|ogg|aac|flac|opus|webm|mp4|mpeg|3gp|amr)$/i.test(file.name)) {
+      return void setStatus("Format audio tidak didukung (gunakan MP3, M4A, WAV, OGG, AAC, OPUS)!", "error");
     }
-    if (file.size > 104857600) {
-      return void setStatus("Ukuran audio maksimal 100MB!", "error");
+    if (file.size > 52428800) {
+      return void setStatus("Ukuran audio maksimal 50MB!", "error");
     }
-    selectedSongFile = file;
-    currentSongUrl = "blob:" + file.name;
-    if (audioPlayer && audioPreviewWrap) {
-      audioPlayer.src = URL.createObjectURL(file);
-      audioPreviewWrap.style.display = "flex";
-    }
+    const prevHtml = btnUploadSong.innerHTML;
+    btnUploadSong.disabled = true;
+    btnUploadSong.textContent = "Mengupload...";
+    setStatus("Mengupload audio...", null);
     if (songTitleInput && !songTitleInput.value.trim()) {
       songTitleInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
     }
-    setStatus("", null);
-    refreshSaveState();
+    try {
+      const uploadedUrl = await uploadFile(file);
+      selectedSongFile = null;
+      currentSongUrl = uploadedUrl;
+      if (songUrlInput) songUrlInput.value = uploadedUrl;
+      if (audioPlayer && audioPreviewWrap) {
+        audioPlayer.src = uploadedUrl;
+        audioPreviewWrap.style.display = "flex";
+      }
+      setStatus("Audio berhasil diupload! Tekan Simpan di kanan atas.", "success");
+      refreshSaveState();
+    } catch (err) {
+      setStatus("Gagal upload audio: " + (err?.message || "Unknown error"), "error");
+    } finally {
+      btnUploadSong.disabled = false;
+      btnUploadSong.innerHTML = prevHtml;
+    }
   });
 }
 
