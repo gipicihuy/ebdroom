@@ -722,17 +722,23 @@
     if (autoMutedByPolicy && ytReady && ytPlayer) {
       autoMutedByPolicy = false;
       localMuted = false;
+      localMutedManual = false;
       ytPlayer.unMute();
       document.getElementById("nbMuteIcon").setAttribute("data-lucide", "volume-2");
       refreshIcons();
       showToast("Suara dinyalakan");
-      return;
+      if (!isHost) return;
     }
     if (isHost) {
-      if (playerControls.classList.contains("hidden-ctrl")) showHostControls();
-      else playerControls.classList.add("hidden-ctrl");
+      void hostTogglePlay();
     } else {
       showToast("Hanya host yang mengontrol video");
+    }
+  });
+
+  playerControls.addEventListener("click", (e) => {
+    if (isHost && e.target === playerControls) {
+      void hostTogglePlay();
     }
   });
 
@@ -747,8 +753,17 @@
     const st = (room && room.state) || {};
     if (!st.video_id) return openRequestSheet();
     const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
+    const rawDur = ytPlayer.getDuration ? Number(ytPlayer.getDuration()) : 0;
+    if (Number.isFinite(rawDur) && rawDur > 0) playerDurationCache = rawDur;
     const nextStatus = st.status === "playing" ? "paused" : "playing";
-    const nextState = { ...st, status: nextStatus, position: cur, updated_at: serverNow(), rate: 1 };
+    const nextState = {
+      ...st,
+      status: nextStatus,
+      position: cur,
+      duration: playerDurationCache || st.duration || 0,
+      updated_at: serverNow(),
+      rate: 1,
+    };
     applyRoomStateToPlayer(nextState);
     showHostControls();
     await publishHostState(nextState, true);
@@ -804,7 +819,7 @@
       if (!ytReady || !ytPlayer || isScrubbing) return;
       const rawDur = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) : 0;
       if (Number.isFinite(rawDur) && rawDur > 0) playerDurationCache = rawDur;
-      const dur = playerDurationCache || 0;
+      const dur = playerDurationCache || Number(room && room.state && room.state.duration) || 0;
       let cur = typeof ytPlayer.getCurrentTime === "function" ? Number(ytPlayer.getCurrentTime()) || 0 : 0;
       if (cur === 0 && dur === 0 && room && room.state && room.state.video_id) {
         cur = expectedPositionOf(room.state);
@@ -863,12 +878,29 @@
     window.addEventListener("pointercancel", onUp);
   });
 
-  // Drift check loop (every 1.5s for viewers)
+  // Drift check loop (every 1.5s: host anchors real clock, viewers stay synced)
   function startDriftLoop() {
     clearInterval(driftTimer);
     driftTimer = setInterval(() => {
-      if (isHost || !room || !room.state || !ytReady || !ytPlayer || !userGestureUnlocked) return;
+      if (!room || !room.state || !ytReady || !ytPlayer) return;
       const st = room.state;
+      if (isHost) {
+        if (st.status === "playing" && st.video_id && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+          const cur = Number(ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0) || 0;
+          const exp = expectedPositionOf(st);
+          const needDur = playerDurationCache > 0 && !st.duration;
+          if (Math.abs(exp - cur) > 0.6 || needDur) {
+            void publishHostState({
+              ...st,
+              position: cur,
+              duration: playerDurationCache || st.duration || 0,
+              updated_at: serverNow(),
+            }, false);
+          }
+        }
+        return;
+      }
+      if (!userGestureUnlocked) return;
       if (st.status !== "playing" || !st.video_id) return;
       if (Date.now() - lastSeekAt < 2500) return;
       const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
@@ -1705,7 +1737,17 @@
             }
             if (ev.data === YT.PlayerState.PLAYING) {
               if (syncDot.classList.contains("drift")) setSyncStatus("ok");
-              if (!isHost && room && room.state && room.state.status === "playing" && Date.now() - lastSeekAt > 1800) {
+              if (isHost && room && room.state && room.state.status === "playing") {
+                const cur = typeof ytPlayer.getCurrentTime === "function" ? Number(ytPlayer.getCurrentTime()) || 0 : 0;
+                if (Math.abs(expectedPositionOf(room.state) - cur) > 0.4 || (playerDurationCache > 0 && !room.state.duration)) {
+                  void publishHostState({
+                    ...room.state,
+                    position: cur,
+                    duration: playerDurationCache || room.state.duration || 0,
+                    updated_at: serverNow(),
+                  }, true);
+                }
+              } else if (!isHost && room && room.state && room.state.status === "playing" && Date.now() - lastSeekAt > 1800) {
                 const exp = expectedPositionOf(room.state);
                 const cur = typeof ytPlayer.getCurrentTime === "function" ? Number(ytPlayer.getCurrentTime()) || 0 : 0;
                 if (Math.abs(exp - cur) > 0.8) {

@@ -72,6 +72,10 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_nobar_messages_room ON nobar_messages(room_id, id DESC);
 `);
 
+try {
+  db.exec('ALTER TABLE nobar_rooms ADD COLUMN duration REAL NOT NULL DEFAULT 0');
+} catch {}
+
 const stmts = {
   getRoom: db.prepare('SELECT * FROM nobar_rooms WHERE id = ?'),
   getMyRooms: db.prepare('SELECT * FROM nobar_rooms WHERE host_id = ? AND is_active = 1 ORDER BY updated_at DESC LIMIT 8'),
@@ -116,6 +120,7 @@ function formatRoom(row) {
       requested_by: row.requested_by_id || null,
       status: row.playback_state || 'paused',
       position: Number(row.playback_position || 0),
+      duration: Number(row.duration || 0),
       rate: Number(row.playback_rate || 1),
       updated_at: Number(row.state_updated_at || row.updated_at)
     },
@@ -262,11 +267,12 @@ function normalizeStatePatch(room, rawBody) {
     if ('requested_by' in st) body.requested_by_id = st.requested_by;
     if ('status' in st) body.playback_state = st.status;
     if ('position' in st) body.playback_position = st.position;
+    if ('duration' in st) body.duration = st.duration;
     if ('rate' in st) body.playback_rate = st.rate;
   }
   const allowedFields = [
     'title', 'video_id', 'video_title', 'requested_by_id', 'requested_by_name',
-    'requested_by_avatar', 'playback_state', 'playback_position', 'playback_rate',
+    'requested_by_avatar', 'playback_state', 'playback_position', 'duration', 'playback_rate',
     'is_locked', 'is_active'
   ];
   const sets = [];
@@ -281,9 +287,9 @@ function normalizeStatePatch(room, rawBody) {
     } else if (key === 'playback_state') {
       if (!['playing', 'paused', 'ended'].includes(val)) continue;
       stateChanged = true;
-    } else if (key === 'playback_position') {
+    } else if (key === 'playback_position' || key === 'duration') {
       val = Math.max(0, Number(val) || 0);
-      stateChanged = true;
+      if (key === 'playback_position') stateChanged = true;
     } else if (key === 'playback_rate') {
       val = Math.max(0.25, Math.min(2, Number(val) || 1));
       stateChanged = true;
