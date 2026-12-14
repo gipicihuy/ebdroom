@@ -16,11 +16,8 @@
 	const ri = document.getElementById('navRoomInfoBtn');
 	const sr = document.getElementById('navSearchBtn');
 	const pe = document.getElementById('navProfileEditBtn');
-	const nm = document.getElementById('navNameBtn');
-	const av = document.getElementById('navAvatarBtn');
 	const E = document.getElementById('navSettingsBtn');
 	const nt = document.getElementById('navNotifyBtn');
-	const w = document.getElementById('navAppearanceBtn');
 	const lo = document.getElementById('navLogoutBtn');
 	const g = document.getElementById('dropdownProfileBtn');
 	const y = document.getElementById('dropdownSettingsBtn');
@@ -96,11 +93,8 @@
 	if (ri) ri.addEventListener('click', () => { t(); a(() => window.ebHeaderRoom && window.ebHeaderRoom.openRoomSheet()); });
 	if (sr) sr.addEventListener('click', () => { t(); a(() => window.ebHeaderSearch && window.ebHeaderSearch.open()); });
 	if (pe) pe.addEventListener('click', () => { t(); a(() => { window.location.href = '/profile'; }); });
-	if (nm) nm.addEventListener('click', () => { t(); a(() => window.showNameModal && window.showNameModal()); });
-	if (av) av.addEventListener('click', () => { t(); a(() => window.showAvatarModal && window.showAvatarModal()); });
 	if (E) E.addEventListener('click', () => { t(); a(() => { window.location.href = '/settings'; }); });
 	if (nt) nt.addEventListener('click', () => { t(); window.ebNotify ? window.ebNotify.toggle().then(c) : c('Notifikasi belum tersedia'); });
-	if (w) w.addEventListener('click', () => { t(); c('Tema gelap aktif otomatis'); });
 	if (lo) lo.addEventListener('click', () => { t(); a(() => window.signOut && window.signOut()); });
 	if (m) m.addEventListener('click', () => { t(); a(() => { window.location.href = '/profile'; }); });
 
