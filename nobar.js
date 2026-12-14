@@ -4,7 +4,7 @@
   const SUPABASE_URL = window.__ENV__ && window.__ENV__.SUPABASE_URL;
   const SUPABASE_ANON_KEY = window.__ENV__ && window.__ENV__.SUPABASE_ANON_KEY;
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY || typeof supabase === "undefined") {
-    document.body.innerHTML = "<p style='color:#ff5d5d;padding:2rem;font-family:sans-serif'>Konfigurasi Supabase belum dimuat.</p>";
+    document.body.innerHTML = "<p style='color:#ef4f5a;padding:2rem;font-family:sans-serif'>Konfigurasi Supabase belum dimuat.</p>";
     return;
   }
 
@@ -26,7 +26,7 @@
     return url;
   }
 
-  const AVATAR_COLORS = ["#4f7cff", "#e05a47", "#2ea44f", "#a855f7", "#d97706", "#0891b2", "#db2777", "#65a30d"];
+  const AVATAR_COLORS = ["#db7354", "#c4603f", "#78a9d6", "#d97fa0", "#8fd694", "#e9b872", "#a58bd6", "#6fb5a8"];
   function colorForName(name) {
     let h = 0;
     const s = String(name || "U");
@@ -998,8 +998,30 @@
       nm.className = "nb-member-name";
       nm.textContent = u.display_name || "User";
       card.append(wrap, nm);
+      if (u.id === room.host_id) {
+        const tag = document.createElement("span");
+        tag.className = "nb-member-host-tag";
+        tag.textContent = "Host";
+        card.appendChild(tag);
+      }
       participantsEl.appendChild(card);
     });
+
+    if (list.length <= 1) {
+      const inv = document.createElement("button");
+      inv.type = "button";
+      inv.className = "nb-member nb-member-invite";
+      inv.setAttribute("aria-label", "Undang teman");
+      const circle = document.createElement("div");
+      circle.className = "nb-more-circle";
+      circle.textContent = "+";
+      const lbl = document.createElement("span");
+      lbl.className = "nb-member-name";
+      lbl.textContent = "Undang";
+      inv.append(circle, lbl);
+      inv.onclick = () => document.getElementById("nbInviteBtn").click();
+      participantsEl.appendChild(inv);
+    }
 
     if (extra > 0) {
       const more = document.createElement("button");

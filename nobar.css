@@ -1,16 +1,23 @@
 :root {
-  --bg: #0d0f12;
-  --surface: #1d2126;
-  --surface-2: #262b31;
-  --border: #2a2f36;
-  --text: #ffffff;
-  --text-dim: #9aa0a8;
-  --accent: #4f7cff;
-  --accent-2: #5b5fc7;
-  --danger: #ff5d5d;
-  --gold: #f5c542;
-  --ok: #4ade80;
-  --warn: #facc15;
+  --bg: #1e1b19;
+  --surface: #2b2623;
+  --surface-2: #342e2a;
+  --border: rgba(255, 255, 255, .07);
+  --text: #f0ebe5;
+  --text-dim: #ada59d;
+  --accent: #db7354;
+  --accent-2: #c4603f;
+  --accent-ink: #2b1209;
+  --accent-dim: rgba(219, 115, 84, .16);
+  --danger: #ef4f5a;
+  --gold: #e9b872;
+  --ok: #8fd694;
+  --warn: #e9b872;
+  --sh-d: #121010;
+  --sh-l: #302a27;
+  --raise: 6px 6px 14px var(--sh-d), -6px -6px 14px var(--sh-l);
+  --raise-sm: 3px 3px 8px var(--sh-d), -3px -3px 8px var(--sh-l);
+  --sink-sm: inset 3px 3px 7px var(--sh-d), inset -3px -3px 7px var(--sh-l);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
@@ -107,7 +114,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   padding: 10px 16px;
   border-radius: 14px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-weight: 600;
   font-size: 14px;
   transition: transform 0.12s ease, opacity 0.15s ease;
@@ -139,9 +146,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 
 .nb-btn-danger {
-  background: rgba(255, 93, 93, 0.16);
+  background: rgba(239, 79, 90, 0.16);
   color: var(--danger);
-  border: 1px solid rgba(255, 93, 93, 0.3);
+  border: 1px solid rgba(239, 79, 90, 0.3);
 }
 
 /* App Shell */
@@ -162,7 +169,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   z-index: 40;
   height: calc(56px + var(--safe-t));
   padding: var(--safe-t) 16px 0;
-  background: rgba(13, 15, 18, 0.94);
+  background: rgba(30, 27, 25, 0.94);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -304,7 +311,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 
 .nb-mini-pill.danger {
-  background: rgba(255, 93, 93, 0.16);
+  background: rgba(239, 79, 90, 0.16);
   color: var(--danger);
 }
 
@@ -369,7 +376,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(29, 33, 38, 0.85);
+  background: rgba(43, 38, 35, 0.85);
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -397,7 +404,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(13, 15, 18, 0.72);
+  background: rgba(30, 27, 25, 0.72);
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -408,7 +415,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   position: absolute;
   inset: 0;
   z-index: 9;
-  background: rgba(13, 15, 18, 0.86);
+  background: rgba(30, 27, 25, 0.86);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -430,7 +437,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   padding: 10px 18px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-weight: 600;
   font-size: 14px;
 }
@@ -441,7 +448,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   left: 0;
   right: 0;
   z-index: 10;
-  background: rgba(255, 93, 93, 0.9);
+  background: rgba(239, 79, 90, 0.9);
   color: #fff;
   font-size: 12px;
   font-weight: 600;
@@ -746,7 +753,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   padding: 0 5px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-size: 11px;
   font-weight: 700;
   display: inline-flex;
@@ -1248,7 +1255,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(29, 33, 38, 0.88);
+  background: rgba(43, 38, 35, 0.88);
   color: #fff;
   border: 1px solid var(--border);
   display: none;
@@ -1268,7 +1275,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   width: min(40%, 360px);
   min-width: 260px;
   z-index: 80;
-  background: rgba(13, 15, 18, 0.85);
+  background: rgba(30, 27, 25, 0.85);
   backdrop-filter: blur(12px);
   border-left: 1px solid var(--border);
   display: flex;
@@ -1283,7 +1290,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   max-width: 280px;
   padding: 8px 12px;
   border-radius: 12px;
-  background: rgba(13, 15, 18, 0.85);
+  background: rgba(30, 27, 25, 0.85);
   font-size: 13px;
 }
 
@@ -1335,5 +1342,162 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .nb-spinner,
   .nb-skel {
     animation: none !important;
+  }
+}
+
+
+/* ===== Revisi tampilan: tema sama dengan chat utama + layout tidak saling menutupi ===== */
+.nb-header {
+  background: rgba(30, 27, 25, .94);
+}
+.nb-round-btn,
+.nb-action-btn {
+  background: var(--surface);
+  box-shadow: var(--raise-sm);
+  border: 1px solid var(--border);
+}
+.nb-round-btn:active,
+.nb-action-btn:active {
+  box-shadow: var(--sink-sm);
+}
+.nb-card,
+.nb-auth-card {
+  box-shadow: var(--raise);
+  border-radius: 22px;
+}
+.nb-input,
+.nb-btn-secondary {
+  background: var(--bg);
+  box-shadow: var(--sink-sm);
+  border-color: transparent;
+}
+.nb-btn-primary {
+  box-shadow: var(--raise-sm);
+}
+.nb-input-pill {
+  background: var(--bg);
+  box-shadow: var(--sink-sm);
+  border-color: transparent;
+}
+.nb-send-btn:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.nb-emoji-chip {
+  background: var(--surface);
+  box-shadow: var(--raise-sm);
+}
+.nb-emoji-chip:active {
+  box-shadow: var(--sink-sm);
+}
+.nb-ctrl-btn.big {
+  color: var(--accent-ink);
+}
+.nb-corner-btn {
+  background: rgba(30, 27, 25, .82);
+  border: 1px solid var(--border);
+}
+.nb-sync-chip {
+  background: var(--surface);
+  box-shadow: var(--raise-sm);
+}
+.nb-progress-fill {
+  background: var(--accent);
+}
+.nb-progress-thumb {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-dim);
+}
+.nb-bubble {
+  box-shadow: var(--raise-sm);
+}
+.nb-member-av-wrap {
+  background: var(--surface);
+  box-shadow: var(--raise-sm);
+  border-color: transparent;
+}
+.nb-member.speaking .nb-member-av-wrap {
+  box-shadow: 0 0 0 2px var(--accent), var(--raise-sm);
+}
+.nb-crown {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--raise-sm);
+}
+.nb-member-host-tag {
+  margin-top: -2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.nb-member-invite .nb-more-circle {
+  border: 1.5px dashed var(--text-dim);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-dim);
+}
+.nb-member-invite:active .nb-more-circle {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Mobile: seluruh ruang bisa di-scroll, player menempel di atas,
+   obrolan dapat tinggi layar sisa sehingga tidak lagi terjepit. */
+.nb-room {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.nb-left-col {
+  display: contents;
+}
+.nb-left-col > * {
+  flex: none;
+}
+.nb-player-wrap {
+  top: 0;
+}
+.nb-chat-section {
+  flex: none;
+  height: calc(100dvh - 56px - var(--safe-t) - min(56.25vw, 270px));
+  min-height: 300px;
+  background: var(--bg);
+}
+.nb-chat-section.collapsed {
+  height: auto;
+  min-height: 0;
+}
+.nb-messages {
+  min-height: 120px;
+}
+.nb-actions {
+  padding-bottom: 18px;
+}
+.nb-info {
+  padding-top: 14px;
+}
+
+@media (min-width: 900px) {
+  .nb-room {
+    overflow: hidden;
+  }
+  .nb-left-col {
+    display: flex;
+  }
+  .nb-left-col > * {
+    flex: initial;
+  }
+  .nb-player-wrap {
+    top: 0;
+  }
+  .nb-chat-section {
+    height: auto;
+    min-height: 0;
+    flex: 0 0 360px;
   }
 }
