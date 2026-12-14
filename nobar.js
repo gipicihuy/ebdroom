@@ -221,6 +221,8 @@
 
   // App state
   let currentUser = null;
+  let lastSeekAt = 0;
+  let driftClearTimer = null;
   let currentProfile = null;
   const profileCache = new Map();
   let roomId = null;
@@ -511,8 +513,14 @@
   }
 
   function setSyncStatus(mode) {
+    clearTimeout(driftClearTimer);
     syncDot.className = "nb-sync-dot" + (mode === "drift" ? " drift" : mode === "down" ? " down" : "");
     syncText.textContent = mode === "drift" ? "Menyusul..." : mode === "down" ? "Terputus" : "Tersinkron";
+    if (mode === "drift") {
+      driftClearTimer = setTimeout(() => {
+        if (syncDot.classList.contains("drift")) setSyncStatus("ok");
+      }, 2500);
+    }
   }
 
   function expectedPositionOf(st) {
@@ -570,6 +578,7 @@
     const targetPos = expectedPositionOf(st);
 
     if (currentLoadedId !== st.video_id) {
+      lastSeekAt = Date.now();
       setPlayerOverlay("buffering");
       if (st.status === "playing") {
         ytPlayer.loadVideoById({ videoId: st.video_id, startSeconds: Math.floor(targetPos) });
@@ -581,10 +590,10 @@
 
     if (st.status === "playing") {
       const curTime = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-      if (Math.abs(curTime - targetPos) > 1.5) {
+      if (Math.abs(curTime - targetPos) > 1.8 && Date.now() - lastSeekAt > 1200) {
+        lastSeekAt = Date.now();
         setSyncStatus("drift");
         ytPlayer.seekTo(targetPos, true);
-        setTimeout(() => setSyncStatus("ok"), 900);
       }
       if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
         ytPlayer.playVideo();
@@ -597,6 +606,7 @@
       ytPlayer.pauseVideo();
       const curTime = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
       if (Math.abs(curTime - targetPos) > 1.5) {
+        lastSeekAt = Date.now();
         ytPlayer.seekTo(targetPos, true);
       }
       setPlayerOverlay(null);
@@ -754,12 +764,20 @@
       if (isHost || !room || !room.state || !ytReady || !ytPlayer || !userGestureUnlocked) return;
       const st = room.state;
       if (st.status !== "playing" || !st.video_id) return;
+      if (Date.now() - lastSeekAt < 4000) return;
+      const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (pState === YT.PlayerState.BUFFERING || pState === -1) return;
+      if (pState === YT.PlayerState.PAUSED || pState === YT.PlayerState.CUED) {
+        ytPlayer.playVideo();
+        return;
+      }
+      if (pState !== YT.PlayerState.PLAYING) return;
       const expected = expectedPositionOf(st);
       const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
-      if (Math.abs(expected - cur) > 1.5) {
+      if (Math.abs(expected - cur) > 2.0) {
+        lastSeekAt = Date.now();
         setSyncStatus("drift");
         ytPlayer.seekTo(expected, true);
-        setTimeout(() => setSyncStatus("ok"), 900);
       }
     }, 2500);
   }
@@ -1543,6 +1561,9 @@
             setPlayerOverlay("buffering");
           } else if (ev.data === YT.PlayerState.PLAYING || ev.data === YT.PlayerState.PAUSED) {
             setPlayerOverlay(null);
+            if (ev.data === YT.PlayerState.PLAYING && syncDot.classList.contains("drift")) {
+              setSyncStatus("ok");
+            }
           } else if (ev.data === YT.PlayerState.ENDED && isHost) {
             void hostPlayNextInQueue();
           }
