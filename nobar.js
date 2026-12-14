@@ -820,10 +820,7 @@
       const rawDur = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) : 0;
       if (Number.isFinite(rawDur) && rawDur > 0) playerDurationCache = rawDur;
       const dur = playerDurationCache || Number(room && room.state && room.state.duration) || 0;
-      let cur = typeof ytPlayer.getCurrentTime === "function" ? Number(ytPlayer.getCurrentTime()) || 0 : 0;
-      if (cur === 0 && dur === 0 && room && room.state && room.state.video_id) {
-        cur = expectedPositionOf(room.state);
-      }
+      const cur = typeof ytPlayer.getCurrentTime === "function" ? Number(ytPlayer.getCurrentTime()) || 0 : 0;
       const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
       progressFill.style.width = pct + "%";
       timeCur.textContent = formatSec(cur);
@@ -1698,23 +1695,31 @@
     ytPlayer = new YT.Player("nbYtHost", {
       videoId: initVid || undefined,
       playerVars: {
-        enablejsapi: 1,
-        origin: window.location.origin,
-        autoplay: (room.state && room.state.status === "playing") ? 1 : 0,
-        mute: (!isHost && !viewerHasInteracted && room.state && room.state.status === "playing") ? 1 : 0,
+        autoplay: 0,
         controls: 0,
         disablekb: 1,
         modestbranding: 1,
         rel: 0,
         playsinline: 1,
+        iv_load_policy: 3,
         fs: 0,
         start: Math.max(0, Math.floor(initStart)),
+        origin: window.location.origin,
       },
       events: {
         onReady: () => {
           ytReady = true;
           const d = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) : 0;
           if (Number.isFinite(d) && d > 0) playerDurationCache = d;
+          if (!isHost && !viewerHasInteracted) {
+            try {
+              ytPlayer.mute();
+              localMuted = true;
+              autoMutedByPolicy = true;
+              const ic = document.getElementById("nbMuteIcon");
+              if (ic) { ic.setAttribute("data-lucide", "volume-x"); refreshIcons(); }
+            } catch {}
+          }
           startProgressLoop();
           startDriftLoop();
           if (isHost) userGestureUnlocked = true;
