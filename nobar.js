@@ -9,6 +9,39 @@
   }
 
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const NOBAR_API_BASE = ((window.__ENV__ && window.__ENV__.NOBAR_API_URL) || "/api/nobar").replace(/\/+$/, "");
+  let accessToken = "";
+  let ws = null;
+  let wsReconnectTimer = null;
+
+  async function getAccessToken() {
+    if (accessToken) return accessToken;
+    const { data } = await sb.auth.getSession();
+    accessToken = (data && data.session && data.session.access_token) || "";
+    return accessToken;
+  }
+
+  async function nobarApi(path, opts) {
+    const token = await getAccessToken();
+    const o = opts || {};
+    const headers = Object.assign({}, o.headers || {}, {
+      Authorization: "Bearer " + token,
+      "X-Supabase-Key": SUPABASE_ANON_KEY,
+    });
+    if (o.body && typeof o.body === "object" && !(o.body instanceof FormData)) {
+      headers["Content-Type"] = "application/json";
+    }
+    const res = await fetch(NOBAR_API_BASE + path, {
+      method: o.method || "GET",
+      headers,
+      body: o.body && typeof o.body === "object" && !(o.body instanceof FormData) ? JSON.stringify(o.body) : o.body,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error((data && data.error) || ("HTTP " + res.status));
+    }
+    return data;
+  }
   const PROXIED_HOSTS = {
     "cdn.zass.in": "/media/zass",
     "athars.space": "/media",
@@ -162,7 +195,6 @@
 
   const chatSection = document.getElementById("nbChatSection");
   const chatHead = document.getElementById("nbChatHead");
-  const emojiBar = document.getElementById("nbEmojiBar");
   const messagesEl = document.getElementById("nbMessages");
   const emptyChatEl = document.getElementById("nbEmptyChat");
   const newMsgChip = document.getElementById("nbNewMsgChip");
@@ -195,7 +227,6 @@
   let room = null;
   let isHost = false;
   let clockOffsetMs = 0; // serverNow - clientNow
-  let channel = null;
   let ytPlayer = null;
   let ytReady = false;
   let userGestureUnlocked = false;
@@ -237,7 +268,7 @@
   function getRoomParam() {
     const p = new URLSearchParams(window.location.search);
     const r = (p.get("room") || "").trim();
-    return /^[0-9a-f-]{36}$/i.test(r) ? r : null;
+    return /^[a-z0-9_-]{3,36}$/i.test(r) ? r : null;
   }
 
   async function ensureProfile(uid) {
@@ -252,10 +283,11 @@
   async function measureClockOffset() {
     try {
       const t0 = Date.now();
-      const { data } = await sb.rpc("nobar_server_time");
+      const res = await fetch(NOBAR_API_BASE + "/time");
+      const data = await res.json();
       const t1 = Date.now();
-      if (data) {
-        const srv = Date.parse(data);
+      if (data && data.serverNow) {
+        const srv = Number(data.serverNow);
         if (!Number.isNaN(srv)) {
           clockOffsetMs = srv - Math.round((t0 + t1) / 2);
         }
@@ -318,13 +350,11 @@
     headerTitle.textContent = "Nobar YouTube";
     headerTitle.classList.remove("editable");
 
-    const { data: myRooms } = await sb
-      .from("nobar_rooms")
-      .select("id,title,created_at,is_active")
-      .eq("host_id", currentUser.id)
-      .eq("is_active", true)
-      .order("created_at", { ascending: false })
-      .limit(10);
+    let myRooms = [];
+    try {
+      const res = await nobarApi("/rooms/mine");
+      myRooms = res.rooms || [];
+    } catch {}
 
     if (myRooms && myRooms.length > 0) {
       myRoomsCard.hidden = false;
@@ -351,7 +381,10 @@
         endBtn.className = "nb-mini-pill danger";
         endBtn.textContent = "Akhiri";
         endBtn.onclick = async () => {
-          await sb.from("nobar_rooms").update({ is_active: false }).eq("id", r.id).eq("host_id", currentUser.id);
+          await nobarApi("/rooms/" + encodeURIComponent(r.id), {
+            method: "PATCH",
+            body: { is_active: false },
+          });
           initLobby();
         };
 
@@ -391,25 +424,27 @@
         };
       }
 
-      const { data: created, error } = await sb
-        .from("nobar_rooms")
-        .insert({
-          host_id: currentUser.id,
-          title: title.slice(0, 100),
+      const res = await nobarApi("/rooms", {
+        method: "POST",
+        body: {
+          title: title.slice(0, 80),
           state: initialState,
-        })
-        .select("id")
-        .single();
-
-      if (error || !created) throw error || new Error("Gagal membuat ruang");
+          requested_by_name: (currentProfile && (currentProfile.display_name || currentProfile.username)) || "Host",
+          requested_by_avatar: (currentProfile && currentProfile.avatar_url) || null,
+        },
+      });
+      const created = res && res.room;
+      if (!created || !created.id) throw new Error("Gagal membuat ruang");
       if (parsed) {
-        await sb.from("nobar_queue").insert({
-          room_id: created.id,
-          video_id: parsed.videoId,
-          title: vidTitle,
-          requested_by: currentUser.id,
-          status: "approved",
-          position: 0,
+        await nobarApi("/rooms/" + encodeURIComponent(created.id) + "/queue", {
+          method: "POST",
+          body: {
+            video_id: parsed.videoId,
+            title: vidTitle,
+            requested_by_name: (currentProfile && (currentProfile.display_name || currentProfile.username)) || "Host",
+            requested_by_avatar: (currentProfile && currentProfile.avatar_url) || null,
+            status: "approved",
+          },
         });
       }
       window.location.href = "/nobar?room=" + encodeURIComponent(created.id);
@@ -489,18 +524,22 @@
     return base + elapsed * rate;
   }
 
-  // Host publishes new state via broadcast + DB upsert
+  // Host publishes new state via WebSocket + SQLite persistence
   async function publishHostState(nextState, forceDb) {
     if (!isHost || !room) return;
     room.state = nextState;
     renderVideoInfo();
-    if (channel) {
-      channel.send({ type: "broadcast", event: "state", payload: nextState });
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "state", patch: { state: nextState } }));
+      return;
     }
     const now = Date.now();
     if (forceDb || now - lastStateWriteAt > 800) {
       lastStateWriteAt = now;
-      await sb.from("nobar_rooms").update({ state: nextState }).eq("id", room.id).eq("host_id", currentUser.id);
+      await nobarApi("/rooms/" + encodeURIComponent(room.id), {
+        method: "PATCH",
+        body: { state: nextState },
+      }).catch(() => {});
     }
   }
 
@@ -727,14 +766,9 @@
 
   // Queue helpers
   async function loadQueue() {
-    const { data } = await sb
-      .from("nobar_queue")
-      .select("*")
-      .eq("room_id", room.id)
-      .in("status", ["pending", "approved"])
-      .order("position", { ascending: true })
-      .order("created_at", { ascending: true });
-    queueItems = data || [];
+    const res = await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/queue").catch(() => ({ queue: [] }));
+    const all = res.queue || [];
+    queueItems = all.filter((q) => q.status === "pending" || q.status === "approved");
     const badgeCount = isHost
       ? queueItems.length
       : queueItems.filter((q) => q.status === "approved").length;
@@ -745,7 +779,10 @@
   async function hostPlayQueueItem(item) {
     if (!isHost || !item) return;
     userGestureUnlocked = true;
-    await sb.from("nobar_queue").update({ status: "played" }).eq("id", item.id);
+    await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/queue/" + encodeURIComponent(item.id), {
+      method: "PATCH",
+      body: { status: "played" },
+    });
     const nextState = {
       video_id: item.video_id,
       title: item.title,
@@ -834,7 +871,10 @@
             okB.title = "Setujui";
             okB.innerHTML = '<i data-lucide="check"></i>';
             okB.onclick = async () => {
-              await sb.from("nobar_queue").update({ status: "approved" }).eq("id", item.id);
+              await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/queue/" + encodeURIComponent(item.id), {
+                method: "PATCH",
+                body: { status: "approved" },
+              });
               await loadQueue();
               openQueueSheet();
             };
@@ -857,7 +897,9 @@
           delB.title = "Hapus";
           delB.innerHTML = '<i data-lucide="trash-2"></i>';
           delB.onclick = async () => {
-            await sb.from("nobar_queue").delete().eq("id", item.id);
+            await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/queue/" + encodeURIComponent(item.id), {
+              method: "DELETE",
+            });
             await loadQueue();
             openQueueSheet();
           };
@@ -922,16 +964,19 @@
         lastReqSentAt = now;
         sendReqBtn.disabled = true;
         const status = isHost ? "approved" : "pending";
-        const { error } = await sb.from("nobar_queue").insert({
-          room_id: room.id,
-          video_id: parsedCache.videoId,
-          title: (previewMeta && previewMeta.title) || "Video YouTube",
-          requested_by: currentUser.id,
-          status,
-          position: queueItems.length,
-        });
-        if (error) {
-          showToast("Gagal mengirim permintaan: " + error.message);
+        try {
+          await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/queue", {
+            method: "POST",
+            body: {
+              video_id: parsedCache.videoId,
+              title: (previewMeta && previewMeta.title) || "Video YouTube",
+              requested_by_name: (currentProfile && (currentProfile.display_name || currentProfile.username)) || "Pengguna",
+              requested_by_avatar: (currentProfile && currentProfile.avatar_url) || null,
+              status,
+            },
+          });
+        } catch (err) {
+          showToast("Gagal mengirim permintaan: " + (err && err.message ? err.message : "error"));
           sendReqBtn.disabled = false;
           return;
         }
@@ -1092,9 +1137,9 @@
 
       addItem("Sinkron ulang", "refresh-cw", "", async () => {
         closeSheet();
-        const { data } = await sb.from("nobar_rooms").select("state").eq("id", room.id).single();
-        if (data && data.state) {
-          room.state = data.state;
+        const res = await nobarApi("/rooms/" + encodeURIComponent(room.id)).catch(() => null);
+        if (res && res.room && res.room.state) {
+          room = res.room;
           applyRoomStateToPlayer(room.state);
           showToast("Disinkronkan ulang");
         }
@@ -1108,14 +1153,20 @@
       if (isHost) {
         addItem(room.is_locked ? "Buka kunci permintaan video" : "Kunci permintaan video", "lock", "", async () => {
           const next = !room.is_locked;
-          await sb.from("nobar_rooms").update({ is_locked: next }).eq("id", room.id).eq("host_id", currentUser.id);
+          await nobarApi("/rooms/" + encodeURIComponent(room.id), {
+            method: "PATCH",
+            body: { is_locked: next },
+          });
           room.is_locked = next;
           closeSheet();
           showToast(next ? "Ruang dikunci" : "Kunci dibuka");
         });
 
         addItem("Akhiri ruang", "power", "danger", async () => {
-          await sb.from("nobar_rooms").update({ is_active: false }).eq("id", room.id).eq("host_id", currentUser.id);
+          await nobarApi("/rooms/" + encodeURIComponent(room.id), {
+            method: "PATCH",
+            body: { is_active: false },
+          });
           window.location.href = "/nobar";
         });
       }
@@ -1308,7 +1359,9 @@
       });
       if (msg.user_id === currentUser.id || isHost) {
         add("Hapus pesan", "danger", async () => {
-          await sb.from("nobar_messages").delete().eq("id", msg.id);
+          await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/messages/" + encodeURIComponent(msg.id), {
+            method: "DELETE",
+          });
         });
       }
     });
@@ -1339,13 +1392,19 @@
     replyTarget = null;
     replyStrip.hidden = true;
 
-    const { error } = await sb.from("nobar_messages").insert({
-      room_id: room.id,
-      user_id: currentUser.id,
-      content: text.slice(0, 500),
-      reply_to: replyId,
-    });
-    if (error) showToast("Gagal mengirim pesan");
+    try {
+      await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/messages", {
+        method: "POST",
+        body: {
+          content: text.slice(0, 500),
+          reply_to: replyId,
+          user_name: (currentProfile && (currentProfile.display_name || currentProfile.username)) || "Pengguna",
+          user_avatar: (currentProfile && currentProfile.avatar_url) || null,
+        },
+      });
+    } catch {
+      showToast("Gagal mengirim pesan");
+    }
   }
 
   sendBtn.addEventListener("click", sendChat);
@@ -1376,25 +1435,6 @@
     refreshIcons();
   });
 
-  // Floating emoji reactions
-  emojiBar.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-emoji]");
-    if (!btn || !channel) return;
-    const emoji = btn.getAttribute("data-emoji");
-    spawnFloatingEmoji(emoji);
-    channel.send({ type: "broadcast", event: "reaction", payload: { emoji } });
-  });
-
-  function spawnFloatingEmoji(emoji) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = document.createElement("span");
-    el.className = "nb-float-emoji";
-    el.textContent = emoji;
-    el.style.left = (15 + Math.random() * 70) + "%";
-    floatLayer.appendChild(el);
-    setTimeout(() => el.remove(), 1850);
-  }
-
   fsChatToggle.addEventListener("click", () => {
     fsChatOpen = !fsChatOpen;
     chatSection.classList.toggle("nb-fs-panel", fsChatOpen);
@@ -1417,8 +1457,12 @@
     roomView.hidden = false;
     await measureClockOffset();
 
-    const { data: roomData, error } = await sb.from("nobar_rooms").select("*").eq("id", roomId).maybeSingle();
-    if (error || !roomData || !roomData.is_active) {
+    let roomData = null;
+    try {
+      const res = await nobarApi("/rooms/" + encodeURIComponent(roomId));
+      roomData = res && res.room;
+    } catch {}
+    if (!roomData || !roomData.is_active) {
       showToast("Ruang tidak ditemukan atau sudah berakhir");
       window.location.href = "/nobar";
       return;
@@ -1449,7 +1493,10 @@
           if (val !== room.title) {
             room.title = val;
             headerTitle.textContent = val;
-            await sb.from("nobar_rooms").update({ title: val }).eq("id", room.id).eq("host_id", currentUser.id);
+            await nobarApi("/rooms/" + encodeURIComponent(room.id), {
+              method: "PATCH",
+              body: { title: val },
+            }).catch(() => {});
           }
         };
         inp.onblur = save;
@@ -1461,12 +1508,8 @@
     await loadQueue();
 
     // Load initial messages
-    const { data: msgRows } = await sb
-      .from("nobar_messages")
-      .select("*")
-      .eq("room_id", room.id)
-      .order("created_at", { ascending: true })
-      .limit(120);
+    const msgRes = await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/messages").catch(() => ({ messages: [] }));
+    const msgRows = msgRes.messages || [];
 
     messages = msgRows || [];
     const uids = Array.from(new Set(messages.map((m) => m.user_id)));
@@ -1515,106 +1558,127 @@
       },
     });
 
-    // Subscribe Realtime (Presence + Broadcast + Postgres Changes)
-    channel = sb.channel("nobar_" + room.id, {
-      config: { presence: { key: currentUser.id } },
-    });
-
-    channel.on("presence", { event: "sync" }, () => {
-      const state = channel.presenceState();
-      const next = new Map();
-      Object.keys(state).forEach((uid) => {
-        const entry = state[uid] && state[uid][0];
-        if (entry) next.set(uid, entry);
-      });
-      const prevHostOnline = presenceUsers.has(room.host_id);
-      const nowHostOnline = next.has(room.host_id);
-      presenceUsers = next;
-      renderParticipants();
-      if (!isHost && prevHostOnline && !nowHostOnline && ytReady && ytPlayer) {
-        ytPlayer.pauseVideo();
+    // Connect VPS WebSocket (Presence + Realtime State + Queue + Chat)
+    async function connectNobarWs() {
+      clearTimeout(wsReconnectTimer);
+      if (ws) {
+        try { ws.close(); } catch {}
+        ws = null;
       }
-    });
-
-    channel.on("broadcast", { event: "state" }, ({ payload }) => {
-      if (isHost || !payload) return;
-      room.state = payload;
-      renderVideoInfo();
-      applyRoomStateToPlayer(payload);
-    });
-
-    channel.on("broadcast", { event: "reaction" }, ({ payload }) => {
-      if (payload && payload.emoji) spawnFloatingEmoji(payload.emoji);
-    });
-
-    channel.on("postgres_changes", { event: "UPDATE", schema: "public", table: "nobar_rooms", filter: "id=eq." + room.id }, (payload) => {
-      const updated = payload.new;
-      if (!updated) return;
-      if (!updated.is_active) {
-        showToast("Ruang telah diakhiri oleh host");
-        setTimeout(() => { window.location.href = "/nobar"; }, 1200);
-        return;
-      }
-      room = updated;
-      headerTitle.textContent = room.title;
-      if (!isHost) {
-        renderVideoInfo();
-        applyRoomStateToPlayer(room.state);
-      }
-    });
-
-    channel.on("postgres_changes", { event: "*", schema: "public", table: "nobar_queue", filter: "room_id=eq." + room.id }, () => {
-      void loadQueue();
-    });
-
-    channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "nobar_messages", filter: "room_id=eq." + room.id }, async (payload) => {
-      const msg = payload.new;
-      if (!msg || messagesById.has(msg.id)) return;
-      const prof = await ensureProfile(msg.user_id);
-      speakingUntil.set(msg.user_id, Date.now() + 3000);
-      renderParticipants();
-      setTimeout(() => renderParticipants(), 3100);
-
-      const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
-      messages.push(msg);
-      messagesById.set(msg.id, msg);
-      renderAllMessages();
-
-      if (nearBottom || msg.user_id === currentUser.id) {
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      } else {
-        unreadCount += 1;
-        newMsgChip.textContent = "Pesan baru (" + unreadCount + ") ↓";
-        newMsgChip.hidden = false;
+      const token = await getAccessToken();
+      const baseUrl = new URL(NOBAR_API_BASE, window.location.origin);
+      baseUrl.protocol = baseUrl.protocol === "https:" ? "wss:" : "ws:";
+      baseUrl.pathname = baseUrl.pathname.replace(/\/+$/, "") + "/ws";
+      baseUrl.searchParams.set("room", room.id);
+      baseUrl.searchParams.set("token", token);
+      baseUrl.searchParams.set("apikey", SUPABASE_ANON_KEY);
+      baseUrl.searchParams.set("name", (currentProfile && (currentProfile.display_name || currentProfile.username)) || "User");
+      if (currentProfile && currentProfile.avatar_url) {
+        baseUrl.searchParams.set("avatar", currentProfile.avatar_url);
       }
 
-      if (appEl.classList.contains("is-fullscreen") && !fsChatOpen) {
-        fsToast.textContent = (prof.display_name || "User") + ": " + msg.content;
-        fsToast.hidden = false;
-        setTimeout(() => { fsToast.hidden = true; }, 4000);
-      }
-    });
+      const sock = new WebSocket(baseUrl.toString());
+      ws = sock;
 
-    channel.on("postgres_changes", { event: "DELETE", schema: "public", table: "nobar_messages", filter: "room_id=eq." + room.id }, (payload) => {
-      const old = payload.old;
-      if (!old) return;
-      messages = messages.filter((m) => m.id !== old.id);
-      messagesById.delete(old.id);
-      renderAllMessages();
-    });
-
-    channel.subscribe(async (status) => {
-      if (status === "SUBSCRIBED") {
+      sock.onopen = () => {
         setSyncStatus("ok");
-        await channel.track({
-          id: currentUser.id,
-          display_name: currentProfile.display_name || "User",
-          avatar_url: currentProfile.avatar_url || "",
-        });
-      } else if (status === "CHANNEL_ERROR" || status === "CLOSED") {
+      };
+
+      sock.onmessage = async (ev) => {
+        let data;
+        try { data = JSON.parse(ev.data); } catch { return; }
+        if (!data || !data.type) return;
+
+        if (data.type === "init" || data.type === "state") {
+          if (data.serverNow) {
+            clockOffsetMs = Number(data.serverNow) - Date.now();
+          }
+          if (data.room) {
+            if (!data.room.is_active) {
+              showToast("Ruang telah diakhiri oleh host");
+              setTimeout(() => { window.location.href = "/nobar"; }, 1200);
+              return;
+            }
+            room = data.room;
+            headerTitle.textContent = room.title;
+            if (!isHost) {
+              renderVideoInfo();
+              applyRoomStateToPlayer(room.state);
+            }
+          }
+          if (data.participants) {
+            const next = new Map();
+            data.participants.forEach((p) => {
+              next.set(p.user_id, { id: p.user_id, display_name: p.name, avatar_url: p.avatar || "" });
+            });
+            presenceUsers = next;
+            renderParticipants();
+          }
+          if (data.hostDisconnected && !isHost && ytReady && ytPlayer) {
+            ytPlayer.pauseVideo();
+            showToast("Host terputus, video dijeda");
+          }
+        } else if (data.type === "presence" && Array.isArray(data.participants)) {
+          const prevHostOnline = presenceUsers.has(room.host_id);
+          const next = new Map();
+          data.participants.forEach((p) => {
+            next.set(p.user_id, { id: p.user_id, display_name: p.name, avatar_url: p.avatar || "" });
+          });
+          const nowHostOnline = next.has(room.host_id);
+          presenceUsers = next;
+          renderParticipants();
+          if (!isHost && prevHostOnline && !nowHostOnline && ytReady && ytPlayer) {
+            ytPlayer.pauseVideo();
+          }
+        } else if (data.type === "queue_update") {
+          void loadQueue();
+        } else if (data.type === "message_new" && data.message) {
+          const msg = data.message;
+          if (messagesById.has(msg.id)) return;
+          const prof = await ensureProfile(msg.user_id);
+          speakingUntil.set(msg.user_id, Date.now() + 3000);
+          renderParticipants();
+          setTimeout(() => renderParticipants(), 3100);
+
+          const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
+          messages.push(msg);
+          messagesById.set(msg.id, msg);
+          renderAllMessages();
+
+          if (nearBottom || msg.user_id === currentUser.id) {
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+          } else {
+            unreadCount += 1;
+            newMsgChip.textContent = "Pesan baru (" + unreadCount + ") ↓";
+            newMsgChip.hidden = false;
+          }
+
+          if (appEl.classList.contains("is-fullscreen") && !fsChatOpen) {
+            fsToast.textContent = (prof.display_name || "User") + ": " + msg.content;
+            fsToast.hidden = false;
+            setTimeout(() => { fsToast.hidden = true; }, 4000);
+          }
+        } else if (data.type === "message_delete" && data.id != null) {
+          messages = messages.filter((m) => m.id !== data.id);
+          messagesById.delete(data.id);
+          renderAllMessages();
+        }
+      };
+
+      sock.onclose = () => {
+        if (ws !== sock) return;
         setSyncStatus("down");
-      }
-    });
+        wsReconnectTimer = setTimeout(() => {
+          void connectNobarWs();
+        }, 2500);
+      };
+
+      sock.onerror = () => {
+        setSyncStatus("down");
+      };
+    }
+
+    await connectNobarWs();
   }
 
   // Bootstrap
@@ -1628,6 +1692,7 @@
     }
     authScreen.hidden = true;
     appEl.hidden = false;
+    accessToken = session.access_token || "";
     currentUser = session.user;
     currentProfile = await ensureProfile(currentUser.id);
 
@@ -1638,6 +1703,9 @@
   }
 
   sb.auth.onAuthStateChange((event, session) => {
+    if (session && session.access_token) {
+      accessToken = session.access_token;
+    }
     if (event === "SIGNED_IN" && session && !currentUser) {
       void boot();
     }
