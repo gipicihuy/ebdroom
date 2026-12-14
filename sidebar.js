@@ -18,7 +18,6 @@
 	const pe = document.getElementById('navProfileEditBtn');
 	const E = document.getElementById('navSettingsBtn');
 	const nt = document.getElementById('navNotifyBtn');
-	const lo = document.getElementById('navLogoutBtn');
 	const g = document.getElementById('dropdownProfileBtn');
 	const y = document.getElementById('dropdownSettingsBtn');
 	const B = document.getElementById('dropdownNotificationsBtn');
@@ -95,7 +94,6 @@
 	if (pe) pe.addEventListener('click', () => { t(); a(() => { window.location.href = '/profile'; }); });
 	if (E) E.addEventListener('click', () => { t(); a(() => { window.location.href = '/settings'; }); });
 	if (nt) nt.addEventListener('click', () => { t(); window.ebNotify ? window.ebNotify.toggle().then(c) : c('Notifikasi belum tersedia'); });
-	if (lo) lo.addEventListener('click', () => { t(); a(() => window.signOut && window.signOut()); });
 	if (m) m.addEventListener('click', () => { t(); a(() => { window.location.href = '/profile'; }); });
 
 	if (d) {
