@@ -9,7 +9,7 @@
   }
 
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const NOBAR_API_BASE = ((window.__ENV__ && window.__ENV__.NOBAR_API_URL) || "/api/nobar").replace(/\/+$/, "");
+  const NOBAR_API_BASE = ((window.__ENV__ && window.__ENV__.NOBAR_API_URL) || "https://amfinder.web.id/nobar-api").replace(/\/+$/, "");
   let accessToken = "";
   let ws = null;
   let wsReconnectTimer = null;
@@ -661,7 +661,7 @@
           showToast("Ketuk layar untuk menyalakan suara");
         } catch {}
       }
-    }, 650);
+    }, 400);
   }
 
   playerShield.addEventListener("click", () => {
@@ -1580,6 +1580,7 @@
       playerVars: {
         enablejsapi: 1,
         origin: window.location.origin,
+        autoplay: (!isHost && room.state && room.state.status === "playing") ? 1 : 0,
         controls: 0,
         disablekb: 1,
         modestbranding: 1,
