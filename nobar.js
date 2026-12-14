@@ -237,7 +237,22 @@
   let userGestureUnlocked = true;
   let localMuted = false;
   let autoMutedByPolicy = false;
+  let viewerHasInteracted = false;
   let autoplayCheckTimer = null;
+
+  function markViewerInteracted() {
+    viewerHasInteracted = true;
+    if (autoMutedByPolicy && ytReady && ytPlayer && !localMutedManual) {
+      autoMutedByPolicy = false;
+      localMuted = false;
+      try { ytPlayer.unMute(); } catch {}
+      const ic = document.getElementById("nbMuteIcon");
+      if (ic) { ic.setAttribute("data-lucide", "volume-2"); refreshIcons(); }
+    }
+  }
+  let localMutedManual = false;
+  document.addEventListener("pointerdown", markViewerInteracted, { passive: true });
+  document.addEventListener("keydown", markViewerInteracted, { passive: true });
   let controlsTimer = null;
   let driftTimer = null;
   let progressTimer = null;
@@ -589,6 +604,15 @@
       lastSeekAt = Date.now();
       setPlayerOverlay("buffering");
       if (st.status === "playing") {
+        if (!isHost && !viewerHasInteracted) {
+          try {
+            ytPlayer.mute();
+            localMuted = true;
+            autoMutedByPolicy = true;
+            const ic = document.getElementById("nbMuteIcon");
+            if (ic) { ic.setAttribute("data-lucide", "volume-x"); refreshIcons(); }
+          } catch {}
+        }
         ytPlayer.loadVideoById({ videoId: st.video_id, startSeconds: Math.floor(targetPos) });
         scheduleAutoplayFallback();
       } else {
@@ -598,6 +622,15 @@
     }
 
     if (st.status === "playing") {
+      if (!isHost && !viewerHasInteracted) {
+        try {
+          ytPlayer.mute();
+          localMuted = true;
+          autoMutedByPolicy = true;
+          const ic = document.getElementById("nbMuteIcon");
+          if (ic) { ic.setAttribute("data-lucide", "volume-x"); refreshIcons(); }
+        } catch {}
+      }
       const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
       if (pState === YT.PlayerState.UNSTARTED || pState === YT.PlayerState.CUED) {
         lastSeekAt = Date.now();
@@ -742,6 +775,8 @@
   muteBtn.addEventListener("click", () => {
     if (!ytReady || !ytPlayer) return;
     localMuted = !localMuted;
+    localMutedManual = localMuted;
+    autoMutedByPolicy = false;
     if (localMuted) ytPlayer.mute();
     else ytPlayer.unMute();
     document.getElementById("nbMuteIcon").setAttribute("data-lucide", localMuted ? "volume-x" : "volume-2");
@@ -839,6 +874,15 @@
       const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
       if (pState === YT.PlayerState.BUFFERING) return;
       if (pState === YT.PlayerState.UNSTARTED || pState === YT.PlayerState.PAUSED || pState === YT.PlayerState.CUED) {
+        if (!viewerHasInteracted) {
+          try {
+            ytPlayer.mute();
+            localMuted = true;
+            autoMutedByPolicy = true;
+            const ic = document.getElementById("nbMuteIcon");
+            if (ic) { ic.setAttribute("data-lucide", "volume-x"); refreshIcons(); }
+          } catch {}
+        }
         ytPlayer.playVideo();
         scheduleAutoplayFallback();
         return;
@@ -1625,6 +1669,7 @@
         enablejsapi: 1,
         origin: window.location.origin,
         autoplay: (room.state && room.state.status === "playing") ? 1 : 0,
+        mute: (!isHost && !viewerHasInteracted && room.state && room.state.status === "playing") ? 1 : 0,
         controls: 0,
         disablekb: 1,
         modestbranding: 1,
@@ -1655,6 +1700,16 @@
             setPlayerOverlay(null);
             if (ev.data === YT.PlayerState.PLAYING && syncDot.classList.contains("drift")) {
               setSyncStatus("ok");
+            }
+            if (ev.data === YT.PlayerState.PAUSED && !isHost && room && room.state && room.state.status === "playing") {
+              try {
+                ytPlayer.mute();
+                localMuted = true;
+                autoMutedByPolicy = true;
+                const ic = document.getElementById("nbMuteIcon");
+                if (ic) { ic.setAttribute("data-lucide", "volume-x"); refreshIcons(); }
+                ytPlayer.playVideo();
+              } catch {}
             }
           } else if (ev.data === YT.PlayerState.ENDED && isHost) {
             void hostPlayNextInQueue();
