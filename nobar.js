@@ -633,15 +633,21 @@
     const playIcon = st.status === "playing" ? "pause" : "play";
     document.getElementById("nbCenterPlayIcon").setAttribute("data-lucide", playIcon);
     document.getElementById("nbMiniPlayIcon").setAttribute("data-lucide", playIcon);
+    if (isHost && st.video_id && st.status !== "playing") {
+      clearTimeout(controlsTimer);
+      playerControls.classList.remove("hidden-ctrl");
+    }
     refreshIcons();
   }
 
   function showHostControls() {
     playerControls.classList.remove("hidden-ctrl");
     clearTimeout(controlsTimer);
-    controlsTimer = setTimeout(() => {
-      playerControls.classList.add("hidden-ctrl");
-    }, 3000);
+    if (room && room.state && room.state.status === "playing") {
+      controlsTimer = setTimeout(() => {
+        playerControls.classList.add("hidden-ctrl");
+      }, 3000);
+    }
   }
 
   function scheduleAutoplayFallback() {

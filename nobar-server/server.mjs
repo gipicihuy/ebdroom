@@ -500,6 +500,8 @@ function handleWsMessage(client, msg) {
     const room = stmts.getRoom.get(client.roomId);
     if (!room || room.host_id !== client.userId) return;
     const updated = normalizeStatePatch(room, msg.patch || msg);
+    const set = roomClients.get(client.roomId);
+    console.log(`[ws] state room=${client.roomId} status=${updated.playback_state} pos=${updated.playback_position} clients=${set ? set.size : 0}`);
     broadcastRoom(client.roomId, {
       type: 'state',
       room: formatRoom(updated),
@@ -780,6 +782,7 @@ server.on('upgrade', async (req, socket) => {
 
     if (!roomClients.has(roomId)) roomClients.set(roomId, new Set());
     roomClients.get(roomId).add(client);
+    console.log(`[ws] join room=${roomId} user=${user.id.slice(0, 8)} host=${client.isHost} clients=${roomClients.get(roomId).size}`);
     attachWsParser(client);
 
     wsSend(client, {
