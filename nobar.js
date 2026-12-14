@@ -231,6 +231,7 @@
   let clockOffsetMs = 0; // serverNow - clientNow
   let ytPlayer = null;
   let ytReady = false;
+  let loadedVideoId = "";
   let userGestureUnlocked = true;
   let localMuted = false;
   let autoMutedByPolicy = false;
@@ -466,7 +467,7 @@
       const u = new URL(raw, window.location.origin);
       if (u.searchParams.get("room")) targetId = u.searchParams.get("room");
     } catch {}
-    if (!/^[0-9a-f-]{36}$/i.test(targetId)) {
+    if (!/^[a-z0-9_-]{3,36}$/i.test(targetId)) {
       return showToast("ID ruang tidak valid");
     }
     window.location.href = "/nobar?room=" + encodeURIComponent(targetId);
@@ -565,12 +566,10 @@
       return;
     }
 
-    const curUrl = typeof ytPlayer.getVideoUrl === "function" ? ytPlayer.getVideoUrl() : "";
-    const curIdMatch = curUrl.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-    const currentLoadedId = curIdMatch ? curIdMatch[1] : "";
     const targetPos = expectedPositionOf(st);
 
-    if (currentLoadedId !== st.video_id) {
+    if (loadedVideoId !== st.video_id) {
+      loadedVideoId = st.video_id;
       lastSeekAt = Date.now();
       setPlayerOverlay("buffering");
       if (st.status === "playing") {
@@ -743,7 +742,10 @@
     progressTimer = setInterval(() => {
       if (!ytReady || !ytPlayer || isScrubbing) return;
       const dur = typeof ytPlayer.getDuration === "function" ? ytPlayer.getDuration() : 0;
-      const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+      let cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+      if (cur === 0 && dur === 0 && room && room.state && room.state.video_id) {
+        cur = expectedPositionOf(room.state);
+      }
       const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
       progressFill.style.width = pct + "%";
       progressThumb.style.left = pct + "%";
@@ -791,9 +793,10 @@
       if (st.status !== "playing" || !st.video_id) return;
       if (Date.now() - lastSeekAt < 4000) return;
       const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-      if (pState === YT.PlayerState.BUFFERING || pState === -1) return;
-      if (pState === YT.PlayerState.PAUSED || pState === YT.PlayerState.CUED) {
+      if (pState === YT.PlayerState.BUFFERING) return;
+      if (pState === YT.PlayerState.UNSTARTED || pState === YT.PlayerState.PAUSED || pState === YT.PlayerState.CUED) {
         ytPlayer.playVideo();
+        scheduleAutoplayFallback();
         return;
       }
       if (pState !== YT.PlayerState.PLAYING) return;
@@ -1569,10 +1572,14 @@
 
     // Load YouTube IFrame Player as soon as script is ready
     await ytPromise;
-    const initStart = room.state && room.state.video_id ? Math.floor(expectedPositionOf(room.state)) : 0;
+    const initVid = (room.state && room.state.video_id) || "";
+    loadedVideoId = initVid;
+    const initStart = initVid ? Math.floor(expectedPositionOf(room.state)) : 0;
     ytPlayer = new YT.Player("nbYtHost", {
-      videoId: (room.state && room.state.video_id) || undefined,
+      videoId: initVid || undefined,
       playerVars: {
+        enablejsapi: 1,
+        origin: window.location.origin,
         controls: 0,
         disablekb: 1,
         modestbranding: 1,
