@@ -393,7 +393,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .nb-player-corner {
   position: absolute;
   right: 10px;
-  bottom: 10px;
+  bottom: 20px;
   z-index: 8;
   display: flex;
   align-items: center;
@@ -569,54 +569,90 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .nb-sync-dot.drift { background: var(--warn); }
 .nb-sync-dot.down { background: var(--danger); }
 
+.nb-time-overlay {
+  position: absolute;
+  left: 10px;
+  bottom: 20px;
+  z-index: 8;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(15, 13, 12, 0.65);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.nb-time-sep {
+  opacity: 0.6;
+}
+
+.nb-scrub-time {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 13, 12, 0.86);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .nb-progress-hit {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
   height: 24px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  padding: 0 0 6px;
   touch-action: none;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nb-progress-hit.is-host {
+  cursor: pointer;
 }
 
 .nb-progress-track {
   position: relative;
   width: 100%;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--border);
-  overflow: visible;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  transition: height 0.22s cubic-bezier(0.22, 0.9, 0.3, 1), background-color 0.2s ease;
+}
+
+.nb-progress-hit.is-host:hover .nb-progress-track,
+.nb-progress-hit.is-scrubbing .nb-progress-track {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.34);
 }
 
 .nb-progress-fill {
   height: 100%;
   width: 0%;
-  border-radius: 999px;
-  background: var(--text);
+  background: #fff;
+  transition: width 0.1s linear;
 }
 
-.nb-progress-thumb {
-  position: absolute;
-  top: 50%;
-  left: 0%;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.12s ease;
-  pointer-events: none;
-}
-
-.nb-progress-hit.is-host .nb-progress-thumb {
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.nb-time-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-  margin-top: -4px;
+.nb-progress-hit.is-scrubbing .nb-progress-fill {
+  transition: none;
 }
 
 /* Participants Row */

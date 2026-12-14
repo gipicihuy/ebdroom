@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="nobar.css?v=20261214f">
+  <link rel="stylesheet" href="nobar.css?v=20261214g">
 </head>
 <body>
   <div id="nbAuthScreen" class="nb-auth" hidden>
@@ -122,6 +122,18 @@
 
           <div class="nb-player-state" id="nbPlayerState" hidden></div>
           <div class="nb-float-layer" id="nbFloatLayer"></div>
+
+          <div class="nb-time-overlay" id="nbTimeOverlay">
+            <span id="nbTimeCur">0:00</span>
+            <span class="nb-time-sep">/</span>
+            <span id="nbTimeDur">0:00</span>
+          </div>
+          <div class="nb-scrub-time" id="nbScrubTime" hidden>0:00 / 0:00</div>
+          <div class="nb-progress-hit" id="nbProgressHit" role="slider" aria-label="Posisi video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="nb-progress-track">
+              <div class="nb-progress-fill" id="nbProgressFill"></div>
+            </div>
+          </div>
         </div>
 
         <section class="nb-info">
@@ -135,17 +147,6 @@
               <span class="nb-sync-dot" id="nbSyncDot"></span>
               <span id="nbSyncText">Tersinkron</span>
             </div>
-          </div>
-
-          <div class="nb-progress-hit" id="nbProgressHit" role="slider" aria-label="Posisi video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="nb-progress-track">
-              <div class="nb-progress-fill" id="nbProgressFill"></div>
-              <div class="nb-progress-thumb" id="nbProgressThumb"></div>
-            </div>
-          </div>
-          <div class="nb-time-row">
-            <span id="nbTimeCur">0:00</span>
-            <span id="nbTimeDur">0:00</span>
           </div>
         </section>
       </div>
@@ -217,6 +218,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
   <script src="env-config.js"></script>
-  <script src="nobar.js?v=20261214f"></script>
+  <script src="nobar.js?v=20261214g"></script>
 </body>
 </html>

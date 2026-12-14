@@ -183,7 +183,7 @@
   const syncText = document.getElementById("nbSyncText");
   const progressHit = document.getElementById("nbProgressHit");
   const progressFill = document.getElementById("nbProgressFill");
-  const progressThumb = document.getElementById("nbProgressThumb");
+  const scrubTimeEl = document.getElementById("nbScrubTime");
   const timeCur = document.getElementById("nbTimeCur");
   const timeDur = document.getElementById("nbTimeDur");
 
@@ -233,6 +233,7 @@
   let ytPlayer = null;
   let ytReady = false;
   let loadedVideoId = "";
+  let playerDurationCache = 0;
   let userGestureUnlocked = true;
   let localMuted = false;
   let autoMutedByPolicy = false;
@@ -478,14 +479,26 @@
   function loadYoutubeApi() {
     if (window.YT && window.YT.Player) return Promise.resolve();
     return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearInterval(poll);
+        resolve();
+      };
+      const poll = setInterval(() => {
+        if (window.YT && window.YT.Player) finish();
+      }, 250);
       const prev = window.onYouTubeIframeAPIReady;
       window.onYouTubeIframeAPIReady = () => {
         if (prev) prev();
-        resolve();
+        finish();
       };
-      const s = document.createElement("script");
-      s.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(s);
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(s);
+      }
     });
   }
 
@@ -572,6 +585,7 @@
 
     if (loadedVideoId !== st.video_id) {
       loadedVideoId = st.video_id;
+      playerDurationCache = 0;
       lastSeekAt = Date.now();
       setPlayerOverlay("buffering");
       if (st.status === "playing") {
@@ -748,19 +762,20 @@
     refreshIcons();
   });
 
-  // Progress bar (host scrub)
+  // Progress bar (host scrub - AM Finder style)
   function startProgressLoop() {
     clearInterval(progressTimer);
     progressTimer = setInterval(() => {
       if (!ytReady || !ytPlayer || isScrubbing) return;
-      const dur = typeof ytPlayer.getDuration === "function" ? ytPlayer.getDuration() : 0;
-      let cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+      const rawDur = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) : 0;
+      if (Number.isFinite(rawDur) && rawDur > 0) playerDurationCache = rawDur;
+      const dur = playerDurationCache || 0;
+      let cur = typeof ytPlayer.getCurrentTime === "function" ? Number(ytPlayer.getCurrentTime()) || 0 : 0;
       if (cur === 0 && dur === 0 && room && room.state && room.state.video_id) {
         cur = expectedPositionOf(room.state);
       }
       const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
       progressFill.style.width = pct + "%";
-      progressThumb.style.left = pct + "%";
       timeCur.textContent = formatSec(cur);
       timeDur.textContent = formatSec(dur);
     }, 250);
@@ -768,12 +783,27 @@
 
   progressHit.addEventListener("pointerdown", (e) => {
     if (!isHost || !ytReady || !ytPlayer) return;
+    const rawDur = ytPlayer.getDuration ? Number(ytPlayer.getDuration()) : 0;
+    if (Number.isFinite(rawDur) && rawDur > 0) playerDurationCache = rawDur;
+    const dur = playerDurationCache || 0;
+    if (dur <= 0) return;
+
     isScrubbing = true;
+    progressHit.classList.add("is-scrubbing");
+    if (progressHit.setPointerCapture) {
+      try { progressHit.setPointerCapture(e.pointerId); } catch {}
+    }
+
     const seekFromEvent = (ev) => {
       const rect = progressHit.getBoundingClientRect();
       const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / Math.max(1, rect.width)));
       progressFill.style.width = ratio * 100 + "%";
-      progressThumb.style.left = ratio * 100 + "%";
+      const targetSec = ratio * dur;
+      timeCur.textContent = formatSec(targetSec);
+      if (scrubTimeEl) {
+        scrubTimeEl.textContent = formatSec(targetSec) + " / " + formatSec(dur);
+        scrubTimeEl.hidden = false;
+      }
       return ratio;
     };
     seekFromEvent(e);
@@ -781,19 +811,21 @@
     const onUp = async (ev) => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       const ratio = seekFromEvent(ev);
       isScrubbing = false;
-      const dur = ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
-      if (dur > 0) {
-        const nextPos = ratio * dur;
-        const st = (room && room.state) || {};
-        const nextState = { ...st, position: nextPos, updated_at: serverNow() };
-        await publishHostState(nextState, true);
-        ytPlayer.seekTo(nextPos, true);
-      }
+      progressHit.classList.remove("is-scrubbing");
+      if (scrubTimeEl) scrubTimeEl.hidden = true;
+      const nextPos = ratio * dur;
+      lastSeekAt = Date.now();
+      ytPlayer.seekTo(nextPos, true);
+      const st = (room && room.state) || {};
+      const nextState = { ...st, position: nextPos, updated_at: serverNow() };
+      await publishHostState(nextState, true);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   });
 
   // Drift check loop (every 2.5s for viewers)
@@ -1599,11 +1631,13 @@
         rel: 0,
         playsinline: 1,
         fs: 0,
-        start: initStart > 0 ? initStart : undefined,
+        start: Math.max(0, Math.floor(initStart)),
       },
       events: {
         onReady: () => {
           ytReady = true;
+          const d = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) : 0;
+          if (Number.isFinite(d) && d > 0) playerDurationCache = d;
           startProgressLoop();
           startDriftLoop();
           if (isHost) userGestureUnlocked = true;
