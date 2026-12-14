@@ -1063,24 +1063,11 @@ async function handlePreview(req,urlObj){
   }
 }
 
-function handleNobarProxy(a, n, t) {
-  const origin = (n && n.NOBAR_ORIGIN ? String(n.NOBAR_ORIGIN) : "https://amfinder.web.id/nobar-api").replace(/\/+$/, "");
-  const suffix = t.pathname.slice("/api/nobar".length) || "/";
-  const target = new URL(origin + suffix + t.search);
-  return fetch(new Request(target.toString(), a));
-}
-
 export default {
   async fetch(a, n) {
     const t = new URL(a.url);
     if (t.pathname.startsWith("/@")) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
-    }
-    if (t.pathname === "/nobar") {
-      return n.ASSETS.fetch(new Request(new URL("/nobar.html", a.url), a));
-    }
-    if (t.pathname.startsWith("/api/nobar")) {
-      return handleNobarProxy(a, n, t);
     }
     return t.pathname === "/api/upload"
       ? _(a, t)
