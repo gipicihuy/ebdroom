@@ -1064,7 +1064,7 @@ async function handlePreview(req,urlObj){
 }
 
 function handleNobarProxy(a, n, t) {
-  const origin = (n && n.NOBAR_ORIGIN ? String(n.NOBAR_ORIGIN) : "http://38-49-212-111.nip.io/nobar-api").replace(/\/+$/, "");
+  const origin = (n && n.NOBAR_ORIGIN ? String(n.NOBAR_ORIGIN) : "https://amfinder.web.id/nobar-api").replace(/\/+$/, "");
   const suffix = t.pathname.slice("/api/nobar".length) || "/";
   const target = new URL(origin + suffix + t.search);
   return fetch(new Request(target.toString(), a));
