@@ -231,8 +231,10 @@
   let clockOffsetMs = 0; // serverNow - clientNow
   let ytPlayer = null;
   let ytReady = false;
-  let userGestureUnlocked = false;
+  let userGestureUnlocked = true;
   let localMuted = false;
+  let autoMutedByPolicy = false;
+  let autoplayCheckTimer = null;
   let controlsTimer = null;
   let driftTimer = null;
   let progressTimer = null;
@@ -563,15 +565,6 @@
       return;
     }
 
-    if (!userGestureUnlocked && !isHost) {
-      setPlayerOverlay("gesture", "Siap nonton bareng di ruang ini", "Ketuk untuk mulai nonton", () => {
-        userGestureUnlocked = true;
-        setPlayerOverlay(null);
-        applyRoomStateToPlayer(room.state);
-      });
-      return;
-    }
-
     const curUrl = typeof ytPlayer.getVideoUrl === "function" ? ytPlayer.getVideoUrl() : "";
     const curIdMatch = curUrl.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
     const currentLoadedId = curIdMatch ? curIdMatch[1] : "";
@@ -582,6 +575,7 @@
       setPlayerOverlay("buffering");
       if (st.status === "playing") {
         ytPlayer.loadVideoById({ videoId: st.video_id, startSeconds: Math.floor(targetPos) });
+        scheduleAutoplayFallback();
       } else {
         ytPlayer.cueVideoById({ videoId: st.video_id, startSeconds: Math.floor(targetPos) });
       }
@@ -597,6 +591,7 @@
       }
       if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
         ytPlayer.playVideo();
+        scheduleAutoplayFallback();
       }
       setPlayerOverlay(null);
     } else if (st.status === "ended") {
@@ -643,11 +638,34 @@
     }, 3000);
   }
 
+  function scheduleAutoplayFallback() {
+    if (isHost) return;
+    clearTimeout(autoplayCheckTimer);
+    autoplayCheckTimer = setTimeout(() => {
+      if (!ytReady || !ytPlayer || !room || !room.state || room.state.status !== "playing") return;
+      const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (pState !== YT.PlayerState.PLAYING && pState !== YT.PlayerState.BUFFERING) {
+        try {
+          ytPlayer.mute();
+          localMuted = true;
+          autoMutedByPolicy = true;
+          document.getElementById("nbMuteIcon").setAttribute("data-lucide", "volume-x");
+          refreshIcons();
+          ytPlayer.playVideo();
+          showToast("Ketuk layar untuk menyalakan suara");
+        } catch {}
+      }
+    }, 650);
+  }
+
   playerShield.addEventListener("click", () => {
-    if (!userGestureUnlocked) {
-      userGestureUnlocked = true;
-      setPlayerOverlay(null);
-      if (room && room.state) applyRoomStateToPlayer(room.state);
+    if (autoMutedByPolicy && ytReady && ytPlayer) {
+      autoMutedByPolicy = false;
+      localMuted = false;
+      ytPlayer.unMute();
+      document.getElementById("nbMuteIcon").setAttribute("data-lucide", "volume-2");
+      refreshIcons();
+      showToast("Suara dinyalakan");
       return;
     }
     if (isHost) {
