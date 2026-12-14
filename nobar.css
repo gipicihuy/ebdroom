@@ -1501,3 +1501,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
     flex: 0 0 360px;
   }
 }
+
+/* Daftar member di atas player */
+.nb-participants {
+  padding: 10px 16px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.nb-info {
+  padding-top: 12px;
+}

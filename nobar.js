@@ -571,7 +571,7 @@
     if (st.video_id) {
       miniThumb.src = "https://i.ytimg.com/vi/" + st.video_id + "/mqdefault.jpg";
     }
-    if (st.requested_by) {
+    if (st.requested_by && st.requested_by !== room.host_id) {
       const prof = await ensureProfile(st.requested_by);
       reqBadge.hidden = false;
       reqAvatar.src = toMediaUrl(prof.avatar_url || "default-avatar.jpg");
@@ -820,7 +820,7 @@
         const b = document.createElement("b");
         b.textContent = item.title;
         const sm = document.createElement("small");
-        sm.textContent = (item.status === "pending" ? "[Menunggu] " : "") + "Diminta " + (prof.display_name || "User");
+        sm.textContent = (item.status === "pending" ? "[Menunggu] " : "") + (item.requested_by === room.host_id ? "Ditambahkan host" : "Diminta " + (prof.display_name || "User"));
         meta.append(b, sm);
         row.append(img, meta);
 

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="nobar.css?v=20261214b">
+  <link rel="stylesheet" href="nobar.css?v=20261214c">
 </head>
 <body>
   <div id="nbAuthScreen" class="nb-auth" hidden>
@@ -65,6 +65,12 @@
     <!-- ROOM VIEW (?room=<id>) -->
     <main id="nbRoomView" class="nb-room" hidden>
       <div class="nb-left-col" id="nbLeftCol">
+        <section class="nb-participants" id="nbParticipants" aria-label="Peserta ruang">
+          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
+          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
+          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
+        </section>
+
         <div class="nb-player-wrap" id="nbPlayerWrap">
           <div id="nbYtHost" class="nb-player-slot"></div>
           <div class="nb-player-shield" id="nbPlayerShield"></div>
@@ -121,11 +127,6 @@
           </div>
         </section>
 
-        <section class="nb-participants" id="nbParticipants" aria-label="Peserta ruang">
-          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
-          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
-          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
-        </section>
 
         <section class="nb-actions" aria-label="Aksi ruang">
           <div class="nb-action-col">
@@ -225,6 +226,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
   <script src="env-config.js"></script>
-  <script src="nobar.js?v=20261214b"></script>
+  <script src="nobar.js?v=20261214c"></script>
 </body>
 </html>
