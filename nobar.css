@@ -456,6 +456,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   padding: 5px 10px;
 }
 
+.nb-player-state.is-buffering {
+  pointer-events: none;
+  background: transparent;
+}
+
 .nb-spinner {
   width: 30px;
   height: 30px;

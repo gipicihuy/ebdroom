@@ -223,6 +223,7 @@
   let currentUser = null;
   let lastSeekAt = 0;
   let driftClearTimer = null;
+  let pendingHostToggle = false;
   let currentProfile = null;
   const profileCache = new Map();
   let roomId = null;
@@ -422,7 +423,7 @@
           video_id: parsed.videoId,
           title: vidTitle,
           requested_by: currentUser.id,
-          status: "paused",
+          status: "playing",
           position: parsed.startSec || 0,
           updated_at: serverNow(),
           rate: 1,
@@ -495,6 +496,7 @@
       return;
     }
     playerStateEl.hidden = false;
+    playerStateEl.classList.toggle("is-buffering", type === "buffering");
     if (type === "buffering") {
       const sp = document.createElement("div");
       sp.className = "nb-spinner";
@@ -651,7 +653,6 @@
   }
 
   function scheduleAutoplayFallback() {
-    if (isHost) return;
     clearTimeout(autoplayCheckTimer);
     autoplayCheckTimer = setTimeout(() => {
       if (!ytReady || !ytPlayer || !room || !room.state || room.state.status !== "playing") return;
@@ -689,7 +690,12 @@
   });
 
   async function hostTogglePlay() {
-    if (!isHost || !ytReady || !ytPlayer) return;
+    if (!isHost) return;
+    if (!ytReady || !ytPlayer) {
+      pendingHostToggle = true;
+      showToast("Menyiapkan video...");
+      return;
+    }
     userGestureUnlocked = true;
     const st = (room && room.state) || {};
     if (!st.video_id) return openRequestSheet();
@@ -1586,7 +1592,7 @@
       playerVars: {
         enablejsapi: 1,
         origin: window.location.origin,
-        autoplay: (!isHost && room.state && room.state.status === "playing") ? 1 : 0,
+        autoplay: (room.state && room.state.status === "playing") ? 1 : 0,
         controls: 0,
         disablekb: 1,
         modestbranding: 1,
@@ -1601,7 +1607,12 @@
           startProgressLoop();
           startDriftLoop();
           if (isHost) userGestureUnlocked = true;
-          applyRoomStateToPlayer(room.state);
+          if (pendingHostToggle && isHost) {
+            pendingHostToggle = false;
+            void hostTogglePlay();
+          } else {
+            applyRoomStateToPlayer(room.state);
+          }
         },
         onStateChange: (ev) => {
           if (ev.data === YT.PlayerState.BUFFERING) {
