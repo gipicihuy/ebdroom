@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="theme-color" content="#0d0f12">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <title>Nobar YouTube — Eberardos</title>
+  <link rel="icon" href="eberardos.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="nobar.css?v=20261214a">
+</head>
+<body>
+  <div id="nbAuthScreen" class="nb-auth" hidden>
+    <div class="nb-auth-card">
+      <h2>Masuk ke Nobar</h2>
+      <p>Login dulu buat bikin ruang atau gabung nonton bareng di EBD Room.</p>
+      <input type="email" id="nbLoginEmail" class="nb-input" placeholder="Email" autocomplete="email">
+      <input type="password" id="nbLoginPass" class="nb-input" placeholder="Password" autocomplete="current-password">
+      <button type="button" id="nbEmailLoginBtn" class="nb-btn-primary">Masuk</button>
+      <button type="button" id="nbGoogleLoginBtn" class="nb-btn-secondary">
+        <img src="google.svg" alt="" width="18" height="18">
+        <span>Masuk dengan Google</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="nbApp" class="nb-app" hidden>
+    <header class="nb-header">
+      <button type="button" id="nbBackBtn" class="nb-round-btn" aria-label="Kembali">
+        <i data-lucide="chevron-left"></i>
+      </button>
+      <div class="nb-header-title-wrap" id="nbTitleWrap">
+        <h1 class="nb-header-title" id="nbHeaderTitle">Nobar YouTube</h1>
+      </div>
+      <button type="button" id="nbMenuBtn" class="nb-round-btn" aria-label="Menu ruang">
+        <i data-lucide="more-horizontal"></i>
+      </button>
+    </header>
+
+    <!-- LOBBY VIEW (tanpa ?room=) -->
+    <main id="nbLobbyView" class="nb-lobby" hidden>
+      <section class="nb-card">
+        <h3>Buat ruang baru</h3>
+        <p class="nb-sub">Jadi host, atur antrian video YouTube, dan ajak teman lewat link.</p>
+        <input type="text" id="nbCreateTitle" class="nb-input" maxlength="100" placeholder="Judul ruang (mis. Santai Malam)">
+        <input type="url" id="nbCreateVideo" class="nb-input" placeholder="Link YouTube pertama (opsional)">
+        <button type="button" id="nbCreateBtn" class="nb-btn-primary">Buat ruang</button>
+      </section>
+
+      <section class="nb-card">
+        <h3>Gabung ruang</h3>
+        <p class="nb-sub">Tempel link undangan atau ID ruang dari temanmu.</p>
+        <input type="text" id="nbJoinInput" class="nb-input" placeholder="/nobar?room=... atau ID ruang">
+        <button type="button" id="nbJoinBtn" class="nb-btn-secondary">Gabung</button>
+      </section>
+
+      <section class="nb-card" id="nbMyRoomsCard" hidden>
+        <h3>Ruang aktif saya</h3>
+        <div id="nbMyRoomsList" class="nb-my-rooms"></div>
+      </section>
+    </main>
+
+    <!-- ROOM VIEW (?room=<id>) -->
+    <main id="nbRoomView" class="nb-room" hidden>
+      <div class="nb-left-col" id="nbLeftCol">
+        <div class="nb-player-wrap" id="nbPlayerWrap">
+          <div id="nbYtHost" class="nb-player-slot"></div>
+          <div class="nb-player-shield" id="nbPlayerShield"></div>
+
+          <div class="nb-host-banner" id="nbHostBanner" hidden>Host terputus, video dijeda</div>
+
+          <div class="nb-player-controls hidden-ctrl" id="nbPlayerControls">
+            <button type="button" class="nb-ctrl-btn" id="nbSeekBackBtn" aria-label="Mundur 10 detik">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+            <button type="button" class="nb-ctrl-btn big" id="nbCenterPlayBtn" aria-label="Putar atau jeda">
+              <i data-lucide="play" id="nbCenterPlayIcon"></i>
+            </button>
+            <button type="button" class="nb-ctrl-btn" id="nbSeekFwdBtn" aria-label="Maju 10 detik">
+              <i data-lucide="rotate-cw"></i>
+            </button>
+          </div>
+
+          <div class="nb-player-corner" id="nbPlayerCorner">
+            <button type="button" class="nb-corner-btn" id="nbMuteBtn" aria-label="Bisukan atau bunyikan suara">
+              <i data-lucide="volume-2" id="nbMuteIcon"></i>
+            </button>
+            <button type="button" class="nb-corner-btn" id="nbFsBtn" aria-label="Layar penuh">
+              <i data-lucide="maximize-2" id="nbFsIcon"></i>
+            </button>
+          </div>
+
+          <div class="nb-player-state" id="nbPlayerState" hidden></div>
+          <div class="nb-float-layer" id="nbFloatLayer"></div>
+        </div>
+
+        <section class="nb-info">
+          <h2 class="nb-video-title" id="nbVideoTitle">Menunggu video...</h2>
+          <div class="nb-video-meta">
+            <div class="nb-req-badge" id="nbReqBadge" hidden>
+              <img id="nbReqAvatar" src="default-avatar.jpg" alt="">
+              <span id="nbReqText">Diminta -</span>
+            </div>
+            <div class="nb-sync-chip" id="nbSyncChip">
+              <span class="nb-sync-dot" id="nbSyncDot"></span>
+              <span id="nbSyncText">Tersinkron</span>
+            </div>
+          </div>
+
+          <div class="nb-progress-hit" id="nbProgressHit" role="slider" aria-label="Posisi video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="nb-progress-track">
+              <div class="nb-progress-fill" id="nbProgressFill"></div>
+              <div class="nb-progress-thumb" id="nbProgressThumb"></div>
+            </div>
+          </div>
+          <div class="nb-time-row">
+            <span id="nbTimeCur">0:00</span>
+            <span id="nbTimeDur">0:00</span>
+          </div>
+        </section>
+
+        <section class="nb-participants" id="nbParticipants" aria-label="Peserta ruang">
+          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
+          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
+          <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
+        </section>
+
+        <section class="nb-actions" aria-label="Aksi ruang">
+          <div class="nb-action-col">
+            <button type="button" class="nb-action-btn" id="nbQueueBtn" aria-label="Antrian video berikutnya">
+              <i data-lucide="list-video"></i>
+              <span class="nb-action-badge" id="nbQueueBadge" hidden>0</span>
+            </button>
+            <span class="nb-action-label">Berikutnya</span>
+          </div>
+          <div class="nb-action-col">
+            <button type="button" class="nb-action-btn" id="nbRequestBtn" aria-label="Minta video YouTube">
+              <i data-lucide="plus"></i>
+            </button>
+            <span class="nb-action-label">Minta video</span>
+          </div>
+          <div class="nb-action-col">
+            <button type="button" class="nb-action-btn" id="nbInviteBtn" aria-label="Undang teman ke ruang">
+              <i data-lucide="share-2"></i>
+            </button>
+            <span class="nb-action-label">Undang</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- CHAT SECTION -->
+      <section class="nb-chat-section" id="nbChatSection" aria-label="Obrolan ruang">
+        <div class="nb-chat-head" id="nbChatHead">
+          <h2>Obrolan ruang</h2>
+          <button type="button" class="nb-icon-sm" id="nbChatCollapseBtn" aria-label="Lipat atau buka obrolan">
+            <i data-lucide="chevron-down" id="nbChatChevron"></i>
+          </button>
+        </div>
+
+        <div class="nb-emoji-bar" id="nbEmojiBar" aria-label="Reaksi cepat">
+          <button type="button" class="nb-emoji-chip" data-emoji="🔥" aria-label="Reaksi api">🔥</button>
+          <button type="button" class="nb-emoji-chip" data-emoji="😂" aria-label="Reaksi tertawa">😂</button>
+          <button type="button" class="nb-emoji-chip" data-emoji="❤️" aria-label="Reaksi suka">❤️</button>
+          <button type="button" class="nb-emoji-chip" data-emoji="👏" aria-label="Reaksi tepuk tangan">👏</button>
+          <button type="button" class="nb-emoji-chip" data-emoji="😮" aria-label="Reaksi kaget">😮</button>
+        </div>
+
+        <div class="nb-messages" id="nbMessages">
+          <p class="nb-empty-chat" id="nbEmptyChat">Belum ada obrolan. Sapa dulu yuk.</p>
+          <button type="button" class="nb-new-msg-chip" id="nbNewMsgChip" hidden>Pesan baru ↓</button>
+        </div>
+
+        <div class="nb-input-bar" id="nbInputBar">
+          <div class="nb-reply-strip" id="nbReplyStrip" hidden>
+            <div class="nb-reply-strip-meta">
+              <b id="nbReplyName"></b>
+              <span id="nbReplySnippet"></span>
+            </div>
+            <button type="button" class="nb-icon-sm" id="nbCancelReplyBtn" aria-label="Batal balas">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <div class="nb-input-pill">
+            <textarea id="nbChatInput" rows="1" maxlength="500" placeholder="Tulis pesan"></textarea>
+            <span class="nb-char-cnt" id="nbCharCnt" hidden>0/500</span>
+            <button type="button" class="nb-send-btn" id="nbSendBtn" disabled aria-label="Kirim pesan">
+              <i data-lucide="arrow-up"></i>
+            </button>
+          </div>
+          <div class="nb-minibar" id="nbMiniBar" hidden>
+            <img id="nbMiniThumb" src="eberardos.jpg" alt="">
+            <div class="nb-minibar-meta">
+              <b id="nbMiniTitle">-</b>
+              <small id="nbMiniWatchers">0 menonton</small>
+            </div>
+            <button type="button" class="nb-icon-sm" id="nbMiniPlayBtn" aria-label="Putar atau jeda">
+              <i data-lucide="pause" id="nbMiniPlayIcon"></i>
+            </button>
+            <button type="button" class="nb-icon-sm" id="nbMiniNextBtn" aria-label="Video berikutnya" hidden>
+              <i data-lucide="skip-forward"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <button type="button" class="nb-fs-chat-toggle" id="nbFsChatToggle" aria-label="Buka obrolan layar penuh">
+        <i data-lucide="message-circle"></i>
+      </button>
+      <div class="nb-fs-toast" id="nbFsToast" hidden></div>
+    </main>
+  </div>
+
+  <!-- BOTTOM SHEET / MODAL -->
+  <div class="nb-sheet-backdrop" id="nbSheetBackdrop" hidden>
+    <div class="nb-sheet" id="nbSheet" role="dialog" aria-modal="true" aria-label="Panel">
+      <div class="nb-sheet-handle"></div>
+      <div id="nbSheetBody"></div>
+    </div>
+  </div>
+
+  <div class="nb-toast" id="nbToast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="env-config.js"></script>
+  <script src="nobar.js?v=20261214a"></script>
+</body>
+</html>

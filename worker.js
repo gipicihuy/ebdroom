@@ -1069,6 +1069,9 @@ export default {
     if (t.pathname.startsWith("/@")) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
     }
+    if (t.pathname === "/nobar") {
+      return n.ASSETS.fetch(new Request(new URL("/nobar.html", a.url), a));
+    }
     return t.pathname === "/api/upload"
       ? _(a, t)
       : t.pathname === "/api/preview"
