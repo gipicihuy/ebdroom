@@ -638,7 +638,7 @@
         scheduleAutoplayFallback();
       } else {
         const curTime = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-        if (Math.abs(curTime - targetPos) > 1.8 && Date.now() - lastSeekAt > 1200) {
+        if (Math.abs(curTime - targetPos) > 0.7 && Date.now() - lastSeekAt > 900) {
           lastSeekAt = Date.now();
           setSyncStatus("drift");
           ytPlayer.seekTo(targetPos, true);
@@ -655,7 +655,7 @@
     } else {
       ytPlayer.pauseVideo();
       const curTime = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-      if (Math.abs(curTime - targetPos) > 1.5) {
+      if (Math.abs(curTime - targetPos) > 0.3) {
         lastSeekAt = Date.now();
         ytPlayer.seekTo(targetPos, true);
       }
@@ -812,7 +812,7 @@
       const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
       progressFill.style.width = pct + "%";
       timeCur.textContent = formatSec(cur);
-      timeDur.textContent = formatSec(dur);
+      timeDur.textContent = dur > 0 ? formatSec(dur) : "--:--";
     }, 250);
   }
 
@@ -863,14 +863,14 @@
     window.addEventListener("pointercancel", onUp);
   });
 
-  // Drift check loop (every 2.5s for viewers)
+  // Drift check loop (every 1.5s for viewers)
   function startDriftLoop() {
     clearInterval(driftTimer);
     driftTimer = setInterval(() => {
       if (isHost || !room || !room.state || !ytReady || !ytPlayer || !userGestureUnlocked) return;
       const st = room.state;
       if (st.status !== "playing" || !st.video_id) return;
-      if (Date.now() - lastSeekAt < 4000) return;
+      if (Date.now() - lastSeekAt < 2500) return;
       const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
       if (pState === YT.PlayerState.BUFFERING) return;
       if (pState === YT.PlayerState.UNSTARTED || pState === YT.PlayerState.PAUSED || pState === YT.PlayerState.CUED) {
@@ -890,12 +890,12 @@
       if (pState !== YT.PlayerState.PLAYING) return;
       const expected = expectedPositionOf(st);
       const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
-      if (Math.abs(expected - cur) > 2.0) {
+      if (Math.abs(expected - cur) > 1.0) {
         lastSeekAt = Date.now();
         setSyncStatus("drift");
         ytPlayer.seekTo(expected, true);
       }
-    }, 2500);
+    }, 1500);
   }
 
   // Queue helpers
@@ -1698,8 +1698,21 @@
             setPlayerOverlay("buffering");
           } else if (ev.data === YT.PlayerState.PLAYING || ev.data === YT.PlayerState.PAUSED) {
             setPlayerOverlay(null);
-            if (ev.data === YT.PlayerState.PLAYING && syncDot.classList.contains("drift")) {
-              setSyncStatus("ok");
+            const rawD = typeof ytPlayer.getDuration === "function" ? Number(ytPlayer.getDuration()) : 0;
+            if (Number.isFinite(rawD) && rawD > 0) {
+              playerDurationCache = rawD;
+              timeDur.textContent = formatSec(rawD);
+            }
+            if (ev.data === YT.PlayerState.PLAYING) {
+              if (syncDot.classList.contains("drift")) setSyncStatus("ok");
+              if (!isHost && room && room.state && room.state.status === "playing" && Date.now() - lastSeekAt > 1800) {
+                const exp = expectedPositionOf(room.state);
+                const cur = typeof ytPlayer.getCurrentTime === "function" ? Number(ytPlayer.getCurrentTime()) || 0 : 0;
+                if (Math.abs(exp - cur) > 0.8) {
+                  lastSeekAt = Date.now();
+                  ytPlayer.seekTo(exp, true);
+                }
+              }
             }
             if (ev.data === YT.PlayerState.PAUSED && !isHost && room && room.state && room.state.status === "playing") {
               try {
