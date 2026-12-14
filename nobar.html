@@ -71,6 +71,28 @@
           <div class="nb-skel" style="width:56px;height:56px;border-radius:50%"></div>
         </section>
 
+        <section class="nb-actions" aria-label="Aksi ruang">
+          <div class="nb-action-col">
+            <button type="button" class="nb-action-btn" id="nbQueueBtn" aria-label="Antrian video berikutnya">
+              <i data-lucide="list-video"></i>
+              <span class="nb-action-badge" id="nbQueueBadge" hidden>0</span>
+            </button>
+            <span class="nb-action-label">Berikutnya</span>
+          </div>
+          <div class="nb-action-col">
+            <button type="button" class="nb-action-btn" id="nbRequestBtn" aria-label="Minta video YouTube">
+              <i data-lucide="plus"></i>
+            </button>
+            <span class="nb-action-label">Minta video</span>
+          </div>
+          <div class="nb-action-col">
+            <button type="button" class="nb-action-btn" id="nbInviteBtn" aria-label="Undang teman ke ruang">
+              <i data-lucide="share-2"></i>
+            </button>
+            <span class="nb-action-label">Undang</span>
+          </div>
+        </section>
+
         <div class="nb-player-wrap" id="nbPlayerWrap">
           <div id="nbYtHost" class="nb-player-slot"></div>
           <div class="nb-player-shield" id="nbPlayerShield"></div>
@@ -124,29 +146,6 @@
           <div class="nb-time-row">
             <span id="nbTimeCur">0:00</span>
             <span id="nbTimeDur">0:00</span>
-          </div>
-        </section>
-
-
-        <section class="nb-actions" aria-label="Aksi ruang">
-          <div class="nb-action-col">
-            <button type="button" class="nb-action-btn" id="nbQueueBtn" aria-label="Antrian video berikutnya">
-              <i data-lucide="list-video"></i>
-              <span class="nb-action-badge" id="nbQueueBadge" hidden>0</span>
-            </button>
-            <span class="nb-action-label">Berikutnya</span>
-          </div>
-          <div class="nb-action-col">
-            <button type="button" class="nb-action-btn" id="nbRequestBtn" aria-label="Minta video YouTube">
-              <i data-lucide="plus"></i>
-            </button>
-            <span class="nb-action-label">Minta video</span>
-          </div>
-          <div class="nb-action-col">
-            <button type="button" class="nb-action-btn" id="nbInviteBtn" aria-label="Undang teman ke ruang">
-              <i data-lucide="share-2"></i>
-            </button>
-            <span class="nb-action-label">Undang</span>
           </div>
         </section>
       </div>

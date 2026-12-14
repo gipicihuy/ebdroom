@@ -583,15 +583,22 @@
     }
 
     if (st.status === "playing") {
-      const curTime = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
-      if (Math.abs(curTime - targetPos) > 1.8 && Date.now() - lastSeekAt > 1200) {
+      const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+      if (pState === YT.PlayerState.UNSTARTED || pState === YT.PlayerState.CUED) {
         lastSeekAt = Date.now();
-        setSyncStatus("drift");
-        ytPlayer.seekTo(targetPos, true);
-      }
-      if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
         ytPlayer.playVideo();
         scheduleAutoplayFallback();
+      } else {
+        const curTime = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+        if (Math.abs(curTime - targetPos) > 1.8 && Date.now() - lastSeekAt > 1200) {
+          lastSeekAt = Date.now();
+          setSyncStatus("drift");
+          ytPlayer.seekTo(targetPos, true);
+        }
+        if (pState !== YT.PlayerState.PLAYING) {
+          ytPlayer.playVideo();
+          scheduleAutoplayFallback();
+        }
       }
       setPlayerOverlay(null);
     } else if (st.status === "ended") {
@@ -684,9 +691,9 @@
     const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
     const nextStatus = st.status === "playing" ? "paused" : "playing";
     const nextState = { ...st, status: nextStatus, position: cur, updated_at: serverNow(), rate: 1 };
-    await publishHostState(nextState, true);
     applyRoomStateToPlayer(nextState);
     showHostControls();
+    await publishHostState(nextState, true);
   }
 
   async function hostSeekBy(deltaSec) {
@@ -697,9 +704,9 @@
     const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
     const nextPos = Math.max(0, Math.min(dur || 99999, cur + deltaSec));
     const nextState = { ...st, position: nextPos, updated_at: serverNow() };
-    await publishHostState(nextState, true);
     ytPlayer.seekTo(nextPos, true);
     showHostControls();
+    await publishHostState(nextState, true);
   }
 
   centerPlayBtn.addEventListener("click", hostTogglePlay);
@@ -1491,11 +1498,16 @@
     roomId = id;
     lobbyView.hidden = true;
     roomView.hidden = false;
-    await measureClockOffset();
+    const ytPromise = loadYoutubeApi();
 
     let roomData = null;
     try {
+      const t0 = Date.now();
       const res = await nobarApi("/rooms/" + encodeURIComponent(roomId));
+      const t1 = Date.now();
+      if (res && res.serverNow) {
+        clockOffsetMs = Number(res.serverNow) - Math.round((t0 + t1) / 2);
+      }
       roomData = res && res.room;
     } catch {}
     if (!roomData || !roomData.is_active) {
@@ -1540,22 +1552,24 @@
       };
     }
 
-    await renderVideoInfo();
-    await loadQueue();
+    const msgPromise = nobarApi("/rooms/" + encodeURIComponent(room.id) + "/messages")
+      .then(async (msgRes) => {
+        messages = (msgRes && msgRes.messages) || [];
+        const uids = Array.from(new Set(messages.map((m) => m.user_id)));
+        await Promise.all(uids.map((u) => ensureProfile(u)));
+        messagesById = new Map(messages.map((m) => [m.id, m]));
+        renderAllMessages();
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      })
+      .catch(() => {});
 
-    // Load initial messages
-    const msgRes = await nobarApi("/rooms/" + encodeURIComponent(room.id) + "/messages").catch(() => ({ messages: [] }));
-    const msgRows = msgRes.messages || [];
+    void renderVideoInfo();
+    void loadQueue();
+    void msgPromise;
 
-    messages = msgRows || [];
-    const uids = Array.from(new Set(messages.map((m) => m.user_id)));
-    await Promise.all(uids.map((u) => ensureProfile(u)));
-    messagesById = new Map(messages.map((m) => [m.id, m]));
-    renderAllMessages();
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-
-    // Load YouTube IFrame Player
-    await loadYoutubeApi();
+    // Load YouTube IFrame Player as soon as script is ready
+    await ytPromise;
+    const initStart = room.state && room.state.video_id ? Math.floor(expectedPositionOf(room.state)) : 0;
     ytPlayer = new YT.Player("nbYtHost", {
       videoId: (room.state && room.state.video_id) || undefined,
       playerVars: {
@@ -1565,6 +1579,7 @@
         rel: 0,
         playsinline: 1,
         fs: 0,
+        start: initStart > 0 ? initStart : undefined,
       },
       events: {
         onReady: () => {
