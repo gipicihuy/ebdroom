@@ -151,7 +151,54 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
 #replyPreview::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:0;background:var(--accent-primary)}
 .message-avatar,.message .user .user-name-text{cursor:pointer}
 .bottom-sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px max(18px,env(safe-area-inset-bottom))}
-.profile-sheet-id-card{margin-top:12px}
+#profileSheet {
+  width: min(100%, 420px);
+}
+#profileSheet .bottom-sheet-body {
+  padding: 4px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.profile-preview-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.profile-preview-avatar {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.profile-preview-meta { min-width: 0; }
+.profile-preview-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+.profile-preview-name > span:first-child,
+.profile-preview-handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-preview-name .verified-badge { flex: none; }
+.profile-preview-handle {
+  margin: 2px 0 0;
+  font-size: .85rem;
+  color: var(--text-muted);
+}
+.profile-preview-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.profile-preview-actions .profile-sheet-btn { flex: 1; width: auto; }
 .profile-sheet-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .profile-sheet-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:10px 14px;border-radius:14px;border:1px solid var(--border-hover);background:var(--surface-3);color:var(--text-primary);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:var(--transition)}
 .profile-sheet-btn:hover{border-color:var(--accent-primary)}
@@ -159,7 +206,6 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
 .profile-sheet-btn.primary:hover{background:var(--accent-secondary)}
 .profile-sheet-btn.danger{color:var(--danger)}
 .profile-sheet-btn.danger:hover{border-color:var(--danger)}
-@media(prefers-reduced-motion:reduce){.bottom-sheet,}
 .deleted-message .message-content{background:rgba(255,255,255,.035)!important;border:1px solid var(--border-color)!important;box-shadow:none!important;opacity:.78}
 .message.mine.deleted-message .message-content{background:rgba(219,115,84,.08)!important;border:1px solid rgba(219,115,84,.16)!important}
 .deleted-message .user .badge-wrap{display:none!important}

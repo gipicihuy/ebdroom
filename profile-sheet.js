@@ -12,10 +12,6 @@
 					.replace(/'/g, '&#039;');
 	}
 
-	function media(u) {
-		return typeof toMediaUrl === 'function' ? toMediaUrl(u) : u || '';
-	}
-
 	function getSheet() {
 		if (!sheetCtrl && window.ebBottomSheet) {
 			sheetCtrl = window.ebBottomSheet.create({ id: 'profileSheet', maxHeight: '85dvh' });
@@ -26,171 +22,61 @@
 	function findUser(uid, nameHint) {
 		const list = typeof usersCache !== 'undefined' && Array.isArray(usersCache) ? usersCache : [];
 		const cleanName = (nameHint || '').trim().toLowerCase();
-		let u = list.find((x) => (uid && x.id === uid) || (!uid && cleanName && x.name.toLowerCase() === cleanName));
-		if (!u && cleanName) u = list.find((x) => x.name.toLowerCase() === cleanName);
-		return u ? { ...u } : null;
+		return uid
+			? list.find((user) => user.id === uid)
+			: list.find((user) => cleanName && (user.username === cleanName || user.name?.toLowerCase() === cleanName));
 	}
 
 	async function open(uid, nameHint) {
 		const ctrl = getSheet();
-		if (!ctrl) return;
-		let targetUid = uid || '';
-		if (!targetUid && nameHint && typeof mentionPeople !== 'undefined') {
-			const mp = mentionPeople.get(nameHint.trim().toLowerCase());
-			if (mp && mp.id) targetUid = mp.id;
-		}
-		let user = findUser(targetUid, nameHint);
-		if (!user && (!Array.isArray(usersCache) || !usersCache.length) && typeof refreshUsersCache === 'function') {
+		const hint = (nameHint || '').trim();
+		if (!ctrl || (!uid && !hint)) return;
+
+		const targetUid = uid || (typeof mentionPeople !== 'undefined' && mentionPeople.get(hint.toLowerCase())?.id) || '';
+		let user = findUser(targetUid, hint);
+		if (!user && (typeof usersCache === 'undefined' || !usersCache.length) && typeof refreshUsersCache === 'function') {
 			await refreshUsersCache().catch(() => {});
-			user = findUser(targetUid, nameHint);
-		}
-		if (!user) {
-			if (targetUid || nameHint) {
-				user = {
-					id: targetUid || '',
-					name: (nameHint || 'User').trim(),
-					avatar: '',
-					admin: false,
-					bio: '',
-					banner: '',
-					bannerDim: 60,
-					songUrl: '',
-					songTitle: '',
-				};
-			} else {
-				return;
-			}
+			user = findUser(targetUid, hint);
 		}
 
-		if (typeof currentUser !== 'undefined' && currentUser && user.id === currentUser.id && typeof currentProfile !== 'undefined' && currentProfile) {
-			if (currentProfile.banner_url) user.banner = media(currentProfile.banner_url);
-			if (currentProfile.banner_dim) user.bannerDim = Number(currentProfile.banner_dim) || 60;
-			if (currentProfile.song_url) user.songUrl = media(currentProfile.song_url);
-			if (currentProfile.song_title) user.songTitle = (currentProfile.song_title || '').trim();
-		}
-
-		const stats = typeof userStats !== 'undefined' && user.id && userStats[user.id] ? userStats[user.id] : { count: 0, first: 0, last: 0 };
-		const vStyle = typeof vipCardStyle === 'function' && user.id ? vipCardStyle(user.id) : '';
-		let heroStyle = '';
-		let heroClass = '';
-		let avatarStyle = '';
-		let nameStyle = '';
-
-		if (vStyle && typeof extractKeyframes === 'function') {
-			try {
-				const j = JSON.parse(vStyle);
-				let allKf = '';
-				if (j.cardStyle) {
-					const ext = extractKeyframes(j.cardStyle);
-					heroStyle = `style="${esc(ext.inlineCss)}"`;
-					if (ext.keyframes) allKf += ext.keyframes + '\n';
-				}
-				if (j.avatarStyle) {
-					const ext = extractKeyframes(j.avatarStyle);
-					avatarStyle = `style="${esc(ext.inlineCss)}"`;
-					if (ext.keyframes) allKf += ext.keyframes + '\n';
-				}
-				if (j.nameStyle) {
-					const ext = extractKeyframes(j.nameStyle);
-					nameStyle = `style="${esc(ext.inlineCss)}"`;
-					if (ext.keyframes) allKf += ext.keyframes + '\n';
-				}
-				if (j.badgeStyle) {
-					const ext = extractKeyframes(j.badgeStyle);
-					if (ext.keyframes) allKf += ext.keyframes + '\n';
-				}
-				let kfEl = document.getElementById('vipSheetKeyframes');
-				if (!kfEl) {
-					kfEl = document.createElement('style');
-					kfEl.id = 'vipSheetKeyframes';
-					document.head.appendChild(kfEl);
-				}
-				kfEl.textContent = allKf;
-				heroClass = ' vip-custom-hero';
-			} catch {
-				const ext = extractKeyframes(vStyle);
-				heroStyle = `style="${esc(ext.inlineCss)}"`;
-				heroClass = ' vip-custom-hero';
-			}
-		}
-
-		const hasBanner = Boolean(user.banner);
-		const bannerDim = Number(user.bannerDim) || 60;
-		if (hasBanner) heroClass += ' has-banner';
-
-		const bannerHtml = hasBanner
-			? `<div class="users-hero-ambient" style="background-image:url('${esc(user.banner)}');"></div><div class="users-hero-banner" style="background-image:url('${esc(user.banner)}');filter:brightness(${bannerDim}%);"></div><div class="users-hero-scrim"></div>`
-			: '';
-
-		const songHtml = user.songUrl
-			? `<button type="button" class="cover-song-pill sheet-song-pill" data-song-url="${esc(user.songUrl)}" onclick="toggleProfileSong(this,'${esc(user.songUrl)}')" aria-label="Putar lagu ${esc(user.songTitle || 'Lagu Profil')}"><span class="cover-song-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="cover-song-title">${esc(user.songTitle || 'Lagu Profil')}</span></button>`
-			: '';
-
-		const badgesHtml = typeof userBadges === 'function' && user.id ? userBadges(user) : '';
-		const verifiedHtml = window.ebVerifiedBadge
-			? window.ebVerifiedBadge.html(Boolean(user.verified || (typeof isUserVerified === 'function' && isUserVerified(user.id))))
-			: '';
-		const fmt = typeof fmtUserDate === 'function' ? fmtUserDate : () => '-';
-
+		const id = user?.id || targetUid;
+		const name = user?.name || hint || 'User';
+		const handleHint = user?.name || hint;
+		const handle = user?.username || (handleHint && typeof normalizeUsername === 'function' ? normalizeUsername(handleHint) : handleHint);
+		const verified = Boolean(user?.verified || (typeof isUserVerified === 'function' && isUserVerified(id)));
+		const badge = window.ebVerifiedBadge?.html(verified) || '';
 		const body = ctrl.open(`
-			<div class="users-hero${heroClass}" ${heroStyle}>
-				${bannerHtml}
-				${songHtml}
-				<img src="${esc(user.avatar || 'default-avatar.jpg')}" alt="" onerror="this.src='default-avatar.jpg'" ${avatarStyle}>
-				<div class="users-hero-name-wrap">
-					<h3 class="users-hero-name" ${nameStyle}><span class="users-hero-name-text">${esc(user.name)}</span>${verifiedHtml}</h3>
+			<div class="profile-preview-identity">
+				<img class="profile-preview-avatar" src="${esc(user?.avatar || 'default-avatar.jpg')}" alt="">
+				<div class="profile-preview-meta">
+					<h3 class="profile-preview-name"><span>${esc(name)}</span>${badge}</h3>
+					${handle ? `<p class="profile-preview-handle">@${esc(handle)}</p>` : ''}
 				</div>
-				<span class="users-hero-handle">@${esc(user.username || (typeof normalizeUsername === 'function' ? normalizeUsername(user.name) : user.name))}</span>
-				<div class="users-hero-badges">${badgesHtml}</div>
-				${user.bio ? `<p class="users-bio">${esc(user.bio)}</p>` : ''}
 			</div>
-			${
-				user.id
-					? `<div class="users-card profile-sheet-id-card"><span class="users-card-label">User ID</span><div class="users-id-row"><code>${esc(user.id)}</code><button type="button" class="icon-btn users-copy" id="sheetCopyIdBtn" aria-label="Salin ID" title="Salin ID"><i class="far fa-copy"></i></button></div></div>`
-					: ''
-			}
-			<div class="users-stats">
-				<div><b>${stats.count}</b><small>Pesan</small></div>
-				<div><b>${fmt(stats.first)}</b><small>Pertama chat</small></div>
-				<div><b>${fmt(stats.last)}</b><small>Terakhir chat</small></div>
-			</div>
-			<div class="profile-sheet-actions">
-				<button type="button" class="profile-sheet-btn primary" id="sheetTagBtn"><i class="fas fa-at"></i> Tag di chat</button>
-				<button type="button" class="profile-sheet-btn" id="sheetFullBtn"><i class="fas fa-user"></i> Lihat profil lengkap</button>
-				<button type="button" class="profile-sheet-btn" id="sheetCopyLinkBtn"><i class="fas fa-link"></i> Salin link profil</button>
+			<div class="profile-preview-actions">
+				${handle ? '<button type="button" class="profile-sheet-btn primary" id="sheetTagBtn">Mention</button>' : ''}
+				<button type="button" class="profile-sheet-btn" id="sheetFullBtn">Lihat profil</button>
 			</div>
 		`);
 
-		const sheetEl = document.getElementById('profileSheet');
-		if (sheetEl) sheetEl.dataset.uid = user.id || '';
+		body.dataset.uid = id;
+		const avatar = body.querySelector('.profile-preview-avatar');
+		avatar.addEventListener('error', () => { avatar.src = 'default-avatar.jpg'; }, { once: true });
 
-		const copyIdBtn = body.querySelector('#sheetCopyIdBtn');
-		if (copyIdBtn) {
-			copyIdBtn.addEventListener('click', () => {
-				if (typeof copyToClipboard === 'function') copyToClipboard(user.id, 'ID disalin');
-			});
-		}
-
-		const handleName = user.username || (typeof normalizeUsername === 'function' ? normalizeUsername(user.name) : user.name);
-		body.querySelector('#sheetTagBtn').addEventListener('click', () => {
-			ctrl.close();
-			const inp = document.getElementById('messageInput');
-			if (!inp) return;
-			const cur = inp.value;
-			const add = (cur && !/\s$/.test(cur) ? ' ' : '') + '@' + handleName + ' ';
-			inp.value = cur + add;
-			inp.focus();
-			inp.setSelectionRange(inp.value.length, inp.value.length);
-			inp.dispatchEvent(new Event('input'));
+		body.querySelector('#sheetTagBtn')?.addEventListener('click', () => {
+			const input = document.getElementById('messageInput');
+			ctrl.close(false, input);
+			if (!input) return;
+			const separator = input.value && !/\s$/.test(input.value) ? ' ' : '';
+			input.value += separator + '@' + handle + ' ';
+			input.focus();
+			input.setSelectionRange(input.value.length, input.value.length);
+			input.dispatchEvent(new Event('input'));
 		});
 
 		body.querySelector('#sheetFullBtn').addEventListener('click', () => {
 			ctrl.close(true);
-			if (typeof openUserProfile === 'function') openUserProfile(user.id, handleName);
-		});
-
-		body.querySelector('#sheetCopyLinkBtn').addEventListener('click', () => {
-			if (typeof copyProfileSlug === 'function') copyProfileSlug(handleName);
+			if (typeof openUserProfile === 'function') openUserProfile(id, handle);
 		});
 	}
 

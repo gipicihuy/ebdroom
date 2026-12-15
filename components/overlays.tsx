@@ -98,14 +98,14 @@ function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
   body.className = "bottom-sheet-body";
   let root: ReturnType<typeof createRoot> | undefined;
   let opened = false;
-  let opener: HTMLElement | null = null;
+  let returnFocus: HTMLElement | null = null;
   const entry = { id, close };
 
   function render() {
     root ??= newRoot();
     root.render(
       <Drawer open={opened} swipeDirection="down" onOpenChange={(next) => { if (!next) close(); }}>
-        <DrawerPopup id={id} style={{ maxHeight }} finalFocus={() => opener}>
+        <DrawerPopup id={id} style={{ maxHeight }} finalFocus={() => returnFocus}>
           <DrawerTitle className="sr-only">{sheetTitles[id] ?? "Panel"}</DrawerTitle>
           <DrawerClose className="sr-only ebd-drawer-keyboard-close">Tutup panel</DrawerClose>
           <DrawerPanel className="ebd-drawer-panel" ref={(node) => {
@@ -120,7 +120,7 @@ function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
     if (typeof html === "string") body.innerHTML = html;
     body.scrollTop = 0;
     if (!opened) {
-      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       opened = true;
       sheets.push(entry);
       history.pushState({ ...history.state, ebSheetId: id }, "");
@@ -129,8 +129,9 @@ function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
     return body;
   }
 
-  function close(skipHistoryBack = false) {
+  function close(skipHistoryBack = false, focusTarget?: HTMLElement) {
     if (!opened) return;
+    if (focusTarget) returnFocus = focusTarget;
     opened = false;
     sheets.splice(sheets.indexOf(entry), 1);
     if (!skipHistoryBack && history.state?.ebSheetId === id) history.back();
