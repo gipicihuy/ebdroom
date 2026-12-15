@@ -1,6 +1,7 @@
 import { Button } from "@heroui/react";
 import { LogOut, X } from "lucide-react";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { AlertDialog } from "@/components/ui/heroui-alert-dialog";
 import { Drawer, DrawerClose, DrawerPanel, DrawerPopup, DrawerTitle } from "@/components/ui/drawer";
@@ -120,6 +121,8 @@ function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
     if (typeof html === "string") body.innerHTML = html;
     body.scrollTop = 0;
     if (!opened) {
+      // Base UI skips the enter transition when a drawer mounts already open.
+      if (!root) flushSync(render);
       returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       opened = true;
       sheets.push(entry);
