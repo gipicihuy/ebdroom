@@ -355,15 +355,15 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
   width: min(100%, 600px);
   display: flex;
   align-items: center;
-  min-height: 44px;
-  gap: 10px;
+  min-height: 54px;
+  gap: 9px;
   padding: 0 14px 0 10px;
   border: 0;
   color: var(--text-primary);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  background: var(--surface-3);
+  background: var(--bg-tertiary);
   border-bottom: 1px solid var(--border-color);
   z-index: 990;
   touch-action: pan-y;
@@ -375,37 +375,36 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
   justify-content: center;
   align-items: center;
   gap: 3px;
-  flex: 0 0 22px;
-  min-height: 44px;
+  flex: 0 0 3px;
   padding: 0;
 }
 .pinned-indicators span {
   width: 3px;
-  height: 6px;
+  height: 7px;
   border-radius: 2px;
-  background: var(--text-muted);
+  background: color-mix(in srgb, var(--text-muted) 44%, var(--bg-tertiary));
 }
 .pinned-indicators .active { background: var(--accent-primary); }
 .pinned-banner-ico {
   display: grid;
   place-items: center;
   flex: none;
-  width: 29px;
-  height: 29px;
-  border: 1px solid var(--border-hover);
-  border-radius: 8px;
-  color: var(--accent-primary);
-  background: var(--bg-tertiary);
-  font-size: .8rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: var(--surface-3);
+  font-size: 1rem;
 }
 .pinned-banner-text {
   min-width: 0;
-  font-size: .84rem;
+  font-size: .95rem;
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.has-pinned-banner .messages{padding-top:118px}
+.has-pinned-banner .messages{padding-top:126px}
 
 html,body,.chat-container,.messages,.message,.message-content,.pinned-banner,.select-toolbar,.header,.bottom-sheet,.users-panel{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
