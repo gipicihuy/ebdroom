@@ -387,7 +387,7 @@ html.has-session .login-screen{display:none!important}
 .dropdown-user-name:has(.name-text){display:flex;align-items:center;gap:5px}
 .dropdown-user-name .name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .typing-indicator-row.typing-v2{display:flex;align-items:center;gap:8px;height:30px;max-width:82%;margin:8px 0 2px 34px;opacity:1;transform:none;transition:none;pointer-events:none}
-.typing-v2 .typing-bubble{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:30px;border-radius:15px;background:var(--surface-3);border:1px solid var(--border-color);transform-origin:0% 100%}
+.typing-v2 .typing-bubble{display:flex;align-items:center;justify-content:center;flex-shrink:0;height:30px;transform-origin:0% 100%}
 .typing-v2.enter .typing-bubble{animation:typBubbleIn .42s cubic-bezier(.23,1,.32,1) backwards}
 .typing-v2.enter .typing-indicator-name{animation:typNameIn .3s cubic-bezier(.23,1,.32,1) .08s backwards}
 .typing-v2.sending .typing-bubble{animation:typBubbleOut .26s cubic-bezier(.4,0,1,1) forwards}
