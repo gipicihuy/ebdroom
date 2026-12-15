@@ -22,7 +22,10 @@
 
 	function copy(id) {
 		const path = pathFor(id);
-		if (path) void copyToClipboard(new URL(path, window.location.origin).href, 'Link pesan disalin');
+		if (!path) return;
+		const url = new URL(path, window.location.origin);
+		url.searchParams.set('v', '2');
+		void copyToClipboard(url.href, 'Link pesan disalin');
 	}
 
 	function oauthRedirectUrl() {

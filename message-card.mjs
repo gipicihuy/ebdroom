@@ -63,7 +63,10 @@ function escapeHtml(value) {
 
 export async function renderMessageCard(request, code, html, getConfig) {
   const id = decodeId(code);
-  const canonical = new URL(id ? '/m/' + code : '/m/tidak-valid', request.url);
+  const requestUrl = new URL(request.url);
+  const canonical = new URL(id ? '/m/' + code : '/m/tidak-valid', requestUrl);
+  const version = requestUrl.searchParams.get('v');
+  if (id && /^\d{1,3}$/.test(version || '')) canonical.searchParams.set('v', version);
   let preview = null;
   if (id) {
     try {
