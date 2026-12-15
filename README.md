@@ -39,3 +39,15 @@ alter function public.enforce_profile_verified_permission() security invoker;
 Untuk database Supabase yang sudah aktif, jalankan
 `supabase/migrations/20261215072500_three_message_pins.sql` sekali di SQL Editor.
 Migrasi mempertahankan pin yang ada dan menambah batas tiga pin di database.
+
+## Proteksi spam chat
+
+Jalankan `supabase/migrations/20261215074000_message_flood_protection.sql` di
+Supabase SQL Editor. Migrasi menambah batas kirim per akun, batas pengulangan
+teks dan spam tautan lintas akun, serta menolak kiriman dari akun yang diban atau
+dihapus. Aksi moderasi menghapus pesan tetap bisa dilakukan.
+
+Untuk menghentikan pendaftaran selama spam masih berlangsung, nonaktifkan
+**Allow new users to sign up** di **Authentication → Configuration**. Saat
+pendaftaran dibuka lagi, Turnstile perlu disiapkan di form dan di Supabase Auth
+agar token diverifikasi oleh Supabase.
