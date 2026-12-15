@@ -48,20 +48,29 @@
 			<span class="pinned-banner-text" id="pinnedBannerText"></span>`;
 		let gesture = null;
 		let lastSwipe = -Infinity;
+		let jumping = false;
 
-		banner.addEventListener('click', event => {
+		banner.addEventListener('click', async event => {
 			if (event.detail && performance.now() - lastSwipe < 350) return;
-			if (!activeId || typeof window.jumpToMessage !== 'function') return;
-			window.jumpToMessage(activeId);
-			step(1);
+			if (jumping || !activeId || typeof window.jumpToMessage !== 'function') return;
+			const targetId = activeId;
+			jumping = true;
+			banner.setAttribute('aria-busy', 'true');
+			try {
+				const arrived = await window.jumpToMessage(targetId, { requireAvailable: true, waitForArrival: true });
+				if (arrived === true && activeId === targetId) step(1);
+			} finally {
+				jumping = false;
+				banner.removeAttribute('aria-busy');
+			}
 		});
 		banner.addEventListener('keydown', event => {
-			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+			if (jumping || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
 			event.preventDefault();
 			step(event.key === 'ArrowLeft' ? -1 : 1);
 		});
 		banner.addEventListener('pointerdown', event => {
-			if (!event.isPrimary || event.pointerType === 'mouse') return;
+			if (jumping || !event.isPrimary || event.pointerType === 'mouse') return;
 			gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
 		});
 		banner.addEventListener('pointercancel', () => { gesture = null; });
