@@ -146,20 +146,11 @@ alter table public.vip_users add constraint vip_users_title_check check (char_le
 alter table public.vip_users enable row level security;
 drop policy if exists "VIP viewable by everyone" on public.vip_users;
 create policy "VIP viewable by everyone" on public.vip_users for select using (true);
--- Gak ada policy insert/update/delete: nulis cuma lewat fungsi vip_manage di bawah.
-
-create table if not exists public.app_secrets (name text primary key, value text not null);
-alter table public.app_secrets enable row level security;
-revoke all on public.app_secrets from anon, authenticated;
-insert into public.app_secrets (name, value) values ('vip_key', 'GANTI_KEY_RAHASIA')
-  on conflict (name) do update set value = excluded.value;
-
--- Drop function lama dulu agar Postgres mengizinkan penambahan default parameter baru
+-- Retire both legacy shared-key entry points in the same transaction.
 drop function if exists public.vip_manage(text, text, uuid, text);
 drop function if exists public.vip_manage(text, text, uuid, text, text);
 
-create or replace function public.vip_manage(
-  p_key text,
+create or replace function public.vip_manage_owner(
   p_action text,
   p_user uuid default null,
   p_title text default 'ADMIN',
@@ -168,28 +159,39 @@ create or replace function public.vip_manage(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
-  if p_key is null or not exists (select 1 from app_secrets where name = 'vip_key' and value = p_key) then
+  if auth.uid() is distinct from 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c'::uuid
+     or not exists (
+       select 1 from auth.users u
+       where u.id = auth.uid()
+         and (u.banned_until is null or u.banned_until <= now())
+     ) then
     raise exception 'unauthorized' using errcode = '42501';
   end if;
+
   if p_action = 'add' then
-    if p_user is null then raise exception 'user id kosong' using errcode = '22023'; end if;
-    insert into vip_users (user_id, title, card_style)
+    if p_user is null or char_length(coalesce(p_style, '')) > 50000 then
+      raise exception 'data VIP tidak valid' using errcode = '22023';
+    end if;
+    insert into public.vip_users (user_id, title, card_style)
     values (
       p_user,
-      upper(coalesce(nullif(trim(p_title), ''), 'ADMIN')),
-      nullif(trim(p_style), '')
+      left(upper(coalesce(nullif(btrim(p_title), ''), 'ADMIN')), 32),
+      nullif(btrim(p_style), '')
     )
-    on conflict (user_id) do update set
-      title = excluded.title,
-      card_style = excluded.card_style;
+    on conflict (user_id) do update
+    set title = excluded.title, card_style = excluded.card_style;
   elsif p_action = 'remove' then
-    delete from vip_users where user_id = p_user;
-  elsif p_action <> 'list' then
-    raise exception 'aksi gak dikenal' using errcode = '22023';
+    if p_user is null then
+      raise exception 'user id kosong' using errcode = '22023';
+    end if;
+    delete from public.vip_users where user_id = p_user;
+  elsif p_action is distinct from 'list' then
+    raise exception 'aksi tidak dikenal' using errcode = '22023';
   end if;
+
   return (
     select coalesce(
       jsonb_agg(
@@ -202,19 +204,15 @@ begin
       ),
       '[]'::jsonb
     )
-    from vip_users v left join profiles p on p.id = v.user_id
+    from public.vip_users v left join public.profiles p on p.id = v.user_id
   );
 end;
 $$;
-revoke all on function public.vip_manage(text, text, uuid, text, text) from public;
-grant execute on function public.vip_manage(text, text, uuid, text, text) to anon, authenticated;
--- Kompatibilitas fungsi signature lama (4 argumen)
-create or replace function public.vip_manage(p_key text, p_action text, p_user uuid, p_title text)
-returns jsonb language sql security definer as $$
-  select public.vip_manage(p_key, p_action, p_user, p_title, null::text);
-$$;
-revoke all on function public.vip_manage(text, text, uuid, text) from public;
-grant execute on function public.vip_manage(text, text, uuid, text) to anon, authenticated;
+
+revoke all on function public.vip_manage_owner(text, uuid, text, text)
+  from public, anon, authenticated;
+grant execute on function public.vip_manage_owner(text, uuid, text, text)
+  to authenticated;
 
 insert into public.vip_users (user_id, title) values
   ('e3fe4a8e-e4d4-422f-bae3-8d5ac822270c', 'ADMIN'),

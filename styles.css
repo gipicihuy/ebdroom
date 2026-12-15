@@ -877,3 +877,5 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
   align-items: center;
   gap: 5px;
 }
+
+.dropdown-item[hidden] { display: none; }

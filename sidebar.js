@@ -22,6 +22,7 @@
 	const y = document.getElementById('dropdownSettingsBtn');
 	const B = document.getElementById('dropdownNotificationsBtn');
 	const v = document.getElementById('dropdownLogoutBtn');
+	const vip = document.getElementById('dropdownVipBtn');
 	const r = document.getElementById('appToast');
 	let L = null;
 
@@ -108,6 +109,7 @@
 				if (window.ebVerifiedBadge && typeof currentUser !== 'undefined' && currentUser) {
 					window.ebVerifiedBadge.decorateName(h, typeof isUserVerified === 'function' && isUserVerified(currentUser.id));
 				}
+				if (vip) vip.hidden = typeof currentUser === 'undefined' || !window.ebVerifiedBadge?.canManage(currentUser?.id);
 				C.textContent = (typeof currentUser !== 'undefined' && currentUser && currentUser.email) || '';
 				o.classList.add('open');
 				d.setAttribute('aria-expanded', 'true');
@@ -119,6 +121,34 @@
 	if (y) y.addEventListener('click', () => { n(); window.location.href = '/settings'; });
 	if (B) B.addEventListener('click', () => { n(); window.ebNotify ? window.ebNotify.toggle().then(c) : c('Notifikasi belum tersedia'); });
 	if (v) v.addEventListener('click', () => { n(); window.signOut && window.signOut(); });
+
+	vip?.addEventListener('click', async () => {
+		vip.disabled = true;
+		try {
+			const { data } = await supabaseClient.auth.getSession();
+			const token = data.session?.access_token;
+			if (!token) throw new Error('Masuk lagi untuk membuka Kelola VIP.');
+			const response = await fetch('/api/vip/session', {
+				method: 'POST',
+				headers: { Authorization: 'Bearer ' + token },
+			});
+			if (!response.ok) throw new Error(response.status === 503
+				? 'Panel VIP belum tersedia. Cek migrasi Supabase.'
+				: 'Kelola VIP hanya tersedia untuk owner.');
+			window.location.assign('/api/vip');
+		} catch (error) {
+			c(error.message);
+		} finally {
+			vip.disabled = false;
+		}
+	});
+
+	if (vip && typeof supabaseClient !== 'undefined') {
+		supabaseClient.auth.onAuthStateChange(event => {
+			if (event === 'SIGNED_OUT') fetch('/api/vip/logout', { method: 'POST' }).catch(() => {});
+		});
+	}
+
 
 	document.addEventListener('click', (e) => {
 		if (o.classList.contains('open') && !o.contains(e.target) && e.target !== d) n();

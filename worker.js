@@ -95,7 +95,7 @@ function parseStyleConfig(raw) {
   }
 }
 
-function h(key, list, msg, isError) {
+function h(list) {
   const strictAiPrompt = `Instruksi Mutlak: Anda adalah Game UI & CSS Designer profesional.
 Tugas: Buatkan styling bentukan kartu profil (card shape), bingkai avatar kustom, dan lencana VIP khusus untuk chat room.
 
@@ -147,8 +147,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
       </div>
       <div class="vip-actions">
         <button type="button" class="btn-edit" onclick="editVip('${d(e.id)}')"><i class="fas fa-pen"></i> Edit</button>
-        <form method="post" action="?key=${d(key)}" onsubmit="return confirm('Hapus VIP user ini?')">
-          <input type="hidden" name="key" value="${d(key)}">
+        <form method="post" action="/api/vip" onsubmit="return confirm('Hapus VIP user ini?')">
           <input type="hidden" name="remove" value="${d(e.id)}">
           <button class="btn-del" type="submit" title="Hapus"><i class="fas fa-trash"></i></button>
         </form>
@@ -207,15 +206,6 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
     h1 i { color: var(--accent); }
     header p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
     
-    .msg {
-      padding: 12px 18px;
-      border-radius: var(--radius);
-      margin-bottom: 22px;
-      font-weight: 600;
-    }
-    .ok { background: rgba(80, 200, 120, 0.15); border: 1px solid rgba(80, 200, 120, 0.3); color: #8fe0a9; }
-    .err { background: rgba(255, 90, 90, 0.15); border: 1px solid rgba(255, 90, 90, 0.3); color: #ff9a9a; }
-
     /* AI Prompt Architect Section */
     .ai-guide-box {
       background: var(--surface);
@@ -616,7 +606,6 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
       <p>Kreasikan bentuk kartu profil, avatar kustom, title spesial, dan efek visual eksklusif member VIP.</p>
     </header>
 
-    ${msg ? `<div class="msg ${isError ? "err" : "ok"}">${d(msg)}</div>` : ""}
 
     <!-- Step-by-Step AI Prompt Generator -->
     <section class="ai-guide-box">
@@ -666,8 +655,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
     <div class="workspace">
       <section class="panel">
         <h2><i class="fas fa-sliders"></i> Atur Member VIP</h2>
-        <form id="vipForm" method="post" action="?key=${d(key)}">
-          <input type="hidden" name="key" value="${d(key)}">
+        <form id="vipForm" method="post" action="/api/vip">
           
           <div class="form-group">
             <label for="inputAdd">User ID (UUID)</label>
@@ -893,95 +881,110 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
 </html>`;
 }
 
-async function R(a, n, t) {
-  const r = (s, m = 200) => new Response(s, { status: m, headers: v });
-  const o = () => new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+const VIP_SESSION_COOKIE = "__Secure-ebd-vip";
+const VIP_SESSION_SCOPE = "Path=/api/vip; Secure; HttpOnly; SameSite=Strict";
+const JWT_FORMAT = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2}$/;
 
-  if (a.method !== "GET" && a.method !== "POST") return new Response("Method not allowed", { status: 405 });
-
-  let postData = {};
-  if (a.method === "POST") {
-    try {
-      const cType = a.headers.get("content-type") || "";
-      if (cType.includes("application/json")) {
-        postData = await a.json().catch(() => ({}));
-      } else {
-        const formData = await a.formData().catch(() => null);
-        if (formData) {
-          for (const [k, val] of formData.entries()) {
-            postData[k] = String(val);
-          }
-        } else {
-          const text = await a.text().catch(() => "");
-          const params = new URLSearchParams(text);
-          for (const [k, val] of params.entries()) {
-            postData[k] = val;
-          }
-        }
-      }
-    } catch {}
+async function readVipForm(request) {
+  if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) {
+    return null;
   }
-
-  const e = (postData.key || t.searchParams.get("key") || "").trim();
-  if (e.length < 16) return o();
-
-  const p = (postData.add || t.searchParams.get("add") || "").trim();
-  const l = (postData.remove || t.searchParams.get("remove") || "").trim();
-  const u = (postData.title || t.searchParams.get("title") || "").trim().slice(0, 64) || "ADMIN";
-  const style = (postData.style || t.searchParams.get("style") || "").trim().slice(0, 50000);
-  const g = p ? "add" : l ? "remove" : "list";
-  const c = p || l || null;
-
-  if (c && !E.test(c)) {
-    return r(h(e, [], "Format user ID salah. Contoh: e3fe4a8e-e4d4-422f-bae3-8d5ac822270c", true), 400);
-  }
-
-  let f, i;
-  try {
-    const { url: s, key: m } = await P(a, n);
-    if (!s || !m) return r(h(e, [], "Konfigurasi Supabase gak ketemu.", true), 500);
-
-    const payload = { p_key: e, p_action: g, p_user: c, p_title: u, p_style: style || null };
-    f = await fetch(s.replace(/\/$/, "") + "/rest/v1/rpc/vip_manage", {
-      method: "POST",
-      headers: { apikey: m, authorization: "Bearer " + m, "content-type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    i = await f.json().catch(() => null);
-
-    if (!f.ok && (i?.code === "PGRST202" || i?.code === "42883")) {
-      f = await fetch(s.replace(/\/$/, "") + "/rest/v1/rpc/vip_manage", {
-        method: "POST",
-        headers: { apikey: m, authorization: "Bearer " + m, "content-type": "application/json" },
-        body: JSON.stringify({ p_key: e, p_action: g, p_user: c, p_title: u })
-      });
-      i = await f.json().catch(() => null);
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  let size = 0;
+  let body = "";
+  const decoder = new TextDecoder();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return new URLSearchParams(body + decoder.decode());
+    size += value.byteLength;
+    if (size > 200000) {
+      await reader.cancel();
+      return null;
     }
+    body += decoder.decode(value, { stream: true });
+  }
+}
+
+async function manageVip(request, env, url) {
+  const info = (message, status) => new Response(message, { status, headers: {
+    "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+  } });
+  const entering = url.pathname === "/api/vip/session";
+  const leaving = url.pathname === "/api/vip/logout";
+  if (request.method !== "POST" && (request.method !== "GET" || entering || leaving)) {
+    return info("Method not allowed", 405);
+  }
+  if (request.method === "POST" && request.headers.get("Origin") !== url.origin) {
+    return info("Forbidden", 403);
+  }
+  if (leaving) {
+    return new Response(null, { status: 204, headers: {
+      "Set-Cookie": `${VIP_SESSION_COOKIE}=; ${VIP_SESSION_SCOPE}; Max-Age=0`,
+      "Cache-Control": "no-store",
+    } });
+  }
+  if (request.method === "GET" && url.search) {
+    return new Response(null, { status: 303, headers: {
+      Location: "/api/vip", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
+    } });
+  }
+
+  const bearer = entering
+    ? request.headers.get("Authorization")?.match(/^Bearer (.+)$/)?.[1]
+    : request.headers.get("Cookie")?.split(";").map(part => part.trim())
+      .find(part => part.startsWith(VIP_SESSION_COOKIE + "="))?.slice(VIP_SESSION_COOKIE.length + 1);
+  if (!bearer || bearer.length > 3600 || !JWT_FORMAT.test(bearer)) {
+    return info("Buka Kelola VIP dari menu akun Ebdroom.", 401);
+  }
+
+  const changesVip = request.method === "POST" && !entering;
+  const form = changesVip ? await readVipForm(request).catch(() => null) : null;
+  if (changesVip && !form) return info("Form VIP tidak valid.", 400);
+  const add = form?.get("add")?.trim();
+  const remove = form?.get("remove")?.trim();
+  const action = add ? "add" : remove ? "remove" : "list";
+  const id = add || remove || null;
+  if ((add && remove) || (id && !E.test(id))) return info("User ID tidak valid.", 400);
+
+  try {
+    const config = await P(request, env);
+    if (!config.url || !config.key) return info("Konfigurasi Supabase belum tersedia.", 503);
+    const response = await fetch(new URL("/rest/v1/rpc/vip_manage_owner", config.url), {
+      method: "POST",
+      headers: { apikey: config.key, Authorization: "Bearer " + bearer, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        p_action: action, p_user: id, p_title: form?.get("title")?.trim() || "ADMIN",
+        p_style: form?.get("style")?.trim() || null,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403 || result?.code === "42501") {
+        return info("Sesi owner diperlukan. Buka lagi dari menu akun.", 403);
+      }
+      if (result?.code === "PGRST202" || result?.code === "42883") {
+        return info("Terapkan migrasi VIP di Supabase dulu.", 503);
+      }
+      return info("Aksi VIP gagal.", response.status === 400 ? 400 : 502);
+    }
+    if (entering) {
+      return new Response(null, { status: 204, headers: {
+        "Set-Cookie": `${VIP_SESSION_COOKIE}=${bearer}; ${VIP_SESSION_SCOPE}; Max-Age=300`,
+        "Cache-Control": "no-store",
+      } });
+    }
+    if (changesVip) {
+      return new Response(null, { status: 303, headers: { Location: "/api/vip", "Cache-Control": "no-store" } });
+    }
+    return new Response(h(Array.isArray(result) ? result : []), { headers: v });
   } catch {
-    return r(h(e, [], "Gagal nyambung ke Supabase.", true), 502);
+    return info("Panel VIP lagi tidak bisa diakses.", 502);
   }
-
-  if (!f.ok) {
-    if (i?.code === "42501") return o();
-    const s = i?.code === "PGRST202" || i?.code === "42P01"
-      ? "Fungsi vip_manage belum ada. Jalanin SQL-nya dulu di Supabase."
-      : "Error: " + (i?.message || f.status);
-    return r(h(e, [], s, true), 500);
-  }
-
-  const y = Array.isArray(i) ? i : [];
-  const x = y.find((s) => s.id === c);
-  const w = g === "add"
-    ? `${x?.name || c} sekarang punya title ${u.toUpperCase()}${style ? " & Custom Card Shape" : ""}.`
-    : g === "remove"
-      ? `VIP ${c} udah dihapus.`
-      : "";
-
-  return r(h(e, y, w, false));
 }
 
 function isPrivateHost(host){
-  const h=(host||"").toLowerCase().replace(/^\[|\]$/g,"");
+  const h=(host||"").toLowerCase().replace(/^\[|\]$/g,"").replace(/\.$/,"");
   if(!h||h==="localhost"||h.endsWith(".localhost")||h.endsWith(".local")||h.endsWith(".internal"))return true;
   if(h==="::1"||h==="::"||h.startsWith("fe80:")||h.startsWith("fc")||h.startsWith("fd")||h.startsWith("::ffff:"))return true;
   const m=h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -1005,16 +1008,22 @@ function pickMeta(html,key){
   return m?decodeEnt(m[1]):"";
 }
 
+function previewTargetAllowed(target) {
+  return (target.protocol === "http:" || target.protocol === "https:")
+    && !target.username && !target.password && !target.port
+    && !isPrivateHost(target.hostname);
+}
+
 async function handlePreview(req,urlObj){
   if(req.method!=="GET")return new Response("Method not allowed",{status:405});
   const raw=(urlObj.searchParams.get("url")||"").trim();
   let target;
   try{target=new URL(raw)}catch{return new Response("Invalid URL",{status:400})}
-  if((target.protocol!=="http:"&&target.protocol!=="https:")||isPrivateHost(target.hostname)){
+  if(!previewTargetAllowed(target)){
     return new Response("Forbidden URL",{status:403});
   }
   const cache=typeof caches!=="undefined"&&caches.default?caches.default:null;
-  const cacheKey=new Request(urlObj.toString()+"&_pv=2",{method:"GET"});
+  const cacheKey=new Request(urlObj.toString()+"&_pv=3",{method:"GET"});
   if(cache){
     const hit=await cache.match(cacheKey);
     if(hit)return hit;
@@ -1022,13 +1031,25 @@ async function handlePreview(req,urlObj){
   const ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(),5000);
   try{
-    const resp=await fetch(target.toString(),{
-      signal:ctrl.signal,
-      redirect:"follow",
-      headers:{"user-agent":"Mozilla/5.0 (compatible; WhatsApp/2.23.20.76; EbdroomPreview/1.0)","accept":"text/html,application/xhtml+xml"}
-    });
-    const finalUrl=new URL(resp.url||target.toString());
-    if(isPrivateHost(finalUrl.hostname))return new Response("Forbidden URL",{status:403});
+    let resp;
+    let finalUrl = target;
+    for (let hop = 0; hop <= 4; hop++) {
+      resp = await fetch(finalUrl.toString(), {
+        signal: ctrl.signal,
+        redirect: "manual",
+        headers: {
+          "user-agent": "Mozilla/5.0 (compatible; WhatsApp/2.23.20.76; EbdroomPreview/1.0)",
+          accept: "text/html,application/xhtml+xml",
+        },
+      });
+      const location = resp.headers.get("location");
+      if (![301, 302, 303, 307, 308].includes(resp.status) || !location) break;
+      await resp.body?.cancel();
+      if (hop === 4) return new Response("Too many redirects", { status: 502 });
+      const next = new URL(location, finalUrl);
+      if (!previewTargetAllowed(next)) return new Response("Forbidden URL", { status: 403 });
+      finalUrl = next;
+    }
     const ct=(resp.headers.get("content-type")||"").toLowerCase();
     if(!resp.ok||(!ct.includes("text/html")&&!ct.includes("application/xhtml"))){
       return Response.json({url:finalUrl.toString(),domain:finalUrl.hostname,title:finalUrl.hostname,description:"",image:""},{headers:{"cache-control":"public, max-age=1800"}});
@@ -1083,15 +1104,16 @@ export default {
     if (t.pathname.startsWith("/@")) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
     }
+    if (["/api/vip", "/api/vip/session", "/api/vip/logout"].includes(t.pathname)) {
+      return manageVip(a, n, t);
+    }
     if (t.pathname === "/api/translate") return translateMessage(a, n, () => P(a, n));
     return t.pathname === "/api/upload"
       ? _(a, t)
       : t.pathname === "/api/preview"
         ? handlePreview(a, t)
-        : t.pathname === "/api/vip"
-          ? R(a, n, t)
-          : t.pathname.startsWith("/media/")
-            ? k(a, t.pathname)
-            : n.ASSETS.fetch(a);
+        : t.pathname.startsWith("/media/")
+          ? k(a, t.pathname)
+          : n.ASSETS.fetch(a);
   }
 };

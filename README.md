@@ -51,3 +51,11 @@ Untuk menghentikan pendaftaran selama spam masih berlangsung, nonaktifkan
 **Allow new users to sign up** di **Authentication → Configuration**. Saat
 pendaftaran dibuka lagi, Turnstile perlu disiapkan di form dan di Supabase Auth
 agar token diverifikasi oleh Supabase.
+
+## Panel VIP khusus owner
+
+Untuk proyek yang sudah berjalan, jalankan
+`supabase/migrations/20261215081000_owner_vip_access.sql` di Supabase SQL Editor.
+Migrasi mencabut jalur VIP dengan key lama dan mempertahankan data member VIP.
+Owner membuka panel dari **Akun → Kelola VIP** setelah masuk ke chat. Sesi panel
+berlaku lima menit. Buka lagi dari menu akun untuk memperbaruinya.
