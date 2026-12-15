@@ -661,3 +661,10 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
     animation: replyDockIn .18s ease-out;
   }
 }
+
+@media (max-width: 360px) {
+  .select-toolbar .select-act-btn {
+    width: 38px;
+    flex-shrink: 0;
+  }
+}

@@ -1071,7 +1071,7 @@ async function handlePreview(req,urlObj){
 export default {
   async fetch(a, n) {
     const t = new URL(a.url);
-    if (t.pathname.startsWith("/@")) {
+    if (t.pathname.startsWith("/@") || /^\/m\/[^/]+\/?$/.test(t.pathname)) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
     }
     return t.pathname === "/api/upload"

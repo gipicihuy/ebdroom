@@ -42,6 +42,7 @@
 				<button type="button" class="icon-btn select-act-btn" id="selectReplyBtn" title="Balas" aria-label="Balas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></button>
 				<button type="button" class="icon-btn select-act-btn" id="selectEditBtn" title="Edit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
 				<button type="button" class="icon-btn select-act-btn" id="selectCopyBtn" title="Salin" aria-label="Salin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+				<button type="button" class="icon-btn select-act-btn" id="selectLinkBtn" title="Salin link pesan" aria-label="Salin link pesan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></button>
 				<button type="button" class="icon-btn select-act-btn" id="selectPinBtn" title="Sematkan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
 				<button type="button" class="icon-btn select-act-btn danger" id="selectDeleteBtn" title="Hapus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
 			</div>
@@ -54,6 +55,7 @@
 		toolbarEl.querySelector('#selectReplyBtn').addEventListener('click', handleReply);
 		toolbarEl.querySelector('#selectEditBtn').addEventListener('click', handleEdit);
 		toolbarEl.querySelector('#selectCopyBtn').addEventListener('click', handleCopy);
+		toolbarEl.querySelector('#selectLinkBtn').addEventListener('click', handleCopyLink);
 		toolbarEl.querySelector('#selectPinBtn').addEventListener('click', handlePin);
 		toolbarEl.querySelector('#selectDeleteBtn').addEventListener('click', handleDelete);
 		return toolbarEl;
@@ -172,6 +174,7 @@
 		const replyBtn = tb.querySelector('#selectReplyBtn');
 		const editBtn = tb.querySelector('#selectEditBtn');
 		const copyBtn = tb.querySelector('#selectCopyBtn');
+		const linkBtn = tb.querySelector('#selectLinkBtn');
 		const pinBtn = tb.querySelector('#selectPinBtn');
 		const delBtn = tb.querySelector('#selectDeleteBtn');
 
@@ -180,6 +183,7 @@
 		replyBtn.hidden = !(single && !single.deleted);
 		editBtn.hidden = !canEdit;
 		copyBtn.hidden = !msgs.some((m) => m && !m.deleted && (m.text || '').trim());
+		linkBtn.hidden = !(single && !single.deleted);
 
 		const canDelAll = msgs.length === selectedIds.size && msgs.length > 0 && msgs.every((m) => !m.deleted && (m.user_id === myId || userIsAdmin()));
 		delBtn.hidden = !canDelAll;
@@ -280,6 +284,15 @@
 		} catch (err) {
 			return;
 		}
+	}
+
+	function handleCopyLink() {
+		if (selectedIds.size !== 1) return;
+		const id = latestId();
+		const message = getMsgData(id);
+		if (!message || message.deleted) return;
+		exit();
+		window.ebMessageLink.copy(id);
 	}
 
 	async function handlePin() {

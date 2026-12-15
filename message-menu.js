@@ -133,6 +133,8 @@
 			});
 		}
 
+		addItem('fas fa-link', 'Salin link pesan', '', () => window.ebMessageLink.copy(msgId));
+
 		addItem('far fa-smile', 'Reaksi', '', () => {
 			if (window.ebEmojiPicker) window.ebEmojiPicker.openForReaction(msgId);
 		});
