@@ -22,7 +22,14 @@
 		}
 	}
 
+	function canEditMessage(message) {
+		const userId = uid();
+		return Boolean(userId && message && message.user_id === userId && !message.deleted &&
+			message.file_type !== 'sticker/webp' && !message.file_type?.startsWith('system/'));
+	}
+
 	function openEditModal(msg) {
+		if (!canEditMessage(msg)) return;
 		if (!editModalEl) {
 			editModalEl = document.createElement('div');
 			editModalEl.className = 'custom-modal';
@@ -44,27 +51,35 @@
 		}
 		const input = editModalEl.querySelector('#editMsgInput');
 		const saveBtn = editModalEl.querySelector('#editMsgSave');
+		const cancelBtn = editModalEl.querySelector('#editMsgCancel');
 		input.value = msg.text || '';
 		editModalEl.style.display = 'flex';
 		setTimeout(() => input.focus(), 40);
 		saveBtn.onclick = async () => {
+			const userId = uid();
+			if (!canEditMessage(msg)) return;
 			const nextText = input.value.trim();
 			if (!nextText && !msg.file_url) return;
 			saveBtn.disabled = true;
+			cancelBtn.disabled = true;
 			try {
-				const { error } = await supabaseClient
+				const { data, error } = await supabaseClient
 					.from('messages')
 					.update({ text: nextText, edited_at: new Date().toISOString() })
 					.eq('id', msg.id)
-					.eq('user_id', uid());
+					.eq('user_id', userId)
+					.not('deleted', 'is', true)
+					.select('*')
+					.maybeSingle();
 				if (error) throw error;
-				msg.text = nextText;
-				msg.edited_at = new Date().toISOString();
+				if (!data) throw new Error('Pesan sudah dihapus atau tidak bisa diedit.');
+				if (uid() === userId) updateMessage(data);
 				editModalEl.style.display = 'none';
 			} catch (err) {
 				alert('Gagal mengedit pesan: ' + (err.message || err));
 			} finally {
 				saveBtn.disabled = false;
+				cancelBtn.disabled = false;
 			}
 		};
 	}
@@ -149,7 +164,7 @@
 			});
 		}
 
-		if (msg.user_id === uid() && !isSticker) {
+		if (canEditMessage(msg)) {
 			addItem('fas fa-pen', 'Edit', '', () => openEditModal(msg));
 		}
 
@@ -197,6 +212,7 @@
 		init,
 		registerMessage,
 		getMessage: (id) => msgCache.get(id),
+		canEditMessage,
 		openEditModal,
 		close: closeMenu,
 	};

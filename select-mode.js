@@ -179,7 +179,7 @@
 		const delBtn = tb.querySelector('#selectDeleteBtn');
 
 		const single = msgs.length === 1 && selectedIds.size === 1 ? msgs[0] : null;
-		const canEdit = Boolean(single && single.user_id === myId && !single.deleted && !single.file_url && single.file_type !== 'sticker/webp');
+		const canEdit = window.ebMessageMenu?.canEditMessage(single);
 		replyBtn.hidden = !(single && !single.deleted);
 		editBtn.hidden = !canEdit;
 		copyBtn.hidden = !msgs.some((m) => m && !m.deleted && (m.text || '').trim());
