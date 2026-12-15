@@ -43,8 +43,9 @@
 		const name = user?.name || hint || 'User';
 		const handleHint = user?.name || hint;
 		const handle = user?.username || (handleHint && typeof normalizeUsername === 'function' ? normalizeUsername(handleHint) : handleHint);
-		const verified = Boolean(user?.verified || (typeof isUserVerified === 'function' && isUserVerified(id)));
+		const verified = typeof isUserVerified === 'function' ? isUserVerified(id) : Boolean(user?.verified);
 		const badge = window.ebVerifiedBadge?.html(verified) || '';
+		const canVerify = typeof canManageProfileVerification === 'function' && canManageProfileVerification(id);
 		const body = ctrl.open(`
 			<div class="profile-preview-identity">
 				<img class="profile-preview-avatar" src="${esc(user?.avatar || 'default-avatar.jpg')}" alt="">
@@ -57,9 +58,11 @@
 				${handle ? '<button type="button" class="profile-sheet-btn primary" id="sheetTagBtn">Mention</button>' : ''}
 				<button type="button" class="profile-sheet-btn" id="sheetFullBtn">Lihat profil</button>
 			</div>
+			${canVerify ? '<button type="button" class="cover-verify-btn profile-preview-verify" id="sheetVerifyBtn"></button>' : ''}
 		`);
 
 		body.dataset.uid = id;
+		if (canVerify) bindProfileVerification(body.querySelector('#sheetVerifyBtn'), id);
 		const avatar = body.querySelector('.profile-preview-avatar');
 		avatar.addEventListener('error', () => { avatar.src = 'default-avatar.jpg'; }, { once: true });
 

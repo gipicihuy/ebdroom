@@ -587,7 +587,7 @@ begin
 
   return new;
 end;
-$$ language plpgsql security definer set search_path = public;
+$$ language plpgsql security invoker set search_path = public;
 
 drop trigger if exists check_profile_verified_permission on public.profiles;
 create trigger check_profile_verified_permission

@@ -23,3 +23,13 @@ React lain, pasang `typescript`, `@types/react`, `@types/react-dom`,
 `tailwindcss` dan plugin Tailwind untuk bundler proyek tersebut. Atur alias
 `@/*` ke direktori sumber, lalu jalankan `npx shadcn@latest init` dan pilih
 `components/ui` untuk komponen serta entry CSS Tailwind saat diminta.
+
+## Izin centang biru
+
+Untuk database Supabase yang sudah menjalankan skema sebelumnya, jalankan
+perubahan berikut sekali di SQL Editor. Trigger akan memeriksa peran pemanggil
+sambil mempertahankan ID pengelola centang yang ditetapkan di skema.
+
+```sql
+alter function public.enforce_profile_verified_permission() security invoker;
+```

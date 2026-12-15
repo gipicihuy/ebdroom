@@ -727,3 +727,14 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
     flex-shrink: 0;
   }
 }
+
+.cover-verify-action {
+  margin-top: 10px;
+}
+.profile-preview-verify {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: 14px;
+}
