@@ -9,10 +9,41 @@
     <path d="M39,18.67H35.42l-4.2,11.12A29,29,0,0,1,20.6,24.91a28.76,28.76,0,0,0,7.11-14.49h5.21a2,2,0,0,0,0-4H19.67V2a2,2,0,1,0-4,0V6.42H2.41a2,2,0,0,0,0,4H7.63a28.73,28.73,0,0,0,7.1,14.49A29.51,29.51,0,0,1,3.27,30a2,2,0,0,0,.43,4,1.61,1.61,0,0,0,.44-.05,32.56,32.56,0,0,0,13.53-6.25,32,32,0,0,0,12.13,5.9L22.83,52H28l2.7-7.76H43.64L46.37,52h5.22Zm-15.3-8.25a23.76,23.76,0,0,1-6,11.86,23.71,23.71,0,0,1-6-11.86Zm8.68,29.15,4.83-13.83L42,39.57Z"/>
   </svg>`;
 
+  const indonesianWords = new Set((
+    "aku kamu kalian gue gua gw lu lo elu ane ente saya kita kami mereka dia beliau " +
+    "gak ga nggak ngga ngk gaknya enggak kagak tidak bukan jangan belum udah dah sudah " +
+    "apa apakah siapa kenapa mengapa bagaimana gimana dimanakah dimana kapan berapa " +
+    "boleh bisa mau pengen ingin sedang lagi masih nanti besok kemarin sekarang bakalan " +
+    "nih tuh dong deh kok kayak kek banget makasih terima kasih tolong bentar sebentar " +
+    "selamat pagi siang sore malam kabar sampai jumpa semoga maaf iya iyah yoi siap bahasa indonesia " +
+    "belajar makan minum tidur pulang berangkat pergi datang beli bawa kirim " +
+    "lihat baca ngetik ngobrol minta coba bagus keren mantap lama cepat cepet " +
+    "ketemu ngerti paham becanda bener beneran wkwk wkwkw bang kak sob"
+  ).split(" "));
+  const englishWords = new Set((
+    "the a an is are was were am be been being have has had not this that these those " +
+    "i im you your he she they we it its my our their what when where why how who " +
+    "can could would should will wont dont didnt much many very please thanks just " +
+    "for with from about into here there now tomorrow today send after before"
+  ).split(" "));
+
+  // Keep translation available for messages with little language signal or mixed text.
+  function isClearlyIndonesian(text) {
+    const withoutLinksOrMentions = text.toLowerCase().replace(/(?:https?:\/\/|www\.)\S+|@[\p{L}\p{N}_.-]+/gu, " ");
+    const words = withoutLinksOrMentions.match(/\p{L}+/gu) || [];
+    let indonesian = 0;
+    let english = 0;
+    for (const word of words) {
+      if (indonesianWords.has(word)) indonesian++;
+      if (englishWords.has(word)) english++;
+    }
+    return indonesian > 0 && (english === 0 || indonesian >= english * 3);
+  }
+
   function attach(node, message) {
     const previous = views.get(node);
     const text = message.text?.trim();
-    const eligible = text && /\p{L}/u.test(text) && !message.deleted && !message.file_url && !message.file_type;
+    const eligible = text && /\p{L}/u.test(text) && !message.deleted && !message.file_url && !message.file_type && !isClearlyIndonesian(text);
     if (eligible && previous?.text === text && previous.button.isConnected) return;
     previous?.button.remove();
     previous?.panel.remove();
