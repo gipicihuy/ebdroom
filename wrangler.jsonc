@@ -5,7 +5,9 @@
   "main": "worker.js",
   "ai": { "binding": "AI" },
   "ratelimits": [
-    { "name": "TRANSLATION_LIMIT", "namespace_id": "351039", "simple": { "limit": 8, "period": 60 } }
+    { "name": "TRANSLATION_LIMIT", "namespace_id": "351039", "simple": { "limit": 8, "period": 60 } },
+    { "name": "UPLOAD_LIMIT", "namespace_id": "351040", "simple": { "limit": 15, "period": 60 } },
+    { "name": "PREVIEW_LIMIT", "namespace_id": "351041", "simple": { "limit": 30, "period": 60 } }
   ],
   "build": { "command": "npm run build:ui" },
   "assets": {

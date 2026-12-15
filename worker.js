@@ -7,25 +7,6 @@ const ALLOWED_UPLOAD_EXT=/\.(?:png|jpe?g|webp|gif|avif|mp4|mov|webm|m4v|mp3|m4a|
 const BLOCKED_UPLOAD_MIME=/^(?:text\/html|image\/svg\+xml|application\/(?:javascript|x-javascript|ecmascript|x-msdownload|x-sh))/i;
 const ALLOWED_UPLOAD_MIME=/^(?:image\/(?!svg\+xml)|video\/|audio\/|application\/(?:pdf|zip|x-zip-compressed|octet-stream)|text\/plain)/i;
 const STICKER_ALLOWED_MIME=/^image\/(?:webp|png|jpeg|gif)$/i;
-const accountRateLimits=new Map();
-
-function checkAccountRateLimit(bucket,userId,maxHits,windowMs){
-  const key=bucket+":"+userId;
-  const now=Date.now();
-  if(accountRateLimits.size>2000){
-    for(const [k,v] of accountRateLimits){
-      if(v.resetAt<=now)accountRateLimits.delete(k);
-    }
-  }
-  const cur=accountRateLimits.get(key);
-  if(!cur||cur.resetAt<=now){
-    accountRateLimits.set(key,{count:1,resetAt:now+windowMs});
-    return true;
-  }
-  if(cur.count>=maxHits)return false;
-  cur.count+=1;
-  return true;
-}
 
 async function requireSupabaseUser(request,env){
   const auth=request.headers.get("authorization")||"";
@@ -90,7 +71,9 @@ async function _(a,t,n){
   if(a.method!=="POST")return new Response("Method not allowed",{status:405});
   const auth=await requireSupabaseUser(a,n);
   if(!auth.ok)return auth.response;
-  if(!checkAccountRateLimit("upload",auth.user.id,15,60000)){
+  if(!n?.UPLOAD_LIMIT)return new Response("Upload rate limit unavailable",{status:503,headers:{"cache-control":"no-store"}});
+  const quota=await n.UPLOAD_LIMIT.limit({key:auth.user.id});
+  if(!quota.success){
     return new Response("Terlalu sering upload, coba lagi sebentar.",{status:429,headers:{"cache-control":"no-store"}});
   }
   const ct=a.headers.get("content-type")||"";
@@ -1109,7 +1092,9 @@ async function handlePreview(req,urlObj,env){
   if(req.method!=="GET")return new Response("Method not allowed",{status:405});
   const auth=await requireSupabaseUser(req,env);
   if(!auth.ok)return auth.response;
-  if(!checkAccountRateLimit("preview",auth.user.id,30,60000)){
+  if(!env?.PREVIEW_LIMIT)return new Response("Preview rate limit unavailable",{status:503,headers:{"cache-control":"no-store"}});
+  const quota=await env.PREVIEW_LIMIT.limit({key:auth.user.id});
+  if(!quota.success){
     return new Response("Too many preview requests",{status:429,headers:{"cache-control":"no-store"}});
   }
   const raw=(urlObj.searchParams.get("url")||"").trim();
