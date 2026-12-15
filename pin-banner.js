@@ -99,6 +99,7 @@
 		if (!pin) return;
 
 		const indicators = strip.querySelector('.pinned-indicators');
+		indicators.hidden = pins.length < 2;
 		indicators.replaceChildren(...pins.map((_, slot) => {
 			const bar = document.createElement('span');
 			bar.setAttribute('aria-hidden', 'true');

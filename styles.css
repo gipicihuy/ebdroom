@@ -378,6 +378,7 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
   flex: 0 0 3px;
   padding: 0;
 }
+.pinned-indicators[hidden] { display: none; }
 .pinned-indicators span {
   width: 3px;
   height: 7px;
