@@ -879,3 +879,10 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 }
 
 .dropdown-item[hidden] { display: none; }
+
+.turnstile-box {
+  margin: 10px 0 12px;
+  display: flex;
+  justify-content: center;
+  min-height: 65px;
+}
