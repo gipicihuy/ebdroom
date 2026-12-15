@@ -344,6 +344,7 @@
 			(e) => {
 				longPressHandled = false;
 				if (e.touches.length !== 1) return;
+				if (!active && e.target.closest('.chat-audio button, .chat-audio input')) return;
 				const msgEl = e.target.closest('.message') || messageAtY(e.touches[0].clientY);
 				if (!isSelectable(msgEl)) return;
 				pressMoved = false;

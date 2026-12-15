@@ -7,7 +7,13 @@
 		const area = document.getElementById('inputAreaBottom');
 		if (!area) return;
 		const lift = Math.max(0, window.innerHeight - area.getBoundingClientRect().top);
-		document.documentElement.style.setProperty('--scroll-btn-bottom', Math.round(lift + GAP) + 'px');
+		const offset = Math.round(lift + GAP) + 'px';
+		const style = document.documentElement.style;
+		if (style.getPropertyValue('--scroll-btn-bottom') === offset) return;
+		const messages = document.getElementById('messages');
+		const pinned = messages && messages.scrollHeight - messages.clientHeight - messages.scrollTop <= 3;
+		style.setProperty('--scroll-btn-bottom', offset);
+		if (pinned) messages.scrollTop = messages.scrollHeight;
 	}
 
 	function schedule() {

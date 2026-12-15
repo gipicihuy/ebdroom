@@ -24,8 +24,13 @@ async function _(a,t){
 async function k(a,n){
   const t=n.replace(/^\/media/,""),r=t.split("/")[1],o=b[r]?b[r]+t.slice(r.length+1):A+t;
   try{
-    const e=await fetch(o,{cf:{cacheEverything:!0,cacheTtl:31536e3}}),p=new Headers;
-    for(const l of["content-type","content-length"]){
+    const range = a.headers.get("range");
+    const options = { method: a.method === "HEAD" ? "HEAD" : "GET" };
+    if (range) options.headers = { range };
+    else options.cf = { cacheEverything: true, cacheTtl: 31536e3 };
+    const e = await fetch(o, options);
+    const p = new Headers;
+    for(const l of["content-type","content-length","content-range","accept-ranges"]){
       const u=e.headers.get(l);
       u&&p.set(l,u);
     }
