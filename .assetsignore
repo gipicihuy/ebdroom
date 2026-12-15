@@ -11,3 +11,7 @@ worker.js
 .wrangler
 message-card.mjs
 api/
+
+components/
+tsconfig.json
+components.json
