@@ -37,25 +37,23 @@
 
 	function ensureBanner() {
 		if (banner) return banner;
-		banner = document.createElement('div');
+		banner = document.createElement('button');
+		banner.type = 'button';
 		banner.id = 'pinnedBanner';
 		banner.className = 'pinned-banner';
 		banner.hidden = true;
 		banner.innerHTML = `
-			<button type="button" class="pinned-indicators" aria-label="Tampilkan sematan berikutnya"></button>
-			<button type="button" class="pinned-jump">
-				<i class="fas fa-thumbtack pinned-banner-ico" aria-hidden="true"></i>
-				<span class="pinned-banner-text" id="pinnedBannerText"></span>
-			</button>`;
-		const jump = banner.querySelector('.pinned-jump');
-		const indicators = banner.querySelector('.pinned-indicators');
+			<span class="pinned-indicators" aria-hidden="true"></span>
+			<i class="fas fa-thumbtack pinned-banner-ico" aria-hidden="true"></i>
+			<span class="pinned-banner-text" id="pinnedBannerText"></span>`;
 		let gesture = null;
 		let lastSwipe = -Infinity;
 
-		indicators.addEventListener('click', () => step(1));
-		jump.addEventListener('click', event => {
+		banner.addEventListener('click', event => {
 			if (event.detail && performance.now() - lastSwipe < 350) return;
-			if (activeId) window.jumpToMessage?.(activeId);
+			if (!activeId || typeof window.jumpToMessage !== 'function') return;
+			window.jumpToMessage(activeId);
+			step(1);
 		});
 		banner.addEventListener('keydown', event => {
 			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -98,11 +96,9 @@
 			bar.classList.toggle('active', slot === index);
 			return bar;
 		}));
-		indicators.disabled = pins.length === 1;
-		indicators.setAttribute('aria-label', `Sematan ${index + 1} dari ${pins.length}. Tampilkan sematan berikutnya.`);
 		const snippet = getSnippet(pin);
 		strip.querySelector('#pinnedBannerText').textContent = snippet;
-		strip.querySelector('.pinned-jump').setAttribute('aria-label', `Buka sematan ${index + 1} dari ${pins.length}: ${snippet}`);
+		strip.setAttribute('aria-label', `Buka sematan ${index + 1} dari ${pins.length}: ${snippet}`);
 
 		if (!msgObserver) {
 			const messages = document.getElementById('messages');

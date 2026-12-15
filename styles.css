@@ -352,23 +352,23 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
   top: 60px;
   inset-inline: 0;
   margin: auto;
-  max-width: 600px;
+  width: min(100%, 600px);
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 10px 14px;
+  gap: 10px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   background: var(--surface-3);
   border-bottom: 1px solid var(--border-color);
   z-index: 990;
   touch-action: pan-y;
 }
 .pinned-banner[hidden] { display: none; }
-.pinned-indicators, .pinned-jump {
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-}
 .pinned-indicators {
   display: flex;
   flex-direction: column;
@@ -379,7 +379,6 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
   min-height: 44px;
   padding: 0;
 }
-.pinned-indicators:disabled { cursor: default; }
 .pinned-indicators span {
   width: 3px;
   height: 6px;
@@ -387,16 +386,6 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
   background: var(--text-muted);
 }
 .pinned-indicators .active { background: var(--accent-primary); }
-.pinned-jump {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0;
-  text-align: start;
-}
 .pinned-banner-ico {
   display: grid;
   place-items: center;
