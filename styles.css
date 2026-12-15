@@ -793,3 +793,9 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.message-translation-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

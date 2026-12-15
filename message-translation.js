@@ -1,6 +1,14 @@
 (function () {
   const views = new WeakMap();
 
+  // Language translation by alex.mitov (http://sanckles.com/), via SVG Repo.
+  // Source: https://www.svgrepo.com/svg/324210/language-translation/
+  // CC Attribution: https://www.svgrepo.com/page/licensing/#CC%20Attribution
+  // Adaptation: use currentColor to follow the message theme.
+  const icon = `<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="1em" height="1em" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+    <path d="M39,18.67H35.42l-4.2,11.12A29,29,0,0,1,20.6,24.91a28.76,28.76,0,0,0,7.11-14.49h5.21a2,2,0,0,0,0-4H19.67V2a2,2,0,1,0-4,0V6.42H2.41a2,2,0,0,0,0,4H7.63a28.73,28.73,0,0,0,7.1,14.49A29.51,29.51,0,0,1,3.27,30a2,2,0,0,0,.43,4,1.61,1.61,0,0,0,.44-.05,32.56,32.56,0,0,0,13.53-6.25,32,32,0,0,0,12.13,5.9L22.83,52H28l2.7-7.76H43.64L46.37,52h5.22Zm-15.3-8.25a23.76,23.76,0,0,1-6,11.86,23.71,23.71,0,0,1-6-11.86Zm8.68,29.15,4.83-13.83L42,39.57Z"/>
+  </svg>`;
+
   function attach(node, message) {
     const previous = views.get(node);
     const text = message.text?.trim();
@@ -21,7 +29,7 @@
     button.title = "Terjemahkan Inggris ke Indonesia";
     button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-expanded", "false");
-    button.innerHTML = '<i class="fas fa-language" aria-hidden="true"></i>';
+    button.innerHTML = icon;
     timestamp.before(button);
 
     const panel = document.createElement("div");
@@ -50,8 +58,7 @@
 
       pending = true;
       show(true);
-      if (window.ebLoadingDots) output.innerHTML = window.ebLoadingDots.html(4, "Menerjemahkan");
-      else output.textContent = "Menerjemahkan…";
+      output.innerHTML = `<span class="message-translation-loading">${window.ebLoadingDots?.html(4) ?? ""}<span>Menerjemahkan...</span></span>`;
 
       try {
         const { data } = await supabaseClient.auth.getSession();
