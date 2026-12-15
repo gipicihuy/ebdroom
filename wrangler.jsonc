@@ -3,6 +3,10 @@
   "compatibility_date": "2024-09-23",
   "compatibility_flags": ["cache_option_enabled"],
   "main": "worker.js",
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "TRANSLATION_LIMIT", "namespace_id": "351039", "simple": { "limit": 8, "period": 60 } }
+  ],
   "build": { "command": "npm run build:ui" },
   "assets": {
     "directory": "./",

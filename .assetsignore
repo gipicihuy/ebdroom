@@ -10,6 +10,7 @@ worker.js
 .git
 .wrangler
 message-card.mjs
+message-translation.mjs
 api/
 
 components/

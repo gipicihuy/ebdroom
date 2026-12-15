@@ -1,3 +1,4 @@
+import { translateMessage } from "./message-translation.mjs";
 import { renderMessageCard } from "./message-card.mjs";
 
 const S="https://cdn.zass.in/upload",U=52428800,SK=524288,b={zass:"https://cdn.zass.in",alya:"https://cdn.alyaurl.cloud"},A="https://athars.space";
@@ -1082,6 +1083,7 @@ export default {
     if (t.pathname.startsWith("/@")) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
     }
+    if (t.pathname === "/api/translate") return translateMessage(a, n, () => P(a, n));
     return t.pathname === "/api/upload"
       ? _(a, t)
       : t.pathname === "/api/preview"
