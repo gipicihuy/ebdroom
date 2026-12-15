@@ -4,6 +4,8 @@
 			'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 		})[char]);
 		return `<span class="loading-dots" ${label ? 'role="status"' : 'aria-hidden="true"'} style="--loading-dot-size:${size}px">
+			<span class="loading-pair" aria-hidden="true"></span>
+			<span class="loading-pair" aria-hidden="true"></span>
 			${label ? `<span class="sr-only">${safeLabel}</span>` : ''}
 		</span>`;
 	}

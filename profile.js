@@ -276,26 +276,26 @@ bannerDel.addEventListener("click", (e) => {
   refreshSaveState();
 });
 
-bannerInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if(!file) return;
-  if(!file.type.startsWith("image/")) return void setStatus("Hanya file gambar yang diizinkan untuk banner!","error");
-  if(file.size > 8388608) return void setStatus("Ukuran banner terlalu besar! Maksimal 8MB.","error");
-  
-  selectedBannerFile = file;
-  currentBannerUrl = "blob:" + file.name;
-  const reader = new FileReader;
-  reader.onload = ev => {
-    bannerPreview.src = ev.target.result;
-    bannerPreview.style.display = "block";
-    bannerFallback.style.display = "none";
-    bannerDel.style.display = "flex";
-    bannerDimRow.style.display = "flex";
-  };
-  reader.readAsDataURL(file);
-  setStatus("", null);
-  refreshSaveState();
-});
+async function chooseProfileImage(input, banner = null) {
+  try {
+    const result = await window.pickProfileImage(input, banner);
+    if (!result) return;
+    if (banner) {
+      selectedBannerFile = result.file;
+      currentBannerUrl = result.preview;
+      renderBanner(result.preview, Number(bannerDimInput.value));
+    } else {
+      selectedAvatarFile = result.file;
+      renderAvatar(result.preview);
+    }
+    setStatus("", null);
+    refreshSaveState();
+  } catch (error) {
+    setStatus(error.message, "error");
+  }
+}
+
+bannerInput.addEventListener("change", () => chooseProfileImage(bannerInput, bannerWrap));
 
 // Dimmer / Brightness slider
 bannerDimInput.addEventListener("input", () => {
@@ -411,17 +411,7 @@ if(usernameInput){
 bioInput.addEventListener("input",refreshSaveState);
 
 avatarWrap.addEventListener("click",()=>avatarInput.click());
-avatarInput.addEventListener("change",e=>{
-  const t=e.target.files[0];
-  if(!t)return;
-  if(!t.type.startsWith("image/"))return void setStatus("Hanya file gambar yang diizinkan!","error");
-  if(t.size>5242880)return void setStatus("Ukuran file terlalu besar! Maksimal 5MB.","error");
-  selectedAvatarFile=t;
-  const a=new FileReader;
-  a.onload=n=>renderAvatar(n.target.result),a.readAsDataURL(t);
-  setStatus("",null);
-  refreshSaveState();
-});
+avatarInput.addEventListener("change", () => chooseProfileImage(avatarInput));
 
 // Save button handler
 saveBtn.addEventListener("click",async()=>{
