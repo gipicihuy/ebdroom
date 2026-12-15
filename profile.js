@@ -203,15 +203,20 @@ function setStatus(e,t){
   t&&statusEl.classList.add(t);
 }
 
+const SAFE_PROFILE_COLS="id,display_name,username,avatar_url,bio,banner_url,banner_dim,song_url,song_title,last_seen,is_verified,updated_at";
+
 async function loadProfile(e){
-  const{data:t,error:a}=await supabaseClient.from("profiles").select("*").eq("id",e).single();
+  const{data:t,error:a}=await supabaseClient.from("profiles").select(SAFE_PROFILE_COLS).eq("id",e).single();
   return a?(console.error("Error loading profile:",a),{display_name:"",avatar_url:""}):t;
 }
 
 async function uploadFile(file){
   const t=new FormData;
   t.append("file",file);
-  const a=await fetch("/api/upload",{method:"POST",body:t});
+  const headers={};
+  const{data:sess}=await supabaseClient.auth.getSession();
+  if(sess?.session?.access_token)headers.Authorization=`Bearer ${sess.session.access_token}`;
+  const a=await fetch("/api/upload",{method:"POST",headers,body:t});
   const n=(await a.text()).trim();
   if(!a.ok)throw new Error(n||("Upload gagal, status "+a.status));
   if(!n.startsWith("http"))throw new Error("Response uploader tidak valid: "+n);

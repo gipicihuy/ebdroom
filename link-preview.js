@@ -44,7 +44,14 @@
 	async function fetchPreview(url) {
 		if (previewCache.has(url)) return previewCache.get(url);
 		try {
-			const r = await fetch(`/api/preview?url=${encodeURIComponent(url)}`);
+			const headers = {};
+			if (typeof supabaseClient !== 'undefined' && supabaseClient?.auth?.getSession) {
+				const { data } = await supabaseClient.auth.getSession();
+				if (data?.session?.access_token) {
+					headers.Authorization = `Bearer ${data.session.access_token}`;
+				}
+			}
+			const r = await fetch(`/api/preview?url=${encodeURIComponent(url)}`, { headers });
 			if (!r.ok) return null;
 			const data = await r.json();
 			previewCache.set(url, data);

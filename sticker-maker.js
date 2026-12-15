@@ -210,7 +210,14 @@
 			if (!blob) throw new Error('Ukuran WebP melebihi 500KB');
 			const form = new FormData();
 			form.append('file', blob, `sticker-${Date.now()}.webp`);
-			const resp = await fetch('/api/upload?kind=sticker', { method: 'POST', body: form });
+			const headers = {};
+			if (typeof supabaseClient !== 'undefined' && supabaseClient?.auth?.getSession) {
+				const { data } = await supabaseClient.auth.getSession();
+				if (data?.session?.access_token) {
+					headers.Authorization = `Bearer ${data.session.access_token}`;
+				}
+			}
+			const resp = await fetch('/api/upload?kind=sticker', { method: 'POST', headers, body: form });
 			const url = (await resp.text()).trim();
 			if (!resp.ok || !url.startsWith('http')) throw new Error(url || 'Upload sticker gagal');
 

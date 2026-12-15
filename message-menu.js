@@ -69,7 +69,7 @@
 					.eq('id', msg.id)
 					.eq('user_id', userId)
 					.not('deleted', 'is', true)
-					.select('*')
+					.select('id,user_id,user_name,photo_url,text,file_url,file_name,file_type,reply_to,deleted,edited_at,pinned_at,pinned_by,pin_slot,created_at')
 					.maybeSingle();
 				if (error) throw error;
 				if (!data) throw new Error('Pesan sudah dihapus atau tidak bisa diedit.');

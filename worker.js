@@ -2,18 +2,109 @@ import { translateMessage } from "./message-translation.mjs";
 import { renderMessageCard } from "./message-card.mjs";
 
 const S="https://cdn.zass.in/upload",U=52428800,SK=524288,b={zass:"https://cdn.zass.in",alya:"https://cdn.alyaurl.cloud"},A="https://athars.space";
+const BLOCKED_UPLOAD_EXT=/\.(?:html?|svgz?|m?js|cjs|jsx?|tsx?|exe|dll|bat|cmd|sh|ps1|php\d*|jsp|asp|aspx)$/i;
+const ALLOWED_UPLOAD_EXT=/\.(?:png|jpe?g|webp|gif|avif|mp4|mov|webm|m4v|mp3|m4a|aac|ogg|opus|wav|flac|pdf|txt|zip)$/i;
+const BLOCKED_UPLOAD_MIME=/^(?:text\/html|image\/svg\+xml|application\/(?:javascript|x-javascript|ecmascript|x-msdownload|x-sh))/i;
+const ALLOWED_UPLOAD_MIME=/^(?:image\/(?!svg\+xml)|video\/|audio\/|application\/(?:pdf|zip|x-zip-compressed|octet-stream)|text\/plain)/i;
+const STICKER_ALLOWED_MIME=/^image\/(?:webp|png|jpeg|gif)$/i;
+const accountRateLimits=new Map();
 
-async function _(a,t){
+function checkAccountRateLimit(bucket,userId,maxHits,windowMs){
+  const key=bucket+":"+userId;
+  const now=Date.now();
+  if(accountRateLimits.size>2000){
+    for(const [k,v] of accountRateLimits){
+      if(v.resetAt<=now)accountRateLimits.delete(k);
+    }
+  }
+  const cur=accountRateLimits.get(key);
+  if(!cur||cur.resetAt<=now){
+    accountRateLimits.set(key,{count:1,resetAt:now+windowMs});
+    return true;
+  }
+  if(cur.count>=maxHits)return false;
+  cur.count+=1;
+  return true;
+}
+
+async function requireSupabaseUser(request,env){
+  const auth=request.headers.get("authorization")||"";
+  if(!auth.startsWith("Bearer ")||auth.length<16){
+    return{ok:false,response:new Response("Unauthorized",{status:401,headers:{"cache-control":"no-store"}})};
+  }
+  try{
+    const cfg=await P(request,env);
+    if(!cfg?.url||!cfg?.key){
+      return{ok:false,response:new Response("Auth config unavailable",{status:503,headers:{"cache-control":"no-store"}})};
+    }
+    const res=await fetch(new URL("/auth/v1/user",cfg.url),{
+      headers:{apikey:cfg.key,authorization:auth},
+      signal:AbortSignal.timeout(5000),
+    });
+    if(res.status===401||res.status===403){
+      return{ok:false,response:new Response("Unauthorized",{status:401,headers:{"cache-control":"no-store"}})};
+    }
+    if(!res.ok){
+      return{ok:false,response:new Response("Auth check failed",{status:503,headers:{"cache-control":"no-store"}})};
+    }
+    const user=await res.json();
+    if(!user?.id){
+      return{ok:false,response:new Response("Unauthorized",{status:401,headers:{"cache-control":"no-store"}})};
+    }
+    return{ok:true,user};
+  }catch{
+    return{ok:false,response:new Response("Auth check failed",{status:503,headers:{"cache-control":"no-store"}})};
+  }
+}
+
+function validateUploadPayload(buf,contentType,isSticker){
+  const bm=contentType.match(/boundary=(?:"([^"]+)"|([^;\s]+))/i);
+  if(!bm)return"Invalid multipart boundary";
+  const boundary="--"+(bm[1]||bm[2]);
+  const headText=new TextDecoder("latin1").decode(buf.slice(0,Math.min(buf.byteLength,8192)));
+  const bIdx=headText.indexOf(boundary);
+  if(bIdx<0)return"Invalid multipart body";
+  const hdrEnd=headText.indexOf("\r\n\r\n",bIdx);
+  if(hdrEnd<0)return"Invalid multipart headers";
+  const partHeaders=headText.slice(bIdx,hdrEnd);
+  const fnMatch=partHeaders.match(/filename="([^"]*)"/i);
+  const filename=(fnMatch?fnMatch[1]:"").trim();
+  const ctMatch=partHeaders.match(/content-type:\s*([^\r\n;]+)/i);
+  const partMime=(ctMatch?ctMatch[1]:"").trim().toLowerCase();
+  if(BLOCKED_UPLOAD_EXT.test(filename)||BLOCKED_UPLOAD_MIME.test(partMime)){
+    return"Tipe file tidak diizinkan";
+  }
+  if(isSticker){
+    if(partMime&&!STICKER_ALLOWED_MIME.test(partMime))return"Stiker harus berupa gambar WebP/PNG/JPEG/GIF";
+    if(filename&&!/\.(?:webp|png|jpe?g|gif)$/i.test(filename))return"Ekstensi stiker tidak valid";
+    return null;
+  }
+  if(partMime&&!ALLOWED_UPLOAD_MIME.test(partMime))return"Tipe file tidak didukung";
+  if((!partMime||partMime==="application/octet-stream")&&filename&&!ALLOWED_UPLOAD_EXT.test(filename)){
+    return"Ekstensi file tidak didukung";
+  }
+  return null;
+}
+
+async function _(a,t,n){
   if(a.method!=="POST")return new Response("Method not allowed",{status:405});
-  const n=a.headers.get("content-type")||"";
-  if(!n.includes("multipart/form-data"))return new Response("Invalid content type",{status:400});
+  const auth=await requireSupabaseUser(a,n);
+  if(!auth.ok)return auth.response;
+  if(!checkAccountRateLimit("upload",auth.user.id,15,60000)){
+    return new Response("Terlalu sering upload, coba lagi sebentar.",{status:429,headers:{"cache-control":"no-store"}});
+  }
+  const ct=a.headers.get("content-type")||"";
+  if(!ct.includes("multipart/form-data"))return new Response("Invalid content type",{status:400});
   const isSt=t&&t.searchParams.get("kind")==="sticker";
   const lim=isSt?SK:U;
   if(Number(a.headers.get("content-length")||0)>lim)return new Response("File too large",{status:413});
   try{
     const buf=await a.arrayBuffer();
+    if(!buf.byteLength)return new Response("Empty file",{status:400});
     if(buf.byteLength>lim)return new Response("File too large",{status:413});
-    const r=await fetch(S,{method:"POST",headers:{"content-type":n,accept:"application/json"},body:buf}),o=await r.text();
+    const invalidReason=validateUploadPayload(buf,ct,isSt);
+    if(invalidReason)return new Response(invalidReason,{status:415});
+    const r=await fetch(S,{method:"POST",headers:{"content-type":ct,accept:"application/json"},body:buf}),o=await r.text();
     let e;
     try{e=JSON.parse(o)}catch{}
     return r.ok&&e?.success&&typeof e.url=="string"&&e.url.startsWith("https://")
@@ -1014,8 +1105,13 @@ function previewTargetAllowed(target) {
     && !isPrivateHost(target.hostname);
 }
 
-async function handlePreview(req,urlObj){
+async function handlePreview(req,urlObj,env){
   if(req.method!=="GET")return new Response("Method not allowed",{status:405});
+  const auth=await requireSupabaseUser(req,env);
+  if(!auth.ok)return auth.response;
+  if(!checkAccountRateLimit("preview",auth.user.id,30,60000)){
+    return new Response("Too many preview requests",{status:429,headers:{"cache-control":"no-store"}});
+  }
   const raw=(urlObj.searchParams.get("url")||"").trim();
   let target;
   try{target=new URL(raw)}catch{return new Response("Invalid URL",{status:400})}
@@ -1099,7 +1195,7 @@ export default {
     if (message && (a.method === "GET" || a.method === "HEAD")) {
       const shell = await n.ASSETS.fetch(new Request(new URL("/", a.url)));
       if (!shell.ok) return shell;
-      return renderMessageCard(a, message[1], await shell.text(), () => P(a, n));
+      return renderMessageCard(a, message[1], await shell.text());
     }
     if (t.pathname.startsWith("/@")) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
@@ -1109,9 +1205,9 @@ export default {
     }
     if (t.pathname === "/api/translate") return translateMessage(a, n, () => P(a, n));
     return t.pathname === "/api/upload"
-      ? _(a, t)
+      ? _(a, t, n)
       : t.pathname === "/api/preview"
-        ? handlePreview(a, t)
+        ? handlePreview(a, t, n)
         : t.pathname.startsWith("/media/")
           ? k(a, t.pathname)
           : n.ASSETS.fetch(a);
