@@ -325,41 +325,27 @@ html.has-session .login-screen{display:none!important}
 .loading-dots {
   --loading-dot-size: 8px;
   display: inline-grid;
-  grid-template-columns: repeat(2, var(--loading-dot-size));
-  gap: calc(var(--loading-dot-size) * 1.35);
-  place-content: center;
+  place-items: center;
   width: calc(var(--loading-dot-size) * 5);
   height: calc(var(--loading-dot-size) * 5);
   vertical-align: middle;
 }
 
-.loading-dot {
-  --sway: 1;
-  --phase: 0ms;
-  display: block;
-  width: var(--loading-dot-size);
-  height: var(--loading-dot-size);
-  border-radius: 50%;
-  background: var(--accent-primary);
-  animation: loading-dot-sway 1.35s ease-in-out var(--phase) infinite;
+.loading-dots::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  background: url("loading-motion.png") left center / 3200% 100% no-repeat;
+  animation: loading-motion 1.24s steps(31, end) infinite;
 }
 
-.loading-dot:nth-child(even) {
-  --phase: -55ms;
-}
-
-.loading-dot:nth-child(n+3) {
-  --sway: -1;
-}
-
-@keyframes loading-dot-sway {
-  0%, 40%, 50%, 92%, 100% { transform: translateX(0); }
-  18% { transform: translateX(calc(var(--sway) * 95%)); }
-  69% { transform: translateX(calc(var(--sway) * -95%)); }
+/* The strip ends with a copy of its first frame for a seamless loop. */
+@keyframes loading-motion {
+  to { background-position: right center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading-dot { animation: none; }
+  .loading-dots::before { animation: none; }
 }
 
 .cover-tab-body > .loading-dots {
