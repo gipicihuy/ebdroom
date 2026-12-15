@@ -9,3 +9,5 @@ supabase-schema.sql
 worker.js
 .git
 .wrangler
+message-card.mjs
+api/

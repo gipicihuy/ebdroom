@@ -1,3 +1,5 @@
+import { renderMessageCard } from "./message-card.mjs";
+
 const S="https://cdn.zass.in/upload",U=52428800,SK=524288,b={zass:"https://cdn.zass.in",alya:"https://cdn.alyaurl.cloud"},A="https://athars.space";
 
 async function _(a,t){
@@ -1071,7 +1073,13 @@ async function handlePreview(req,urlObj){
 export default {
   async fetch(a, n) {
     const t = new URL(a.url);
-    if (t.pathname.startsWith("/@") || /^\/m\/[^/]+\/?$/.test(t.pathname)) {
+    const message = t.pathname.match(/^\/m\/([^/]+)\/?$/);
+    if (message && (a.method === "GET" || a.method === "HEAD")) {
+      const shell = await n.ASSETS.fetch(new Request(new URL("/", a.url)));
+      if (!shell.ok) return shell;
+      return renderMessageCard(a, message[1], await shell.text(), () => P(a, n));
+    }
+    if (t.pathname.startsWith("/@")) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));
     }
     return t.pathname === "/api/upload"
