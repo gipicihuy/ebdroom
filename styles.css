@@ -327,12 +327,75 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
 .message.selected.grouped::after{top:-2px;bottom:-2px}
 .message.selected:has(+.message.selected.grouped)::after{bottom:-2px}
 .message.selected>*{position:relative;z-index:1}
-.pinned-banner{position:fixed;top:60px;left:0;right:0;margin:auto;max-width:600px;display:flex;align-items:center;gap:12px;padding:7px 14px;background:var(--surface-3);border:0;border-bottom:1px solid var(--border-color);color:var(--text-primary);text-align:left;cursor:pointer;z-index:990}
-.pinned-banner[hidden]{display:none}
-.pinned-banner-ico{color:var(--accent-primary);font-size:.9rem;flex-shrink:0}
-.pinned-banner-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
-.pinned-banner-label{font-size:.66rem;font-weight:700;color:var(--accent-primary);text-transform:uppercase;letter-spacing:.04em}
-.pinned-banner-text{font-size:.84rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinned-banner {
+  position: fixed;
+  top: 60px;
+  inset-inline: 0;
+  margin: auto;
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 10px 14px;
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 990;
+  touch-action: pan-y;
+}
+.pinned-banner[hidden] { display: none; }
+.pinned-indicators, .pinned-jump {
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.pinned-indicators {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 22px;
+  min-height: 44px;
+  padding: 0;
+}
+.pinned-indicators:disabled { cursor: default; }
+.pinned-indicators span {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--text-muted);
+}
+.pinned-indicators .active { background: var(--accent-primary); }
+.pinned-jump {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  text-align: start;
+}
+.pinned-banner-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--border-hover);
+  border-radius: 8px;
+  color: var(--accent-primary);
+  background: var(--bg-tertiary);
+  font-size: .8rem;
+}
+.pinned-banner-text {
+  min-width: 0;
+  font-size: .84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .has-pinned-banner .messages{padding-top:118px}
 
 html,body,.chat-container,.messages,.message,.message-content,.pinned-banner,.select-toolbar,.header,.bottom-sheet,.users-panel{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}

@@ -1,157 +1,180 @@
 (function () {
 	const PIN_OWNER_ID = 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c';
-	let pinnedMsg = null;
-	let bannerEl = null;
-	let msgObserver = null;
+	const PIN_LIMIT = 3;
+	const fields = 'id,text,file_type,file_name,deleted,pinned_at,pinned_by,pin_slot';
+	let pins = [];
+	let activeId = null;
+	let banner;
+	let msgObserver;
+	let requestVersion = 0;
+	let changingPin = false;
 
-	function syncBubble() {
-		const targetId = pinnedMsg && !pinnedMsg.deleted && pinnedMsg.pinned_at ? 'message-' + pinnedMsg.id : '';
-		document.querySelectorAll('.message.pinned-message').forEach((el) => {
-			if (el.id !== targetId) el.classList.remove('pinned-message');
+	function syncBubbles() {
+		const ids = new Set(pins.map(pin => 'message-' + pin.id));
+		document.querySelectorAll('.message.pinned-message').forEach(el => {
+			if (!ids.has(el.id)) el.classList.remove('pinned-message');
 		});
-		if (targetId) {
-			const el = document.getElementById(targetId);
-			if (el && !el.classList.contains('pinned-message')) el.classList.add('pinned-message');
-		}
-	}
-
-	function ensureObserver() {
-		if (msgObserver) return;
-		const box = document.getElementById('messages');
-		if (!box || typeof MutationObserver === 'undefined') return;
-		msgObserver = new MutationObserver(() => {
-			if (pinnedMsg && !pinnedMsg.deleted && pinnedMsg.pinned_at) syncBubble();
-		});
-		msgObserver.observe(box, { childList: true });
+		for (const id of ids) document.getElementById(id)?.classList.add('pinned-message');
 	}
 
 	function canPin() {
-		return typeof currentUser !== 'undefined' && currentUser && currentUser.id === PIN_OWNER_ID;
-	}
-
-	function sb() {
-		return typeof supabaseClient !== 'undefined' ? supabaseClient : null;
+		return typeof currentUser !== 'undefined' && currentUser?.id === PIN_OWNER_ID;
 	}
 
 	function getSnippet(msg) {
-		if (!msg) return '';
-		const txt = (msg.text || '').trim();
-		if (txt) return txt;
+		const text = (msg.text || '').trim();
+		if (text) return text;
 		if (msg.file_type === 'sticker/webp') return 'Sticker';
-		if (typeof mediaLabel === 'function') return mediaLabel(msg.file_type, msg.file_name) || 'Pesan';
-		return 'Pesan';
+		return (typeof mediaLabel === 'function' && mediaLabel(msg.file_type, msg.file_name)) || 'Pesan';
+	}
+
+	function step(direction) {
+		if (pins.length < 2) return;
+		const current = pins.findIndex(pin => pin.id === activeId);
+		activeId = pins[(current + direction + pins.length) % pins.length].id;
+		render();
 	}
 
 	function ensureBanner() {
-		if (bannerEl) return bannerEl;
-		bannerEl = document.createElement('button');
-		bannerEl.type = 'button';
-		bannerEl.id = 'pinnedBanner';
-		bannerEl.className = 'pinned-banner';
-		bannerEl.hidden = true;
-		bannerEl.innerHTML = '<i class="fas fa-thumbtack pinned-banner-ico" aria-hidden="true"></i><div class="pinned-banner-body"><span class="pinned-banner-label">Pesan tersemat</span><span class="pinned-banner-text" id="pinnedBannerText"></span></div>';
-		bannerEl.addEventListener('click', () => {
-			if (pinnedMsg && pinnedMsg.id && typeof window.jumpToMessage === 'function') {
-				window.jumpToMessage(pinnedMsg.id);
+		if (banner) return banner;
+		banner = document.createElement('div');
+		banner.id = 'pinnedBanner';
+		banner.className = 'pinned-banner';
+		banner.hidden = true;
+		banner.innerHTML = `
+			<button type="button" class="pinned-indicators" aria-label="Tampilkan sematan berikutnya"></button>
+			<button type="button" class="pinned-jump">
+				<i class="fas fa-thumbtack pinned-banner-ico" aria-hidden="true"></i>
+				<span class="pinned-banner-text" id="pinnedBannerText"></span>
+			</button>`;
+		const jump = banner.querySelector('.pinned-jump');
+		const indicators = banner.querySelector('.pinned-indicators');
+		let gesture = null;
+		let lastSwipe = -Infinity;
+
+		indicators.addEventListener('click', () => step(1));
+		jump.addEventListener('click', event => {
+			if (event.detail && performance.now() - lastSwipe < 350) return;
+			if (activeId) window.jumpToMessage?.(activeId);
+		});
+		banner.addEventListener('keydown', event => {
+			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+			event.preventDefault();
+			step(event.key === 'ArrowLeft' ? -1 : 1);
+		});
+		banner.addEventListener('pointerdown', event => {
+			if (!event.isPrimary || event.pointerType === 'mouse') return;
+			gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+		});
+		banner.addEventListener('pointercancel', () => { gesture = null; });
+		banner.addEventListener('pointerup', event => {
+			if (gesture?.id !== event.pointerId) return;
+			const dx = event.clientX - gesture.x;
+			const dy = event.clientY - gesture.y;
+			gesture = null;
+			if (pins.length > 1 && Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy)) {
+				lastSwipe = performance.now();
+				step(dx < 0 ? 1 : -1);
 			}
 		});
-		const container = document.querySelector('.chat-container');
-		if (container) container.appendChild(bannerEl);
-		return bannerEl;
+		document.querySelector('.chat-container')?.appendChild(banner);
+		return banner;
 	}
 
 	function render() {
-		ensureObserver();
-		syncBubble();
-		const el = ensureBanner();
-		if (!pinnedMsg || pinnedMsg.deleted || !pinnedMsg.pinned_at) {
-			el.hidden = true;
-			document.body.classList.remove('has-pinned-banner');
-			return;
+		syncBubbles();
+		const strip = ensureBanner();
+		const index = Math.max(0, pins.findIndex(pin => pin.id === activeId));
+		const pin = pins[index];
+		activeId = pin?.id ?? null;
+		strip.hidden = !pin;
+		document.body.classList.toggle('has-pinned-banner', Boolean(pin));
+		if (!pin) return;
+
+		const indicators = strip.querySelector('.pinned-indicators');
+		indicators.replaceChildren(...pins.map((_, slot) => {
+			const bar = document.createElement('span');
+			bar.setAttribute('aria-hidden', 'true');
+			bar.classList.toggle('active', slot === index);
+			return bar;
+		}));
+		indicators.disabled = pins.length === 1;
+		indicators.setAttribute('aria-label', `Sematan ${index + 1} dari ${pins.length}. Tampilkan sematan berikutnya.`);
+		const snippet = getSnippet(pin);
+		strip.querySelector('#pinnedBannerText').textContent = snippet;
+		strip.querySelector('.pinned-jump').setAttribute('aria-label', `Buka sematan ${index + 1} dari ${pins.length}: ${snippet}`);
+
+		if (!msgObserver) {
+			const messages = document.getElementById('messages');
+			if (messages) {
+				msgObserver = new MutationObserver(syncBubbles);
+				msgObserver.observe(messages, { childList: true });
+			}
 		}
-		const textEl = el.querySelector('#pinnedBannerText');
-		const snippet = getSnippet(pinnedMsg);
-		textEl.textContent = snippet;
-		el.hidden = false;
-		document.body.classList.add('has-pinned-banner');
 	}
 
 	async function load() {
-		const client = sb();
-		if (!client) return;
-		const { data, error } = await client
-			.from('messages')
-			.select('*')
+		if (typeof supabaseClient === 'undefined') return;
+		const version = ++requestVersion;
+		const { data, error } = await supabaseClient.from('messages')
+			.select(fields.replace(',pin_slot', ''))
 			.not('pinned_at', 'is', null)
 			.eq('deleted', false)
-			.order('pinned_at', { ascending: false })
-			.limit(1);
-		if (!error && Array.isArray(data) && data.length) {
-			pinnedMsg = data[0];
-		} else {
-			pinnedMsg = null;
-		}
+			.order('pinned_at', { ascending: true })
+			.order('id', { ascending: true })
+			.limit(PIN_LIMIT);
+		if (error) throw error;
+		if (version !== requestVersion) return;
+		pins = data || [];
 		render();
 	}
 
 	function onMessageUpdated(msg) {
-		if (!msg || !msg.id) return;
-		if (msg.pinned_at && !msg.deleted) {
-			pinnedMsg = msg;
-			render();
-		} else if (pinnedMsg && pinnedMsg.id === msg.id) {
-			pinnedMsg = null;
-			render();
-		}
+		if (msg?.pinned_at || pins.some(pin => pin.id === msg?.id)) load().catch(console.error);
 	}
 
 	async function togglePin(msg) {
-		if (!canPin() || !msg || !msg.id || msg.deleted) return;
-		const client = sb();
-		if (!client) return;
-		const isPinned = Boolean(msg.pinned_at) || (pinnedMsg && pinnedMsg.id === msg.id);
-		if (isPinned) {
-			const { error } = await client.from('messages').update({ pinned_at: null, pinned_by: null }).eq('id', msg.id);
-			if (error) {
-				alert('Gagal melepas sematan: ' + error.message);
+		if (!canPin() || !msg?.id || msg.deleted || changingPin) return;
+		changingPin = true;
+		try {
+			await load();
+			const removing = isMessagePinned(msg);
+			if (!removing && pins.length >= PIN_LIMIT) {
+				alert('Sudah ada tiga sematan. Lepas salah satu sebelum menyematkan pesan ini.');
 				return;
 			}
-			msg.pinned_at = null;
-			msg.pinned_by = null;
-			if (pinnedMsg && pinnedMsg.id === msg.id) pinnedMsg = null;
-			render();
-		} else {
-			await client.from('messages').update({ pinned_at: null, pinned_by: null }).not('pinned_at', 'is', null).neq('id', msg.id);
-			const now = new Date().toISOString();
-			const { error } = await client.from('messages').update({ pinned_at: now, pinned_by: currentUser.id }).eq('id', msg.id);
-			if (error) {
-				alert('Gagal menyematkan pesan: ' + error.message);
-				return;
+			const change = removing
+				? { pinned_at: null, pinned_by: null }
+				: { pinned_at: new Date().toISOString(), pinned_by: currentUser.id };
+			// Using the migrated column in the returned row makes an old database reject
+			// the whole write before its previous trigger can replace the existing pin.
+			const { error } = await supabaseClient.from('messages')
+				.update(change).eq('id', msg.id).eq('deleted', false).select(fields).single();
+			if (error) throw error;
+			await load();
+		} catch (error) {
+			if (error.code === '23505' || error.code === 'P0001') {
+				alert('Slot sematan sudah terisi. Cek daftar sematan dan coba lagi.');
+			} else if (error.code === '42703' || error.code === 'PGRST204') {
+				alert('Penyematan menunggu pembaruan database.');
+			} else {
+				alert('Gagal mengubah sematan: ' + error.message);
 			}
-			msg.pinned_at = now;
-			msg.pinned_by = currentUser.id;
-			pinnedMsg = msg;
-			render();
+		} finally {
+			changingPin = false;
 		}
 	}
 
 	function isMessagePinned(msg) {
-		if (!msg) return false;
-		return Boolean(msg.pinned_at) || Boolean(pinnedMsg && pinnedMsg.id === msg.id);
+		return Boolean(msg && pins.some(pin => pin.id === msg.id));
 	}
 
 	function reset() {
-		pinnedMsg = null;
+		requestVersion++;
+		pins = [];
+		activeId = null;
 		render();
 	}
 
-	window.ebPinBanner = {
-		PIN_OWNER_ID,
-		canPin,
-		load,
-		onMessageUpdated,
-		togglePin,
-		isMessagePinned,
-		reset,
-	};
+	window.ebPinBanner = { PIN_OWNER_ID, canPin, load, onMessageUpdated, togglePin, isMessagePinned, reset };
 })();

@@ -16,3 +16,5 @@ api/
 components/
 tsconfig.json
 components.json
+
+supabase/
