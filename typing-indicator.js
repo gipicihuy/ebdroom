@@ -20,14 +20,19 @@
 		row.className = 'typing-indicator-row typing-v2 enter';
 		row.id = 'typingIndicatorRow';
 		row.setAttribute('aria-live', 'polite');
+		row.setAttribute('aria-atomic', 'true');
 		const bubble = document.createElement('span');
 		bubble.className = 'typing-bubble';
 		bubble.setAttribute('aria-hidden', 'true');
-		for (let i = 0; i < 3; i++) bubble.appendChild(document.createElement('i'));
+		bubble.innerHTML = window.ebLoadingDots?.html(4) || '';
 		const name = document.createElement('span');
 		name.className = 'typing-indicator-name';
 		row.appendChild(bubble);
 		row.appendChild(name);
+		const action = document.createElement('span');
+		action.className = 'sr-only';
+		action.textContent = ' sedang mengetik';
+		row.appendChild(action);
 		return row;
 	}
 
