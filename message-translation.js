@@ -78,6 +78,14 @@
     let translated = "";
     let pending = false;
 
+    function updatePanel(update) {
+      const messages = document.getElementById("messages");
+      const wasAtBottom = messages?.contains(panel) &&
+        messages.scrollHeight - messages.clientHeight - messages.scrollTop <= 3;
+      update();
+      if (wasAtBottom) messages.scrollTop = messages.scrollHeight;
+    }
+
     function show(open) {
       panel.hidden = !open;
       button.setAttribute("aria-expanded", String(open));
@@ -86,11 +94,13 @@
     button.addEventListener("click", async event => {
       event.stopPropagation();
       if (pending || window.ebSelectMode?.isActive()) return;
-      if (translated) return show(panel.hidden);
+      if (translated) return updatePanel(() => show(panel.hidden));
 
       pending = true;
-      show(true);
-      output.innerHTML = `<span class="message-translation-loading">${window.ebLoadingDots?.html(4) ?? ""}<span>Menerjemahkan...</span></span>`;
+      updatePanel(() => {
+        output.innerHTML = `<span class="message-translation-loading">${window.ebLoadingDots?.html(4) ?? ""}<span>Menerjemahkan...</span></span>`;
+        show(true);
+      });
 
       try {
         const { data } = await supabaseClient.auth.getSession();
@@ -105,11 +115,15 @@
         if (views.get(node) !== view) return;
         if (result.sourceText !== text) throw new Error("Pesan berubah. Coba setelah chat diperbarui.");
         translated = result.translation;
-        output.textContent = translated;
-        output.lang = "id";
+        updatePanel(() => {
+          output.textContent = translated;
+          output.lang = "id";
+        });
       } catch (error) {
         if (views.get(node) !== view) return;
-        output.textContent = error instanceof SyntaxError ? "Terjemahan lagi tidak tersedia." : error.message;
+        updatePanel(() => {
+          output.textContent = error instanceof SyntaxError ? "Terjemahan lagi tidak tersedia." : error.message;
+        });
       } finally {
         pending = false;
       }
