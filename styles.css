@@ -525,6 +525,23 @@ html.has-session .login-screen{display:none!important}
   margin: 24px auto;
 }
 .chat-loader{margin:auto;display:flex;align-items:center;justify-content:center;min-height:180px;width:100%}
+.message-history-gap {
+  align-self: center;
+  margin: 8px auto;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--panel-radius);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.message-history-gap:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
 .older-messages-loader{display:flex;align-items:center;justify-content:center;padding:12px 0 8px;width:100%}
 .cover-banner{height:150px}
 .cover-avatar{top:104px;width:92px;height:92px}
