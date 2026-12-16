@@ -33,7 +33,7 @@
 		const thumb = img ? img.getAttribute('src') || '' : '';
 
 		document.getElementById('replyUser').textContent = isMine ? 'Anda' : user;
-		document.getElementById('replyText').textContent = text.length > 40 ? text.slice(0, 40) + '...' : text;
+		document.getElementById('replyText').textContent = text;
 		bar.style.display = 'flex';
 
 		if (typeof replyTo !== 'undefined') {
