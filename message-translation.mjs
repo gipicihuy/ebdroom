@@ -30,13 +30,14 @@ export async function translateMessage(request, env, getSupabase) {
 
     const messageUrl = new URL("/rest/v1/messages", url);
     messageUrl.search = new URLSearchParams({
-      id: "eq." + messageId, select: "text,deleted,file_url,file_type", limit: "1",
+      id: "eq." + messageId, select: "text,deleted,file_type", limit: "1",
     });
     const messages = await fetch(messageUrl, { headers, cache: "no-store" });
     if (!messages.ok) throw new Error("Message lookup failed");
     const [message] = await messages.json();
     const sourceText = message?.text?.trim();
-    if (!sourceText || message.deleted || message.file_url || message.file_type) {
+    const special = message?.file_type === "sticker/webp" || message?.file_type?.startsWith("system/");
+    if (!sourceText || message.deleted || special) {
       return json({ error: "Pesan teks tidak tersedia." }, 404);
     }
     if (sourceText.length > 2000) return json({ error: "Pesan terlalu panjang untuk diterjemahkan." }, 422);

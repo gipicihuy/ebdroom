@@ -43,14 +43,15 @@
   function attach(node, message) {
     const previous = views.get(node);
     const text = message.text?.trim();
-    const eligible = text && /\p{L}/u.test(text) && !message.deleted && !message.file_url && !message.file_type && !isClearlyIndonesian(text);
+    const special = message.file_type === "sticker/webp" || message.file_type?.startsWith("system/");
+    const eligible = text && /\p{L}/u.test(text) && !message.deleted && !special && !isClearlyIndonesian(text);
     if (eligible && previous?.text === text && previous.button.isConnected) return;
     previous?.button.remove();
     previous?.panel.remove();
     views.delete(node);
     if (!eligible) return;
 
-    const body = node.querySelector(".message-text");
+    const body = node.querySelector(".message-text, .message-caption");
     const timestamp = body?.querySelector(".timestamp");
     if (!timestamp) return;
 
