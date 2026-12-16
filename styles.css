@@ -575,8 +575,10 @@ html.has-session .login-screen{display:none!important}
 .search-toolbar .icon-btn:active{background:var(--surface-3);box-shadow:none}
 .search-toolbar .icon-btn:disabled{opacity:.35;cursor:default}
 .search-toolbar .icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.search-input-wrap{flex:1 1 auto;min-width:0;display:flex;align-items:center;background:var(--surface-3);border-radius:999px;padding:0 6px 0 14px;height:38px}
+.search-input-wrap{flex:1 1 auto;min-width:0;display:flex;align-items:center;background:var(--surface-3);border:1px solid transparent;border-radius:999px;padding:0 6px 0 14px;height:38px}
 .search-toolbar-input{flex:1 1 auto;min-width:0;border:0;background:transparent;color:var(--text-primary);font:inherit;font-size:.92rem}
+.search-input-wrap:focus-within { border-color: var(--accent-primary); }
+.search-toolbar-input:focus-visible { outline: none; }
 .search-toolbar-input::placeholder{color:var(--text-muted)}
 .search-clear-btn{width:28px!important;height:28px!important}
 .search-clear-btn[hidden]{display:none}
