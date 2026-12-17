@@ -1,6 +1,46 @@
 const MODEL = "@cf/meta/m2m100-1.2b";
 const MESSAGE_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
+const URL_PATTERN = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi;
+const MAX_SEGMENTS = 6;
+
+// Model m2m100 berhalusinasi ("WEB WEB WEB ...") kalau input memuat URL,
+// jadi URL dipisah dulu dan hanya teks di sekitarnya yang diterjemahkan.
+export function splitForTranslation(text) {
+  return text.split(URL_PATTERN).map((part, index) => ({ text: part, keep: index % 2 === 1 || !/\p{L}/u.test(part) }));
+}
+
+// Keluaran rusak: satu kata/kalimat pendek diulang-ulang.
+export function isDegenerate(source, translation) {
+  const words = translation.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length < 4) return false;
+  const unique = new Set(words);
+  const sourceWords = new Set(source.toLowerCase().split(/\s+/).filter(Boolean));
+  return unique.size <= 2 && sourceWords.size > unique.size + 1;
+}
+
+async function translateText(env, text) {
+  const result = await env.AI.run(MODEL, { text, source_lang: "en", target_lang: "id" });
+  return result?.translated_text?.trim() || "";
+}
+
+export async function translateWithLinks(env, sourceText) {
+  const parts = splitForTranslation(sourceText);
+  if (parts.filter((part) => !part.keep).length > MAX_SEGMENTS) throw new Error("Too many segments");
+  const out = await Promise.all(
+    parts.map(async (part) => {
+      if (part.keep) return part.text;
+      const lead = part.text.match(/^\s*/)[0];
+      const tail = part.text.match(/\s*$/)[0];
+      const core = part.text.trim();
+      const translated = await translateText(env, core);
+      if (!translated || isDegenerate(core, translated)) throw new Error("Bad translation");
+      return lead + translated + tail;
+    })
+  );
+  return out.join("").trim();
+}
+
 function json(body, status = 200, headers = {}) {
   return Response.json(body, { status, headers: { ...headers, "Cache-Control": "no-store" } });
 }
@@ -42,12 +82,7 @@ export async function translateMessage(request, env, getSupabase) {
     }
     if (sourceText.length > 2000) return json({ error: "Pesan terlalu panjang untuk diterjemahkan." }, 422);
 
-    const result = await env.AI.run(MODEL, {
-      text: sourceText,
-      source_lang: "en",
-      target_lang: "id",
-    });
-    const translation = result?.translated_text?.trim();
+    const translation = await translateWithLinks(env, sourceText);
     if (!translation) throw new Error("Empty translation");
     return json({ translation, sourceText });
   } catch {
