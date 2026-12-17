@@ -97,6 +97,18 @@ window.addEventListener("popstate", () => {
 function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
   const body = document.createElement("div");
   body.className = "bottom-sheet-body";
+  // Sentuhan yang dimulai saat isi sheet sudah ter-scroll tidak boleh berubah jadi tarikan sheet
+  // di tengah gesture (list mentok di atas lalu sheet ikut turun). Sheet baru bisa ditarik kalau
+  // sentuhan dimulai dari posisi paling atas.
+  body.addEventListener("touchstart", (event) => {
+    let scrolled = false;
+    for (let el = event.target instanceof Element ? event.target : null; el; el = el.parentElement) {
+      if (el.scrollTop > 0) { scrolled = true; break; }
+      if (el === body) break;
+    }
+    if (scrolled) body.setAttribute("data-base-ui-swipe-ignore", "");
+    else body.removeAttribute("data-base-ui-swipe-ignore");
+  }, { passive: true });
   let root: ReturnType<typeof createRoot> | undefined;
   let opened = false;
   let returnFocus: HTMLElement | null = null;
