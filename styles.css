@@ -930,9 +930,9 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 
 /* Ekor bubble (bubble tail): hanya bubble pertama dalam satu rentetan, mengarah ke avatar */
 .message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{content:"";position:absolute;top:-1px;width:13px;height:15px;pointer-events:none}
-.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:var(--panel-edge)}
+.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:linear-gradient(var(--panel-edge),var(--panel-edge)),var(--other-message)}
 .message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{background:inherit}
-.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:var(--user-message-edge)}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:linear-gradient(var(--user-message-edge),var(--user-message-edge)),var(--user-message)}
 .message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content{border-top-left-radius:0}
 .message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{left:-12px}
 .message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(100% 0,100% 100%,0 0)}
