@@ -1,4 +1,5 @@
 const CODE = /^[A-Za-z0-9_-]{21}[AQgw]$/;
+const PREVIEW_TOKEN = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const GENERIC_TITLE = 'Eberardos';
 const GENERIC_DESCRIPTION = 'Masuk ke Eberardos Room Chat untuk melihat pesan ini.';
 
@@ -16,15 +17,38 @@ function escapeHtml(value) {
   })[character]);
 }
 
-export async function renderMessageCard(request, code, html) {
+async function loadPreview(id, token, loadConfig) {
+  try {
+    const { url, key } = await loadConfig();
+    if (!url || !key) return null;
+    const response = await fetch(new URL('/rest/v1/rpc/read_message_preview', url), {
+      method: 'POST',
+      headers: { apikey: key, 'content-type': 'application/json' },
+      body: JSON.stringify({ message_id: id, preview_token: token }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!response.ok) return null;
+    const [preview] = await response.json();
+    if (typeof preview?.excerpt !== 'string' || !preview.excerpt) return null;
+    const title = typeof preview.display_name === 'string' && preview.display_name.trim();
+    return { title: title || GENERIC_TITLE, description: preview.excerpt };
+  } catch {
+    return null;
+  }
+}
+
+export async function renderMessageCard(request, code, html, loadConfig) {
   const id = decodeId(code);
   const requestUrl = new URL(request.url);
   const canonical = new URL(id ? '/m/' + code : '/m/tidak-valid', requestUrl);
   const version = requestUrl.searchParams.get('v');
   if (id && /^\d{1,3}$/.test(version || '')) canonical.searchParams.set('v', version);
 
-  const title = GENERIC_TITLE;
-  const description = GENERIC_DESCRIPTION;
+  const token = requestUrl.searchParams.get('preview');
+  const preview = id && PREVIEW_TOKEN.test(token || '') ? await loadPreview(id, token, loadConfig) : null;
+  if (preview) canonical.searchParams.set('preview', token);
+  const title = preview?.title || GENERIC_TITLE;
+  const description = preview?.description || GENERIC_DESCRIPTION;
   const image = new URL('/eberardos.jpg', canonical).href;
   const tags = {
     description,

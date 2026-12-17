@@ -150,6 +150,10 @@
 
 		addItem('fas fa-link', 'Salin link pesan', '', () => window.ebMessageLink.copy(msgId));
 
+		if (msg.user_id === uid() && msg.text?.trim()) {
+			addItem('far fa-eye', 'Salin link dengan preview', '', () => window.ebMessageLink.copyWithPreview(msgId));
+		}
+
 		addItem('far fa-smile', 'Reaksi', '', () => {
 			if (window.ebEmojiPicker) window.ebEmojiPicker.openForReaction(msgId);
 		});

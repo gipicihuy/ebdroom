@@ -1180,7 +1180,7 @@ export default {
     if (message && (a.method === "GET" || a.method === "HEAD")) {
       const shell = await n.ASSETS.fetch(new Request(new URL("/", a.url)));
       if (!shell.ok) return shell;
-      return renderMessageCard(a, message[1], await shell.text());
+      return renderMessageCard(a, message[1], await shell.text(), () => P(a, n));
     }
     if (t.pathname.startsWith("/@")) {
       return n.ASSETS.fetch(new Request(new URL("/", a.url), a));

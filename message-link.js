@@ -28,6 +28,20 @@
 		void copyToClipboard(url.href, 'Link pesan disalin');
 	}
 
+	async function copyWithPreview(id) {
+		const path = pathFor(id);
+		if (!path || !window.confirm('Nama tampilan dan cuplikan pesan ini akan terlihat oleh siapa pun yang mendapat link. Salin link dengan preview?')) return;
+		try {
+			const { data: token, error } = await supabaseClient.rpc('create_message_preview', { message_id: id });
+			if (error || !UUID.test(token || '')) throw new Error('Preview unavailable');
+			const url = new URL(path, window.location.origin);
+			url.searchParams.set('preview', token);
+			await copyToClipboard(url.href, 'Link dengan preview disalin');
+		} catch {
+			showChatToast('Preview pesan belum bisa dibuat. Coba lagi.');
+		}
+	}
+
 	function oauthRedirectUrl() {
 		const { origin, pathname } = window.location;
 		if (!idFromPath(pathname)) return origin + pathname;
@@ -63,5 +77,5 @@
 		return true;
 	}
 
-	window.ebMessageLink = { copy, oauthRedirectUrl, openFromLocation };
+	window.ebMessageLink = { copy, copyWithPreview, oauthRedirectUrl, openFromLocation };
 })();
