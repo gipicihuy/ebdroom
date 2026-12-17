@@ -929,8 +929,15 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 }
 
 /* Ekor bubble (bubble tail): hanya bubble pertama dalam satu rentetan, mengarah ke avatar */
-.message:not(.grouped):not(.media-message):not(.deleted-message) .message-content::before{content:"";position:absolute;top:-1px;width:8px;height:11px;background:inherit;pointer-events:none}
-.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message) .message-content{border-top-left-radius:0}
-.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message) .message-content::before{left:-7px;clip-path:polygon(100% 0,100% 100%,0 0)}
-.message.mine:not(.grouped):not(.media-message):not(.deleted-message) .message-content{border-top-right-radius:0}
-.message.mine:not(.grouped):not(.media-message):not(.deleted-message) .message-content::before{right:-7px;clip-path:polygon(0 0,100% 0,0 100%)}
+.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{content:"";position:absolute;top:-1px;width:13px;height:15px;pointer-events:none}
+.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:var(--panel-edge)}
+.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{background:inherit}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:var(--user-message-edge)}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content{border-top-left-radius:0}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{left:-12px}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(100% 0,100% 100%,0 0)}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{clip-path:polygon(calc(100% + 1px) 1px,calc(100% + 1px) calc(100% - 1.5px),2px 1px)}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content{border-top-right-radius:0}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{right:-12px}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(0 0,100% 0,0 100%)}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{clip-path:polygon(-1px 1px,calc(100% - 2px) 1px,-1px calc(100% - 1.5px))}
