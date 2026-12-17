@@ -927,3 +927,10 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
   justify-content: center;
   min-height: 65px;
 }
+
+/* Ekor bubble (bubble tail): hanya bubble pertama dalam satu rentetan, mengarah ke avatar */
+.message:not(.grouped):not(.media-message):not(.deleted-message) .message-content::before{content:"";position:absolute;top:-1px;width:8px;height:11px;background:inherit;pointer-events:none}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message) .message-content{border-top-left-radius:0}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message) .message-content::before{left:-7px;clip-path:polygon(100% 0,100% 100%,0 0)}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message) .message-content{border-top-right-radius:0}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message) .message-content::before{right:-7px;clip-path:polygon(0 0,100% 0,0 100%)}
