@@ -24,6 +24,12 @@
 		return sheetCtrl;
 	}
 
+	function defaultCreatorOf(u) {
+		return /\/stickers\/celsi-?[12]\.(?:webp|jpe?g|png)(?:[?#].*)?$/i.test(String(u || ''))
+			? 'celsi🥵'
+			: 'Eberardos';
+	}
+
 	function resolvePackInfo(url, senderName) {
 		const store = window.ebStickerStore;
 		const resolved = media(url);
@@ -33,7 +39,7 @@
 				return {
 					packId: null,
 					packName: 'Default',
-					creatorName: 'Eberardos',
+					creatorName: defaultCreatorOf(resolved),
 					stickers: defaults,
 					canAddPack: false,
 				};
@@ -92,7 +98,7 @@
 			</div>
 			<div class="sticker-sheet-meta">
 				<b>${esc(info.packName)}</b>
-				<small>Pembuat: ${esc(info.creatorName)}</small>
+				<small id="stickerSheetCreator">Pembuat: ${esc(info.creatorName)}</small>
 			</div>
 			${stripHtml}
 			<div class="profile-sheet-actions">
@@ -115,6 +121,7 @@
 		`);
 
 		const mainImg = body.querySelector('#stickerSheetMainImg');
+		const creatorEl = body.querySelector('#stickerSheetCreator');
 		const favBtn = body.querySelector('#stickerSheetFavBtn');
 
 		const syncFavBtn = () => {
@@ -126,6 +133,9 @@
 			btn.addEventListener('click', () => {
 				activeUrl = btn.dataset.url;
 				mainImg.src = activeUrl;
+				if (creatorEl && info.packName === 'Default') {
+					creatorEl.textContent = 'Pembuat: ' + defaultCreatorOf(activeUrl);
+				}
 				body.querySelectorAll('.sticker-sheet-thumb').forEach((b) => b.classList.toggle('active', b === btn));
 				syncFavBtn();
 			});

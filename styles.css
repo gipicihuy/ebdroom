@@ -202,7 +202,11 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
 #replyPreview{border-left:none!important;border-radius:var(--panel-radius)!important;overflow:hidden}
 #replyPreview::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:0;background:var(--accent-primary)}
 .message-avatar,.message .user .user-name-text{cursor:pointer}
+.bottom-sheet-head{flex:none;padding:4px 14px 0;touch-action:none;cursor:grab}
+.bottom-sheet-head[hidden]{display:none}
 .bottom-sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px max(18px,env(safe-area-inset-bottom))}
+#roomInfoSheet .bottom-sheet-body{display:flex;flex-direction:column;overflow:hidden;padding-top:0}
+#roomInfoSheet .room-sheet-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 #profileSheet {
   width: min(100%, 420px);
 }

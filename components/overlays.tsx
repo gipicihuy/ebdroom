@@ -95,20 +95,11 @@ window.addEventListener("popstate", () => {
 });
 
 function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
+  const head = document.createElement("div");
+  head.className = "bottom-sheet-head";
+  head.hidden = true;
   const body = document.createElement("div");
   body.className = "bottom-sheet-body";
-  // Sentuhan yang dimulai saat isi sheet sudah ter-scroll tidak boleh berubah jadi tarikan sheet
-  // di tengah gesture (list mentok di atas lalu sheet ikut turun). Sheet baru bisa ditarik kalau
-  // sentuhan dimulai dari posisi paling atas.
-  body.addEventListener("touchstart", (event) => {
-    let scrolled = false;
-    for (let el = event.target instanceof Element ? event.target : null; el; el = el.parentElement) {
-      if (el.scrollTop > 0) { scrolled = true; break; }
-      if (el === body) break;
-    }
-    if (scrolled) body.setAttribute("data-base-ui-swipe-ignore", "");
-    else body.removeAttribute("data-base-ui-swipe-ignore");
-  }, { passive: true });
   let root: ReturnType<typeof createRoot> | undefined;
   let opened = false;
   let returnFocus: HTMLElement | null = null;
@@ -122,16 +113,25 @@ function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
           <DrawerTitle className="sr-only">{sheetTitles[id] ?? "Panel"}</DrawerTitle>
           <DrawerClose className="sr-only ebd-drawer-keyboard-close">Tutup panel</DrawerClose>
           <DrawerPanel className="ebd-drawer-panel" ref={(node) => {
-            if (node && body.parentNode !== node) node.append(body);
+            if (node && body.parentNode !== node) node.append(head, body);
           }} />
         </DrawerPopup>
       </Drawer>,
     );
   }
 
-  function open(html?: string) {
+  function open(html?: string, headHtml?: string) {
+    if (typeof headHtml === "string" && headHtml.trim()) {
+      head.innerHTML = headHtml;
+      head.hidden = false;
+    } else {
+      head.innerHTML = "";
+      head.hidden = true;
+    }
     if (typeof html === "string") body.innerHTML = html;
     body.scrollTop = 0;
+    const list = body.querySelector(".room-sheet-list");
+    if (list) list.scrollTop = 0;
     if (!opened) {
       // Base UI skips the enter transition when a drawer mounts already open.
       if (!root) flushSync(render);
@@ -154,7 +154,7 @@ function create({ id, maxHeight = "85dvh", onClose }: SheetOptions) {
     onClose?.();
   }
 
-  return { open, close, isOpen: () => opened, getBody: () => body };
+  return { open, close, isOpen: () => opened, getBody: () => body, getHead: () => head };
 }
 
 Object.assign(window, { ebConfirmLogout: confirmLogout, ebBottomSheet: { create } });

@@ -119,7 +119,7 @@
 			})
 			.join('');
 
-		const body = ctrl.open(`
+		const headHtml = `
 			<div class="room-sheet-head">
 				<img class="room-sheet-avatar" src="eberardos.jpg" alt="Eberardos">
 				<div class="room-sheet-meta">
@@ -127,8 +127,11 @@
 					<span class="room-sheet-sub">${esc(sub)}</span>
 				</div>
 			</div>
-			<div class="room-sheet-list">${rowsHtml || '<div class="room-sheet-empty">Belum ada anggota</div>'}</div>
-		`);
+		`;
+		const body = ctrl.open(
+			`<div class="room-sheet-list">${rowsHtml || '<div class="room-sheet-empty">Belum ada anggota</div>'}</div>`,
+			headHtml
+		);
 
 		body.querySelectorAll('.room-member-row').forEach((btn) => {
 			btn.addEventListener('click', () => {
