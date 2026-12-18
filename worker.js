@@ -1182,6 +1182,16 @@ function sanitizeBotFileName(title) {
   return `${clean || "audio"}.mp3`;
 }
 
+function formatShortViews(raw) {
+  if (raw == null || raw === "") return "-";
+  const digits = typeof raw === "number" ? Math.round(raw) : Number(String(raw).replace(/[^\d]/g, ""));
+  if (!Number.isFinite(digits) || digits <= 0) return String(raw || "-");
+  const fmt = (val, suffix) => `${String(Math.round(val * 10) / 10).replace(/\.0$/, "").replace(".", ",")} ${suffix}`;
+  if (digits >= 1_000_000_000) return fmt(digits / 1_000_000_000, "M");
+  if (digits >= 1_000_000) return fmt(digits / 1_000_000, "JT");
+  return digits.toLocaleString("id-ID");
+}
+
 async function handleBotPlay(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const auth = await requireSupabaseUser(request, env);
@@ -1262,11 +1272,12 @@ async function handleBotPlay(request, env) {
     }
 
     const channelName = track.author?.nickname || track.author?.unique_id || "-";
-    const viewsText = track.views || "-";
+    const viewsText = formatShortViews(track.views);
     const detailText = [
-      `🎵 *${track.title || query}*`,
-      `Channel: ${channelName}`,
-      `Durasi: \`${track.duration || "-"}\`  ·  Views: \`${viewsText}\``,
+      `🎵 ${track.title || query}`,
+      `📺 Channel : ${channelName}`,
+      `⏱️ Durasi : ${track.duration || "-"}`,
+      `👁️ Views : ${viewsText}`,
     ].join("\n");
 
     const rt = body?.replyTo && typeof body.replyTo === "object" ? body.replyTo : null;
