@@ -1210,7 +1210,7 @@ async function handleBotPlay(request, env) {
   }
   const query = String(body?.query || "").replace(/\s+/g, " ").trim().slice(0, 120);
   if (!query) {
-    return Response.json({ ok: false, error: "Gunakan: .play <judul lagu>" }, { status: 400, headers: { "cache-control": "no-store" } });
+    return Response.json({ ok: false, error: "Gunakan: .play atau /play <judul lagu>" }, { status: 400, headers: { "cache-control": "no-store" } });
   }
   const cfg = await P(request, env);
   if (!cfg?.url || !cfg?.key) {
