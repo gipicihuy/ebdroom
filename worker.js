@@ -1219,13 +1219,10 @@ async function handleBotPlay(request, env) {
     }
     const viewsText = typeof botData.views === "number" ? botData.views.toLocaleString("id-ID") : "-";
     const detailText = [
-      "🎵 YouTube Play",
-      `• Judul: ${botData.title || query}`,
-      `• Channel: ${botData.channel || "-"}`,
-      `• Durasi: ${botData.duration || "-"}`,
-      `• Views: ${viewsText}`,
-      botData.videoUrl ? `• Link: ${botData.videoUrl}` : "",
-    ].filter(Boolean).join("\n");
+      `🎵 *${botData.title || query}*`,
+      `Channel: ${botData.channel || "-"}`,
+      `Durasi: \`${botData.duration || "-"}\`  ·  Views: \`${viewsText}\``,
+    ].join("\n");
 
     const rt = body?.replyTo && typeof body.replyTo === "object" ? body.replyTo : null;
     const safeReplyTo = rt && rt.messageId ? {

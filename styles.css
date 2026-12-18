@@ -952,6 +952,7 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 .message.bot-message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:linear-gradient(var(--message-edge),var(--message-edge)),#162332}
 .message.bot-message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{background:#162332}
 .message.bot-message .user .user-name-text{color:#7cc4ff;font-weight:700}
+.message.bot-message .message-caption,.message.bot-message .message-text{white-space:pre-line;line-height:1.48}
 .message.bot-message .message-reply-container{background:rgba(88,166,255,.12);border-left-color:#58a6ff}
 .message.bot-message .reply-sender{color:#7cc4ff}
 .message.bot-message .chat-audio{background:rgba(8,16,28,.45);border-color:rgba(88,166,255,.22)}
