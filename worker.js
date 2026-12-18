@@ -1173,6 +1173,15 @@ async function handlePreview(req,urlObj,env){
   }
 }
 
+function sanitizeBotFileName(title) {
+  const clean = String(title || "audio")
+    .replace(/[\\/:*?"<>|\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
+  return `${clean || "audio"}.mp3`;
+}
+
 async function handleBotPlay(request, env) {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const auth = await requireSupabaseUser(request, env);
@@ -1197,31 +1206,67 @@ async function handleBotPlay(request, env) {
   if (!cfg?.url || !cfg?.key) {
     return Response.json({ ok: false, error: "Konfigurasi Supabase tidak tersedia" }, { status: 503, headers: { "cache-control": "no-store" } });
   }
-  const botBase = (env?.BOT_API_URL || "https://amfinder.web.id/_ebdroom_bot").replace(/\/+$/, "");
   const authHeader = request.headers.get("authorization") || "";
   try {
-    const botRes = await fetch(`${botBase}/play`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: authHeader,
-        "x-supabase-key": cfg.key,
-      },
-      body: JSON.stringify({ query }),
-      signal: AbortSignal.timeout(90000),
+    const apiUrl = `https://apiii-xrina.my.id/download/play?q=${encodeURIComponent(query)}`;
+    const apiRes = await fetch(apiUrl, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(45000),
     });
-    const botData = await botRes.json().catch(() => null);
-    if (!botRes.ok || !botData?.ok || !botData?.audioUrl) {
+    const apiJson = await apiRes.json().catch(() => null);
+    const track = apiJson?.status && apiJson?.data ? apiJson.data : null;
+    const mediaUrl = track?.music || (Array.isArray(track?.media) ? track.media[0] : "");
+    if (!apiRes.ok || !track || !mediaUrl) {
       return Response.json(
-        { ok: false, error: botData?.error || "Amba Bot gagal memproses .play" },
-        { status: botRes.status >= 400 ? botRes.status : 502, headers: { "cache-control": "no-store" } }
+        { ok: false, error: `Lagu "${query}" tidak ditemukan.` },
+        { status: 404, headers: { "cache-control": "no-store" } }
       );
     }
-    const viewsText = typeof botData.views === "number" ? botData.views.toLocaleString("id-ID") : "-";
+
+    const mp3Res = await fetch(mediaUrl, { signal: AbortSignal.timeout(45000) });
+    if (!mp3Res.ok) {
+      return Response.json(
+        { ok: false, error: "Gagal mengunduh file MP3." },
+        { status: 502, headers: { "cache-control": "no-store" } }
+      );
+    }
+    const mp3Buf = await mp3Res.arrayBuffer();
+    if (!mp3Buf.byteLength) {
+      return Response.json(
+        { ok: false, error: "File MP3 kosong." },
+        { status: 502, headers: { "cache-control": "no-store" } }
+      );
+    }
+    if (mp3Buf.byteLength > 26214400) {
+      return Response.json(
+        { ok: false, error: "Ukuran audio terlalu besar (maksimal 25MB)." },
+        { status: 413, headers: { "cache-control": "no-store" } }
+      );
+    }
+
+    const fileName = sanitizeBotFileName(track.title || query);
+    const form = new FormData();
+    form.append("file", new Blob([mp3Buf], { type: "audio/mpeg" }), fileName);
+    const upRes = await fetch(S, {
+      method: "POST",
+      headers: { accept: "application/json" },
+      body: form,
+      signal: AbortSignal.timeout(30000),
+    });
+    const upJson = await upRes.json().catch(() => null);
+    if (!upRes.ok || !upJson?.success || typeof upJson.url !== "string" || !upJson.url.startsWith("https://")) {
+      return Response.json(
+        { ok: false, error: upJson?.message || "Gagal mengupload MP3 ke CDN." },
+        { status: 502, headers: { "cache-control": "no-store" } }
+      );
+    }
+
+    const channelName = track.author?.nickname || track.author?.unique_id || "-";
+    const viewsText = track.views || "-";
     const detailText = [
-      `🎵 *${botData.title || query}*`,
-      `Channel: ${botData.channel || "-"}`,
-      `Durasi: \`${botData.duration || "-"}\`  ·  Views: \`${viewsText}\``,
+      `🎵 *${track.title || query}*`,
+      `Channel: ${channelName}`,
+      `Durasi: \`${track.duration || "-"}\`  ·  Views: \`${viewsText}\``,
     ].join("\n");
 
     const rt = body?.replyTo && typeof body.replyTo === "object" ? body.replyTo : null;
@@ -1241,8 +1286,8 @@ async function handleBotPlay(request, env) {
       },
       body: JSON.stringify({
         p_text: detailText,
-        p_file_url: botData.audioUrl,
-        p_file_name: botData.fileName || "audio.mp3",
+        p_file_url: upJson.url,
+        p_file_name: fileName,
         p_file_type: "audio/mpeg",
         p_reply_to: safeReplyTo,
       }),
