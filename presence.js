@@ -15,6 +15,7 @@
 
 	function isOnline(id) {
 		if (!id) return false;
+		if (id === 'amba-bot') return true;
 		if (userId && id === userId) return true;
 		return online.has(id);
 	}

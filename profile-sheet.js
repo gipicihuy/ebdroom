@@ -45,12 +45,13 @@
 		const handle = user?.username || (handleHint && typeof normalizeUsername === 'function' ? normalizeUsername(handleHint) : handleHint);
 		const verified = typeof isUserVerified === 'function' ? isUserVerified(id) : Boolean(user?.verified);
 		const badge = window.ebVerifiedBadge?.html(verified) || '';
-		const canVerify = typeof canManageProfileVerification === 'function' && canManageProfileVerification(id);
+		const botBadge = user?.isBot ? '<span class="bot-badge"><i class="fas fa-robot"></i> BOT</span>' : '';
+		const canVerify = !user?.isBot && typeof canManageProfileVerification === 'function' && canManageProfileVerification(id);
 		const body = ctrl.open(`
 			<div class="profile-preview-identity">
 				<img class="profile-preview-avatar" src="${esc(user?.avatar || 'default-avatar.jpg')}" alt="">
 				<div class="profile-preview-meta">
-					<h3 class="profile-preview-name"><span>${esc(name)}</span>${badge}</h3>
+					<h3 class="profile-preview-name"><span>${esc(name)}</span>${verified ? badge : ''}${botBadge}</h3>
 					${handle ? `<p class="profile-preview-handle">@${esc(handle)}</p>` : ''}
 				</div>
 			</div>

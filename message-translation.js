@@ -43,7 +43,8 @@
   function attach(node, message) {
     const previous = views.get(node);
     const text = message.text?.trim();
-    const special = message.file_type === "sticker/webp" || message.file_type?.startsWith("system/");
+    const isBot = !message.user_id && message.user_name === "Amba Bot";
+    const special = isBot || message.file_type === "sticker/webp" || message.file_type?.startsWith("system/");
     const eligible = text && /\p{L}/u.test(text) && !message.deleted && !special && !isClearlyIndonesian(text);
     if (eligible && previous?.text === text && previous.button.isConnected) return;
     previous?.button.remove();
