@@ -38,7 +38,7 @@ alter function public.enforce_profile_verified_permission() security invoker;
 
 Untuk database Supabase yang sudah aktif, jalankan
 `supabase/migrations/20261215072500_three_message_pins.sql` sekali di SQL Editor.
-Migrasi mempertahankan pin yang ada dan menambah batas tiga pin di database.
+Migrasi mempertahankan pin yang ada dan menambah batas empat pin di database.
 
 ## Proteksi spam chat
 

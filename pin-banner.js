@@ -1,6 +1,6 @@
 (function () {
 	const PIN_OWNER_ID = 'e3fe4a8e-e4d4-422f-bae3-8d5ac822270c';
-	const PIN_LIMIT = 3;
+	const PIN_LIMIT = 4;
 	const fields = 'id,text,file_type,file_name,deleted,pinned_at,pinned_by,pin_slot';
 	let pins = [];
 	let activeId = null;
@@ -146,7 +146,7 @@
 			await load();
 			const removing = isMessagePinned(msg);
 			if (!removing && pins.length >= PIN_LIMIT) {
-				alert('Sudah ada tiga sematan. Lepas salah satu sebelum menyematkan pesan ini.');
+				alert('Sudah ada empat sematan. Lepas salah satu sebelum menyematkan pesan ini.');
 				return;
 			}
 			const change = removing
