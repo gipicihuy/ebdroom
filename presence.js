@@ -57,13 +57,20 @@
 		return 'Terakhir dilihat ' + d.toLocaleDateString('id-ID', dateOpts) + ' pukul ' + hm;
 	}
 
+	function isTyping(id) {
+		if (!id || !window.ebTyping || typeof window.ebTyping.getRoster !== 'function') return false;
+		return window.ebTyping.getRoster().some((u) => u.user_id === id);
+	}
+
 	function statusText(user) {
+		if (isTyping(user.id)) return 'sedang mengetik\u2026';
 		return isOnline(user.id) ? 'Online' : ago(lastSeenOf(user));
 	}
 
 	function rowHtml(user) {
-		const on = isOnline(user.id);
-		return '<small class="users-row-seen' + (on ? ' online' : '') + '">' + statusText(user) + '</small>';
+		const typing = isTyping(user.id);
+		const on = isOnline(user.id) && !typing;
+		return '<small class="users-row-seen' + (on ? ' online' : '') + (typing ? ' typing' : '') + '" data-seen-uid="' + user.id + '">' + statusText(user) + '</small>';
 	}
 
 	function dotHtml(user) {
@@ -71,11 +78,32 @@
 	}
 
 	function detailHtml(user) {
-		const on = isOnline(user.id);
-		return '<div class="cover-seen' + (on ? ' online' : '') + '" data-seen-uid="' + user.id + '">' + (on ? '<span class="presence-dot inline"></span>' : '') + statusText(user) + '</div>';
+		const typing = isTyping(user.id);
+		const on = isOnline(user.id) && !typing;
+		return '<div class="cover-seen' + (on ? ' online' : '') + (typing ? ' typing' : '') + '" data-seen-uid="' + user.id + '">' + (on ? '<span class="presence-dot inline"></span>' : '') + statusText(user) + '</div>';
+	}
+
+	// Segarkan semua label status yang sedang tampil (daftar member, sheet info room, profil)
+	// tanpa merender ulang daftarnya, supaya posisi scroll tidak berubah.
+	function paintSeen() {
+		document.querySelectorAll('[data-seen-uid]').forEach((el) => {
+			const id = el.dataset.seenUid;
+			const user = (typeof usersCache !== 'undefined' && Array.isArray(usersCache) ? usersCache.find((u) => u.id === id) : null) || { id };
+			const typing = isTyping(id);
+			const on = isOnline(id) && !typing;
+			el.classList.toggle('typing', typing);
+			el.classList.toggle('online', on);
+			const inline = el.classList.contains('cover-seen');
+			const html = (inline && on ? '<span class="presence-dot inline"></span>' : '') + statusText(user);
+			if (el.dataset.seenHtml !== html) {
+				el.dataset.seenHtml = html;
+				el.innerHTML = html;
+			}
+		});
 	}
 
 	function refreshUi() {
+		paintSeen();
 		const panel = document.getElementById('usersPanel');
 		if (!panel || !panel.classList.contains('open')) return;
 		const listView = document.getElementById('usersListView');
@@ -194,6 +222,7 @@
 		});
 	}
 
+	window.addEventListener('ebtyping', paintSeen);
 	window.ebPresence = { isOnline, onlineCount, statusText, rowHtml, dotHtml, detailHtml, refresh: refreshUi };
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 	else init();
