@@ -95,7 +95,7 @@
 		if (typeof currentUser === 'undefined' || !currentUser) return;
 		const ctrl = getSheet();
 		if (!ctrl) return;
-		if ((!Array.isArray(usersCache) || !usersCache.length) && typeof refreshUsersCache === 'function') {
+		if ((!Array.isArray(usersCache) || !usersCache.some((u) => !u.isBot)) && typeof refreshUsersCache === 'function') {
 			await refreshUsersCache().catch(() => {});
 		}
 		const list = (typeof usersCache !== 'undefined' && Array.isArray(usersCache) ? usersCache : []).slice();
