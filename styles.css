@@ -967,3 +967,6 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 .message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;left:-16.31px;top:-3px;width:15.31px;height:18.1px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
 .message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;right:-16.31px;top:-3px;width:15.31px;height:18.1px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
 @media(prefers-reduced-motion:reduce){.message-content.flash>.flash-tail{animation:none!important}}
+
+html,body{overscroll-behavior:none}
+.messages{overscroll-behavior-y:contain}
