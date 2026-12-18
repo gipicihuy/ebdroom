@@ -1197,7 +1197,7 @@ async function handleBotPlay(request, env) {
   if (!cfg?.url || !cfg?.key) {
     return Response.json({ ok: false, error: "Konfigurasi Supabase tidak tersedia" }, { status: 503, headers: { "cache-control": "no-store" } });
   }
-  const botBase = (env?.BOT_API_URL || "http://38.49.212.111:4050").replace(/\/+$/, "");
+  const botBase = (env?.BOT_API_URL || "https://amfinder.web.id/_ebdroom_bot").replace(/\/+$/, "");
   const authHeader = request.headers.get("authorization") || "";
   try {
     const botRes = await fetch(`${botBase}/play`, {
