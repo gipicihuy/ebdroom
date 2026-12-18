@@ -945,3 +945,15 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 .message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{right:-12px}
 .message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(0 0,100% 0,0 100%)}
 .message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{clip-path:polygon(-1px 1px,calc(100% - 2px) 1px,-1px calc(100% - 1.5px))}
+
+/* Amba Bot special bubble */
+.message.bot-message .message-avatar{box-shadow:0 0 0 2px rgba(88,166,255,.55)}
+.message.bot-message .message-content{--message-edge:rgba(88,166,255,.46);background:linear-gradient(155deg,#162332 0%,#171d29 55%,#1d1a2a 100%);box-shadow:0 0 0 1px rgba(88,166,255,.18),0 8px 22px rgba(48,128,255,.14),var(--raise-sm)}
+.message.bot-message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:linear-gradient(var(--message-edge),var(--message-edge)),#162332}
+.message.bot-message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{background:#162332}
+.message.bot-message .user .user-name-text{color:#7cc4ff;font-weight:700}
+.message.bot-message .message-reply-container{background:rgba(88,166,255,.12);border-left-color:#58a6ff}
+.message.bot-message .reply-sender{color:#7cc4ff}
+.message.bot-message .chat-audio{background:rgba(8,16,28,.45);border-color:rgba(88,166,255,.22)}
+.bot-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#58a6ff,#7b8cff);color:#071426;font-size:.56rem;font-weight:800;letter-spacing:.06em;line-height:1.3;box-shadow:0 1px 8px rgba(88,166,255,.35)}
+.bot-badge i{font-size:.54rem}

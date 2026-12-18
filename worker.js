@@ -1173,6 +1173,102 @@ async function handlePreview(req,urlObj,env){
   }
 }
 
+async function handleBotPlay(request, env) {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  const auth = await requireSupabaseUser(request, env);
+  if (!auth.ok) return auth.response;
+  if (env?.UPLOAD_LIMIT) {
+    const quota = await env.UPLOAD_LIMIT.limit({ key: `bot:${auth.user.id}` });
+    if (!quota.success) {
+      return Response.json({ ok: false, error: "Terlalu sering memakai .play, tunggu sebentar." }, { status: 429, headers: { "cache-control": "no-store" } });
+    }
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ ok: false, error: "Payload tidak valid" }, { status: 400, headers: { "cache-control": "no-store" } });
+  }
+  const query = String(body?.query || "").replace(/\s+/g, " ").trim().slice(0, 120);
+  if (!query) {
+    return Response.json({ ok: false, error: "Gunakan: .play <judul lagu>" }, { status: 400, headers: { "cache-control": "no-store" } });
+  }
+  const cfg = await P(request, env);
+  if (!cfg?.url || !cfg?.key) {
+    return Response.json({ ok: false, error: "Konfigurasi Supabase tidak tersedia" }, { status: 503, headers: { "cache-control": "no-store" } });
+  }
+  const botBase = (env?.BOT_API_URL || "http://38.49.212.111:4050").replace(/\/+$/, "");
+  const authHeader = request.headers.get("authorization") || "";
+  try {
+    const botRes = await fetch(`${botBase}/play`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: authHeader,
+        "x-supabase-key": cfg.key,
+      },
+      body: JSON.stringify({ query }),
+      signal: AbortSignal.timeout(90000),
+    });
+    const botData = await botRes.json().catch(() => null);
+    if (!botRes.ok || !botData?.ok || !botData?.audioUrl) {
+      return Response.json(
+        { ok: false, error: botData?.error || "Amba Bot gagal memproses .play" },
+        { status: botRes.status >= 400 ? botRes.status : 502, headers: { "cache-control": "no-store" } }
+      );
+    }
+    const viewsText = typeof botData.views === "number" ? botData.views.toLocaleString("id-ID") : "-";
+    const detailText = [
+      "🎵 YouTube Play",
+      `• Judul: ${botData.title || query}`,
+      `• Channel: ${botData.channel || "-"}`,
+      `• Durasi: ${botData.duration || "-"}`,
+      `• Views: ${viewsText}`,
+      botData.videoUrl ? `• Link: ${botData.videoUrl}` : "",
+    ].filter(Boolean).join("\n");
+
+    const rt = body?.replyTo && typeof body.replyTo === "object" ? body.replyTo : null;
+    const safeReplyTo = rt && rt.messageId ? {
+      messageId: String(rt.messageId).slice(0, 64),
+      user: String(rt.user || "User").slice(0, 40),
+      userId: auth.user.id,
+      text: String(rt.text || `.play ${query}`).slice(0, 140),
+    } : null;
+
+    const rpcRes = await fetch(new URL("/rest/v1/rpc/send_amba_bot_message", cfg.url), {
+      method: "POST",
+      headers: {
+        apikey: cfg.key,
+        authorization: authHeader,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        p_text: detailText,
+        p_file_url: botData.audioUrl,
+        p_file_name: botData.fileName || "audio.mp3",
+        p_file_type: "audio/mpeg",
+        p_reply_to: safeReplyTo,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!rpcRes.ok) {
+      const errJson = await rpcRes.json().catch(() => null);
+      const errMsg = errJson?.message || "Gagal mengirim balasan Amba Bot";
+      return Response.json(
+        { ok: false, error: errMsg },
+        { status: rpcRes.status === 429 || errJson?.code === "PT429" ? 429 : 502, headers: { "cache-control": "no-store" } }
+      );
+    }
+    const msgId = await rpcRes.json().catch(() => null);
+    return Response.json({ ok: true, id: msgId }, { headers: { "cache-control": "no-store" } });
+  } catch (err) {
+    return Response.json(
+      { ok: false, error: err?.name === "TimeoutError" ? "Waktu pencarian audio habis, coba lagi." : "Amba Bot sedang sibuk, coba lagi." },
+      { status: 504, headers: { "cache-control": "no-store" } }
+    );
+  }
+}
+
 export default {
   async fetch(a, n) {
     const t = new URL(a.url);
@@ -1189,6 +1285,7 @@ export default {
       return manageVip(a, n, t);
     }
     if (t.pathname === "/api/translate") return translateMessage(a, n, () => P(a, n));
+    if (t.pathname === "/api/bot/play") return handleBotPlay(a, n);
     return t.pathname === "/api/upload"
       ? _(a, t, n)
       : t.pathname === "/api/preview"
