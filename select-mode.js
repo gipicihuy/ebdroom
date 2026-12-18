@@ -13,14 +13,6 @@
 	let reactAllowed = false;
 	const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
-	function uid() {
-		return typeof currentUser !== 'undefined' && currentUser ? currentUser.id : null;
-	}
-
-	function userIsAdmin() {
-		return typeof isAdmin === 'function' && typeof currentUser !== 'undefined' && currentUser && isAdmin(currentUser.email);
-	}
-
 	function getMsgData(id) {
 		return window.ebMessageMenu && typeof window.ebMessageMenu.getMessage === 'function'
 			? window.ebMessageMenu.getMessage(id)
@@ -170,7 +162,6 @@
 		tb.querySelector('#selectCount').textContent = String(selectedIds.size);
 
 		const msgs = Array.from(selectedIds).map(getMsgData).filter(Boolean);
-		const myId = uid();
 		const replyBtn = tb.querySelector('#selectReplyBtn');
 		const editBtn = tb.querySelector('#selectEditBtn');
 		const copyBtn = tb.querySelector('#selectCopyBtn');
@@ -185,8 +176,10 @@
 		copyBtn.hidden = !msgs.some((m) => m && !m.deleted && (m.text || '').trim());
 		linkBtn.hidden = !(single && !single.deleted);
 
-		const canDelAll = msgs.length === selectedIds.size && msgs.length > 0 && msgs.every((m) => !m.deleted && (m.user_id === myId || userIsAdmin()));
+		const canDelAll = msgs.length === selectedIds.size && msgs.length > 0 && msgs.every(canDeleteChatMessage);
 		delBtn.hidden = !canDelAll;
+		delBtn.title = canPermanentlyDeleteMessages() ? 'Hapus permanen' : 'Hapus';
+		delBtn.setAttribute('aria-label', delBtn.title);
 
 		const showPin = Boolean(single && !single.deleted && window.ebPinBanner && window.ebPinBanner.canPin());
 		pinBtn.hidden = !showPin;
@@ -307,22 +300,14 @@
 
 	async function handleDelete() {
 		const ids = Array.from(selectedIds);
-		if (!ids.length) return;
-		const msgs = ids.map(getMsgData).filter(Boolean);
-		const myId = uid();
-		if (!msgs.length || !msgs.every((m) => !m.deleted && (m.user_id === myId || userIsAdmin()))) return;
-		if (!confirm(ids.length === 1 ? 'Hapus pesan ini?' : `Hapus ${ids.length} pesan terpilih?`)) return;
-		try {
-			const { error } = await supabaseClient
-				.from('messages')
-				.update({ deleted: true, text: '', file_url: '', file_name: '', file_type: '' })
-				.in('id', ids);
-			if (error) throw error;
-		} catch (err) {
-			alert('Gagal menghapus pesan: ' + (err.message || err));
-		} finally {
-			exit();
-		}
+		if (!ids.length || !ids.map(getMsgData).every(canDeleteChatMessage)) return;
+		if (await deleteChatMessages(ids)) exit();
+	}
+
+	function forgetMessage(id) {
+		if (!selectedIds.delete(id)) return;
+		if (selectedIds.size === 0) exit();
+		else updateToolbar();
 	}
 
 	function isSelectable(msgEl) {
@@ -438,6 +423,7 @@
 		init,
 		enter,
 		exit,
+		forgetMessage,
 		isActive: () => active,
 	};
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

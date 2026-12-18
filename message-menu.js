@@ -11,10 +11,6 @@
 		return typeof currentUser !== 'undefined' && currentUser ? currentUser.id : null;
 	}
 
-	function userIsAdmin() {
-		return typeof isAdmin === 'function' && typeof currentUser !== 'undefined' && currentUser && isAdmin(currentUser.email);
-	}
-
 	function closeMenu() {
 		if (menuEl) {
 			menuEl.remove();
@@ -91,6 +87,7 @@
 
 		menuEl = document.createElement('div');
 		menuEl.className = 'msg-context-overlay';
+		menuEl.dataset.messageId = msgId;
 
 		const box = document.createElement('div');
 		box.className = 'msg-context-box';
@@ -172,8 +169,8 @@
 			addItem('fas fa-pen', 'Edit', '', () => openEditModal(msg));
 		}
 
-		if (msg.user_id === uid() || userIsAdmin()) {
-			addItem('fas fa-trash', 'Hapus', 'danger', () => {
+		if (canDeleteChatMessage(msg)) {
+			addItem('fas fa-trash', canPermanentlyDeleteMessages() ? 'Hapus permanen' : 'Hapus', 'danger', () => {
 				if (typeof window.deleteMessage === 'function') window.deleteMessage(msgId);
 			});
 		}
@@ -215,6 +212,10 @@
 	window.ebMessageMenu = {
 		init,
 		registerMessage,
+		forgetMessage(id) {
+			msgCache.delete(id);
+			if (menuEl?.dataset.messageId === id) closeMenu();
+		},
 		getMessage: (id) => msgCache.get(id),
 		canEditMessage,
 		openEditModal,
