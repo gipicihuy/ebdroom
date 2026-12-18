@@ -13,6 +13,11 @@
 	let reactAllowed = false;
 	const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
+	// Bubble "pesan ini telah dihapus" hanya bisa dipilih oleh owner (untuk dihapus permanen).
+	function isDeletedBlocked(el) {
+		return el.classList.contains('deleted-message') && !(typeof canPermanentlyDeleteMessages === 'function' && canPermanentlyDeleteMessages());
+	}
+
 	function getMsgData(id) {
 		return window.ebMessageMenu && typeof window.ebMessageMenu.getMessage === 'function'
 			? window.ebMessageMenu.getMessage(id)
@@ -194,7 +199,7 @@
 	function enter(id) {
 		if (!id) return;
 		const el = document.getElementById('message-' + id);
-		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
+		if (!el || isDeletedBlocked(el) || el.classList.contains('system-label')) return;
 		if (window.ebHeaderSearch && typeof window.ebHeaderSearch.isActive === 'function' && window.ebHeaderSearch.isActive()) {
 			window.ebHeaderSearch.close();
 		}
@@ -211,7 +216,7 @@
 	function toggle(id) {
 		if (!active || !id) return;
 		const el = document.getElementById('message-' + id);
-		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
+		if (!el || isDeletedBlocked(el) || el.classList.contains('system-label')) return;
 		reactAllowed = false;
 		if (selectedIds.has(id)) {
 			selectedIds.delete(id);
@@ -227,7 +232,7 @@
 	function addLatest(id) {
 		if (!active || !id) return;
 		const el = document.getElementById('message-' + id);
-		if (!el || el.classList.contains('deleted-message') || el.classList.contains('system-label')) return;
+		if (!el || isDeletedBlocked(el) || el.classList.contains('system-label')) return;
 		selectedIds.delete(id);
 		selectedIds.add(id);
 		reactAllowed = true;
@@ -311,7 +316,7 @@
 	}
 
 	function isSelectable(msgEl) {
-		return Boolean(msgEl && msgEl.id && msgEl.id.startsWith('message-') && !msgEl.classList.contains('deleted-message') && !msgEl.classList.contains('system-label'));
+		return Boolean(msgEl && msgEl.id && msgEl.id.startsWith('message-') && !isDeletedBlocked(msgEl) && !msgEl.classList.contains('system-label'));
 	}
 
 	function messageAtY(y) {
