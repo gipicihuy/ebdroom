@@ -959,8 +959,11 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 .bot-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#58a6ff,#7b8cff);color:#071426;font-size:.56rem;font-weight:800;letter-spacing:.06em;line-height:1.3;box-shadow:0 1px 8px rgba(88,166,255,.35)}
 .bot-badge i{font-size:.54rem}
 
-/* Sorotan saat lompat ke pesan asli: lapisan garis ekor dibesarkan 2px ke luar dan diwarnai aksen
-   supaya ring-nya tebal sama dengan ring bubble (3px) dan menyambung di sepanjang tepi ekor. */
-.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash::before{left:-16.4px;top:-3px;width:17.4px;height:20px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,100% 100%);animation:tailFlash 1.4s ease-out forwards}
-.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash::before{left:auto;right:-16.4px;top:-3px;width:17.4px;height:20px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,0 100%);animation:tailFlash 1.4s ease-out forwards}
-@media(prefers-reduced-motion:reduce){.message-content.flash::before{animation-duration:.01s!important;animation-fill-mode:none!important}}
+/* Sorotan saat lompat ke pesan asli: ring ekor 3 lapis seperti bubble (aksen 2px di luar, garis abu 1px, lalu isi).
+   Elemen .flash-tail dipasang sementara oleh c.js dan berada di belakang ::before (garis) dan ::after (isi). */
+.flash-tail{display:none}
+.message-content.flash::before{z-index:1}
+.message-content.flash::after{z-index:2}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;left:-16.4px;top:-3px;width:17.4px;height:20px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;right:-16.4px;top:-3px;width:17.4px;height:20px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
+@media(prefers-reduced-motion:reduce){.message-content.flash>.flash-tail{animation:none!important}}

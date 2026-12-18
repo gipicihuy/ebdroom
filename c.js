@@ -129,9 +129,17 @@ window.jumpToMessage = async function(id, { requireAvailable = false, waitForArr
     }
     const content = message.querySelector(".message-content") || message;
     content.classList.remove("flash");
+    content.querySelectorAll(":scope > .flash-tail").forEach((el) => el.remove());
     void content.offsetWidth;
     content.classList.add("flash");
-    setTimeout(() => content.classList.remove("flash"), 1500);
+    const flashTail = document.createElement("i");
+    flashTail.className = "flash-tail";
+    flashTail.setAttribute("aria-hidden", "true");
+    content.appendChild(flashTail);
+    setTimeout(() => {
+      content.classList.remove("flash");
+      flashTail.remove();
+    }, 1500);
     return true;
   }
 
