@@ -933,18 +933,18 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 }
 
 /* Ekor bubble (bubble tail): hanya bubble pertama dalam satu rentetan, mengarah ke avatar */
-.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{content:"";position:absolute;top:-1px;width:13px;height:15px;pointer-events:none}
+.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{content:"";position:absolute;top:-1px;width:12px;height:15px;pointer-events:none}
 .message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:linear-gradient(var(--message-edge),var(--message-edge)),var(--other-message)}
 .message:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{background:inherit}
 .message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{background:linear-gradient(var(--message-edge),var(--message-edge)),var(--user-message)}
 .message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content{border-top-left-radius:0}
 .message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{left:-12px}
-.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(100% 0,100% 100%,0 0)}
-.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{clip-path:polygon(calc(100% + 1px) 1px,calc(100% + 1px) calc(100% - 1.5px),2px 1px)}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(0 0,12px 0,12px 1px,2.68px 1px,12px 12.02px,12px 14.18px)}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{clip-path:polygon(2.16px 1px,12px 1px,12px 12.63px)}
 .message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content{border-top-right-radius:0}
 .message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before,.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{right:-12px}
-.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(0 0,100% 0,0 100%)}
-.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{clip-path:polygon(-1px 1px,calc(100% - 2px) 1px,-1px calc(100% - 1.5px))}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::before{clip-path:polygon(12px 0,0 0,0 1px,9.32px 1px,0 12.02px,0 14.18px)}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content::after{clip-path:polygon(9.84px 1px,0 1px,0 12.63px)}
 
 /* Amba Bot special bubble */
 .message.bot-message .message-avatar{box-shadow:0 0 0 2px rgba(88,166,255,.55)}
@@ -964,6 +964,6 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 .flash-tail{display:none}
 .message-content.flash::before{z-index:1}
 .message-content.flash::after{z-index:2}
-.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;left:-16.4px;top:-3px;width:17.4px;height:20px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
-.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;right:-16.4px;top:-3px;width:17.4px;height:20px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
+.message:not(.mine):not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;left:-16.31px;top:-3px;width:15.31px;height:18.1px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
+.message.mine:not(.grouped):not(.media-message):not(.deleted-message):not(.sticker-message) .message-content.flash>.flash-tail{display:block;position:absolute;right:-16.31px;top:-3px;width:15.31px;height:18.1px;background:var(--accent-primary);clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none;z-index:0;animation:tailFlash 1.4s ease-out forwards}
 @media(prefers-reduced-motion:reduce){.message-content.flash>.flash-tail{animation:none!important}}
