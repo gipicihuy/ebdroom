@@ -123,7 +123,7 @@ const v={
   "cache-control":"no-store",
   "x-robots-tag":"noindex, nofollow",
   "referrer-policy":"no-referrer",
-  "content-security-policy":"default-src 'none'; style-src 'unsafe-inline' https://cdnjs.cloudflare.com; script-src 'unsafe-inline'; font-src https://cdnjs.cloudflare.com; img-src https: data:; form-action 'self'; frame-ancestors 'none'"
+  "content-security-policy":"default-src 'none'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; script-src 'unsafe-inline'; font-src https://cdnjs.cloudflare.com; img-src https: data:; form-action 'self'; frame-ancestors 'none'"
 };
 
 function d(a){
@@ -161,6 +161,7 @@ function parseStyleConfig(raw) {
       avatarStyle: aExt.inlineCss,
       nameStyle: nExt.inlineCss,
       icon: j.icon || "fa-shield-halved",
+      badgeVariant: j.badgeVariant,
       keyframes: [cExt.keyframes, aExt.keyframes, nExt.keyframes, bExt.keyframes].filter(Boolean).join("\n")
     };
   } catch {
@@ -197,6 +198,7 @@ Panduan Bentukan Fisik:
 
 Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Royal Golden Emperor / Void Dark Matter / Blood Moon Vampire / Glitch Cyber Hacker / Cosmic Astral Prism]`;
 
+  const historyEmblem = '<span class="history-badge-emblem" aria-hidden="true"></span>';
   let pageKeyframes = "";
   const items = (list || []).map((e) => {
     const s = parseStyleConfig(e.style);
@@ -212,7 +214,9 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
       <div class="vip-info">
         <div class="vip-name-row">
           <strong class="vip-name" ${nameAttr}>${d(e.name || "(Tanpa profil)")}</strong>
-          <span class="vip-badge" ${badgeAttr}><i class="fas ${iconClass}"></i> ${d(e.title || "ADMIN")}</span>
+          ${s.badgeVariant === "history"
+            ? `<span class="vip-badge vip-badge--history">${historyEmblem}<span class="badge-text">${d(e.title || "ADMIN")}</span>${historyEmblem}</span>`
+            : `<span class="vip-badge" ${badgeAttr}><i class="fas ${iconClass}"></i> ${d(e.title || "ADMIN")}</span>`}
         </div>
         <div class="vip-sub">
           <code class="vip-id">${d(e.id)}</code>
@@ -534,6 +538,11 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
       transition: all 0.25s ease;
     }
 
+    #previewBadge:not(.vip-badge--history) .history-badge-emblem,
+    #previewBadge.vip-badge--history #previewIcon {
+      display: none;
+    }
+
     /* VIP List - Compact, Professional, Responsive */
     ul.vip-list {
       list-style: none;
@@ -671,6 +680,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
     }
     .btn-del:hover { background: #451b20; }
   </style>
+  <link rel="stylesheet" href="/history-badge.css?v=1">
   ${pageKeyframes ? `<style id="serverVipKeyframes">${pageKeyframes}</style>` : ""}
 </head>
 <body>
@@ -730,10 +740,13 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
       <section class="panel">
         <h2><i class="fas fa-sliders"></i> Atur Member VIP</h2>
         <form id="vipForm" method="post" action="/api/vip">
+          <div class="form-group">
+            <button type="button" class="preset-card-btn" onclick="applyPreset('king')">Pakai template KING</button>
+          </div>
           
           <div class="form-group">
             <label for="inputAdd">User ID (UUID)</label>
-            <input id="inputAdd" name="add" placeholder="e3fe4a8e-e4d4-422f-bae3-8d5ac822270c" required pattern="[0-9a-fA-F-]{36}" autocomplete="off">
+            <input id="inputAdd" name="add" placeholder="Tempel UUID user penerima" required pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" autocomplete="off">
           </div>
           
           <div class="form-group">
@@ -756,7 +769,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
           <div class="preview-avatar" id="previewAvatar">E</div>
           <div class="preview-name" id="previewName">Nama Member</div>
           <div class="preview-badge-row">
-            <span class="vip-badge" id="previewBadge"><i class="fas fa-shield-halved" id="previewIcon"></i> <span id="previewTitleText">ADMIN</span></span>
+            <span class="vip-badge" id="previewBadge"><i class="fas fa-shield-halved" id="previewIcon" aria-hidden="true"></i>${historyEmblem}<span class="badge-text" id="previewTitleText">ADMIN</span>${historyEmblem}</span>
           </div>
         </div>
       </section>
@@ -775,6 +788,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
 
   <script>
     const PRESETS = {
+      king: {title: "KING", badgeVariant: "history"},
       mecha: {
         title: "CYBER MECHA",
         icon: "fa-bolt",
@@ -833,10 +847,10 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
 
     function extractKeyframesJs(css) {
       if (!css || typeof css !== "string") return { inlineCss: "", keyframes: "" };
-      const kfRegex = /@keyframes\s+[^{]+{(?:[^{}]*|\{[^{}]*\})*}/gi;
+      const kfRegex = /@keyframes\\s+[^{]+{(?:[^{}]*|\\{[^{}]*\\})*}/gi;
       const matches = css.match(kfRegex) || [];
       const inlineCss = css.replace(kfRegex, "").trim();
-      return { inlineCss, keyframes: matches.join("\n") };
+      return { inlineCss, keyframes: matches.join("\\n") };
     }
 
     function updateLivePreview() {
@@ -863,6 +877,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
 
       card.removeAttribute("style");
       badge.removeAttribute("style");
+      badge.classList.remove("vip-badge--history");
       name.removeAttribute("style");
       avatar.removeAttribute("style");
       icon.className = "fas fa-shield-halved";
@@ -872,30 +887,31 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
 
       try {
         const j = JSON.parse(styleVal);
+        badge.classList.toggle("vip-badge--history", j.badgeVariant === "history");
         let allKeyframes = "";
 
         if (j.cardStyle) {
           const ext = extractKeyframesJs(j.cardStyle);
           if (ext.inlineCss) card.setAttribute("style", ext.inlineCss);
-          if (ext.keyframes) allKeyframes += ext.keyframes + "\n";
+          if (ext.keyframes) allKeyframes += ext.keyframes + "\\n";
         }
         if (j.avatarStyle) {
           const ext = extractKeyframesJs(j.avatarStyle);
           if (ext.inlineCss) avatar.setAttribute("style", ext.inlineCss);
-          if (ext.keyframes) allKeyframes += ext.keyframes + "\n";
+          if (ext.keyframes) allKeyframes += ext.keyframes + "\\n";
         }
         if (j.nameStyle) {
           const ext = extractKeyframesJs(j.nameStyle);
           if (ext.inlineCss) name.setAttribute("style", ext.inlineCss);
-          if (ext.keyframes) allKeyframes += ext.keyframes + "\n";
+          if (ext.keyframes) allKeyframes += ext.keyframes + "\\n";
         }
         if (j.badgeStyle) {
           const ext = extractKeyframesJs(j.badgeStyle);
           if (ext.inlineCss) badge.setAttribute("style", ext.inlineCss);
-          if (ext.keyframes) allKeyframes += ext.keyframes + "\n";
+          if (ext.keyframes) allKeyframes += ext.keyframes + "\\n";
         }
         if (j.icon) {
-          const rawIcon = j.icon.replace(/^fa[srb]?\s+/, "");
+          const rawIcon = j.icon.replace(/^fa[srb]?\\s+/, "");
           icon.className = "fas " + rawIcon;
         }
         styleTag.textContent = allKeyframes;
@@ -910,15 +926,11 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
       const p = PRESETS[key];
       if (!p) return;
       document.getElementById("inputTitle").value = p.title;
-      document.getElementById("inputStyle").value = JSON.stringify({
-        title: p.title,
-        icon: p.icon,
-        cardStyle: p.cardStyle,
-        avatarStyle: p.avatarStyle,
-        nameStyle: p.nameStyle,
-        badgeStyle: p.badgeStyle
-      }, null, 2);
+      document.getElementById("inputStyle").value = JSON.stringify(p, null, 2);
       updateLivePreview();
+      if (key === "king" && !document.getElementById("inputAdd").value.trim()) {
+        document.getElementById("inputAdd").focus();
+      }
     }
 
     function editVip(id) {
