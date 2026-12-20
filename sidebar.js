@@ -122,33 +122,51 @@
 	if (B) B.addEventListener('click', () => { n(); window.ebNotify ? window.ebNotify.toggle().then(c) : c('Notifikasi belum tersedia'); });
 	if (v) v.addEventListener('click', () => { n(); window.signOut && window.signOut(); });
 
-	vip?.addEventListener('click', async () => {
-		vip.disabled = true;
-		try {
-			const { data } = await supabaseClient.auth.getSession();
-			const token = data.session?.access_token;
-			if (!token) throw new Error('Masuk lagi untuk membuka Kelola VIP.');
-			const response = await fetch('/api/vip/session', {
-				method: 'POST',
-				headers: { Authorization: 'Bearer ' + token },
-			});
-			if (!response.ok) throw new Error(response.status === 503
-				? 'Panel VIP belum tersedia. Cek migrasi Supabase.'
-				: 'Kelola VIP hanya tersedia untuk owner.');
-			window.location.assign('/api/vip');
-		} catch (error) {
-			c(error.message);
-		} finally {
-			vip.disabled = false;
-		}
-	});
-
 	if (vip && typeof supabaseClient !== 'undefined') {
-		supabaseClient.auth.onAuthStateChange(event => {
+		const pendingKey = 'ebd-open-vip';
+		const url = new URL(window.location.href);
+		let openOnLogin = url.searchParams.get('kelola-vip') === '1';
+		try {
+			openOnLogin ||= sessionStorage.getItem(pendingKey) === '1';
+			if (openOnLogin) sessionStorage.setItem(pendingKey, '1');
+		} catch {}
+
+		async function openVip(session) {
+			if (vip.disabled) return;
+			vip.disabled = true;
+			try {
+				session ??= (await supabaseClient.auth.getSession()).data.session;
+				if (!session?.access_token) throw new Error('Masuk dulu untuk membuka Kelola VIP.');
+				if (!window.ebVerifiedBadge?.canManage(session.user?.id)) {
+					throw new Error('Kelola VIP hanya tersedia untuk akun owner Ebdroom.');
+				}
+				const response = await fetch('/api/vip/session', {
+					method: 'POST',
+					headers: { Authorization: 'Bearer ' + session.access_token },
+				});
+				if (response.status !== 204) {
+					throw new Error(`Gagal membuka Kelola VIP (HTTP ${response.status}). Coba masuk ulang dengan akun owner.`);
+				}
+				window.location.assign('/api/vip?session=ready');
+			} catch (error) {
+				window.alert(error.message);
+			} finally {
+				vip.disabled = false;
+			}
+		}
+
+		vip.addEventListener('click', () => openVip());
+		supabaseClient.auth.onAuthStateChange((event, session) => {
 			if (event === 'SIGNED_OUT') fetch('/api/vip/logout', { method: 'POST' }).catch(() => {});
+			if (!openOnLogin || !session?.user) return;
+			openOnLogin = false;
+			try { sessionStorage.removeItem(pendingKey); } catch {}
+			const currentUrl = new URL(window.location.href);
+			currentUrl.searchParams.delete('kelola-vip');
+			history.replaceState(history.state, '', currentUrl);
+			setTimeout(() => openVip(session), 0);
 		});
 	}
-
 
 	document.addEventListener('click', (e) => {
 		if (o.classList.contains('open') && !o.contains(e.target) && e.target !== d) n();

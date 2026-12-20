@@ -1010,7 +1010,15 @@ async function manageVip(request, env, url) {
       "Cache-Control": "no-store",
     } });
   }
-  if (request.method === "GET" && url.search) {
+  const sessionReady = url.search === "?session=ready";
+  const reopenPanel = () => new Response(null, { status: 303, headers: {
+    Location: "/?kelola-vip=1", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
+  } });
+  const sessionError = (message, status) => new Response(
+    `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kelola VIP</title><main><h1>Kelola VIP</h1><p>${d(message)}</p><a href="/?kelola-vip=1">Buka ulang Kelola VIP</a></main></html>`,
+    { status, headers: v }
+  );
+  if (request.method === "GET" && url.search && !sessionReady) {
     return new Response(null, { status: 303, headers: {
       Location: "/api/vip", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
     } });
@@ -1021,7 +1029,9 @@ async function manageVip(request, env, url) {
     : request.headers.get("Cookie")?.split(";").map(part => part.trim())
       .find(part => part.startsWith(VIP_SESSION_COOKIE + "="))?.slice(VIP_SESSION_COOKIE.length + 1);
   if (!bearer || bearer.length > 3600 || !JWT_FORMAT.test(bearer)) {
-    return info("Buka Kelola VIP dari menu akun Ebdroom.", 401);
+    if (entering) return info("Masuk pakai akun owner Ebdroom.", 401);
+    if (request.method === "GET" && !sessionReady) return reopenPanel();
+    return sessionError("Sesi VIP belum aktif atau sudah habis.", 401);
   }
 
   const changesVip = request.method === "POST" && !entering;
@@ -1047,7 +1057,8 @@ async function manageVip(request, env, url) {
     const result = await response.json();
     if (!response.ok) {
       if (response.status === 401 || response.status === 403 || result?.code === "42501") {
-        return info("Sesi owner diperlukan. Buka lagi dari menu akun.", 403);
+        if (entering) return info("Sesi owner diperlukan.", 403);
+        return sessionError("Sesi owner sudah habis atau akun ini tidak punya izin.", 403);
       }
       if (result?.code === "PGRST202" || result?.code === "42883") {
         return info("Terapkan migrasi VIP di Supabase dulu.", 503);
