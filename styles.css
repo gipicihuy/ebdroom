@@ -185,6 +185,27 @@ button.rx-row:active{background:rgba(255,255,255,.07)}
 .reply-snippet{font-size:.78rem;line-height:1.35;max-height:calc(1.35em * 2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;word-break:break-word;color:var(--chat-text);opacity:.9}
 .reply-thumb{width:38px;height:38px;border-radius:6px;object-fit:cover;flex-shrink:0;background:rgba(0,0,0,.2)}
 .message-text,.message-caption{display:flow-root;margin:0}
+.message-expand-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message-expand-text[hidden] {
+  display: none;
+}
+.message-expand-toggle {
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--chat-accent);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.message-expand-toggle:hover {
+  text-decoration: underline;
+}
 .timestamp-inline{float:right;display:inline-flex;align-items:center;gap:4px;margin:6px 0 -2px 10px;font-size:.66rem;color:var(--chat-timestamp);line-height:1;font-variant-numeric:tabular-nums;user-select:none}
 .message.mine .timestamp-inline{color:#d9a894}
 .reply-btn,.delete-btn{display:none!important}
