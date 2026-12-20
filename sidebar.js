@@ -151,13 +151,6 @@
 			status.textContent = 'Menyimpan…';
 			try {
 				const recipient = recipientInput.value.trim();
-				const { data: profile, error: profileError } = await supabaseClient.from('profiles')
-					.select('id').eq('id', recipient).maybeSingle();
-				if (profileError) throw profileError;
-				if (!profile) {
-					status.textContent = 'User ID tidak ditemukan.';
-					return;
-				}
 				const { error } = await supabaseClient.rpc('vip_manage_owner', {
 					p_action: 'add',
 					p_user: recipient,
