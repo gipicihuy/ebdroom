@@ -131,7 +131,53 @@
 			if (openOnLogin) sessionStorage.setItem(pendingKey, '1');
 		} catch {}
 
-		async function openVip(session) {
+		const dialog = document.getElementById('kingVipDialog');
+		const form = document.getElementById('kingVipForm');
+		const recipientInput = document.getElementById('kingVipRecipient');
+		const status = document.getElementById('kingVipStatus');
+		const save = document.getElementById('kingVipSave');
+
+		function openKingDialog() {
+			status.textContent = '';
+			if (!dialog.open) dialog.showModal();
+		}
+
+		document.getElementById('kingVipClose').addEventListener('click', () => dialog.close());
+		document.getElementById('vipAdvancedBtn').addEventListener('click', () => openAdvancedVip());
+		form.addEventListener('submit', async event => {
+			event.preventDefault();
+			if (save.disabled) return;
+			save.disabled = true;
+			status.textContent = 'Menyimpan…';
+			try {
+				const recipient = recipientInput.value.trim();
+				const { data: profile, error: profileError } = await supabaseClient.from('profiles')
+					.select('id').eq('id', recipient).maybeSingle();
+				if (profileError) throw profileError;
+				if (!profile) {
+					status.textContent = 'User ID tidak ditemukan.';
+					return;
+				}
+				const { error } = await supabaseClient.rpc('vip_manage_owner', {
+					p_action: 'add',
+					p_user: recipient,
+					p_title: 'KING',
+					p_style: JSON.stringify({ badgeVariant: 'history' }),
+				});
+				if (error) throw error;
+				status.textContent = 'VIP KING sudah diberikan.';
+				recipientInput.value = '';
+			} catch (error) {
+				status.textContent = error.code === '42501'
+					? 'Supabase menolak izin. Masuk ulang dengan akun owner.'
+					: 'Gagal menyimpan VIP' + (error.code ? ' (' + error.code + ')' : '') + '. Coba ulang.';
+			} finally {
+				save.disabled = false;
+			}
+		});
+
+		async function openAdvancedVip() {
+			let session;
 			if (vip.disabled) return;
 			vip.disabled = true;
 			try {
@@ -155,7 +201,7 @@
 			}
 		}
 
-		vip.addEventListener('click', () => openVip());
+		vip.addEventListener('click', openKingDialog);
 		supabaseClient.auth.onAuthStateChange((event, session) => {
 			if (event === 'SIGNED_OUT') fetch('/api/vip/logout', { method: 'POST' }).catch(() => {});
 			if (!openOnLogin || !session?.user) return;
@@ -164,7 +210,11 @@
 			const currentUrl = new URL(window.location.href);
 			currentUrl.searchParams.delete('kelola-vip');
 			history.replaceState(history.state, '', currentUrl);
-			setTimeout(() => openVip(session), 0);
+			if (window.ebVerifiedBadge?.canManage(session.user.id)) {
+				setTimeout(openKingDialog, 0);
+			} else {
+				setTimeout(() => window.alert('Kelola VIP hanya tersedia untuk akun owner Ebdroom.'), 0);
+			}
 		});
 	}
 

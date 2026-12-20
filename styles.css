@@ -991,3 +991,20 @@ mark.search-hit.active{background:var(--accent-primary);color:var(--accent-ink)}
 
 html,body{overscroll-behavior:none}
 .messages{overscroll-behavior-y:contain}
+
+.king-vip-dialog {
+    width: min(420px, calc(100% - 32px));
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--bg-primary, #1e1b19);
+    color: var(--text-primary, #fff);
+}
+.king-vip-dialog::backdrop { background: #0009; }
+.king-vip-dialog header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.king-vip-dialog h2 { font-size: 1.2rem; margin: 0; }
+.king-vip-dialog form { display: grid; gap: 8px; }
+.king-vip-dialog input { width: 100%; padding: 10px; font: inherit; color: inherit; background: var(--bg-secondary, #191716); border: 1px solid var(--border-color); border-radius: 8px; }
+.king-vip-dialog button:not(.primary-btn) { font: inherit; background: transparent; border: 0; color: inherit; cursor: pointer; }
+#kingVipClose { font-size: 1.6rem; min-width: 32px; }
+#vipAdvancedBtn { margin-top: 12px; padding: 4px 0; text-decoration: underline; }
