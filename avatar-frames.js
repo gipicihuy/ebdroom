@@ -9,7 +9,11 @@
     ['cyber', 'Neon Ronin'],
     ['seraph', 'Seraph Ascendant'],
     ['reaper', 'Void Reaper'],
-    ['tide', 'Abyssal Tide']
+    ['tide', 'Abyssal Tide'],
+    ['gilded', 'Imperial Laurel'],
+    ['glacier', 'Frost Crown'],
+    ['volt', 'Thunder Ring'],
+    ['venom', 'Venom Thorns']
   ]);
   const allowed = new Set(catalogue.map(([id]) => id));
   const selector = '[data-avatar-user]';

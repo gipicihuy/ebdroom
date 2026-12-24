@@ -66,6 +66,30 @@
   --avatar-animation: eb-frame-tide;
   --avatar-speed: 4.8s;
 }
+.eb-avatar-frame[data-frame="gilded"] {
+  --avatar-art: url("avatar-frames/gilded.svg?v=1");
+  --avatar-motion: url("avatar-frames/gilded-motion.svg?v=1");
+  --avatar-animation: eb-frame-shimmer;
+  --avatar-speed: 3.6s;
+}
+.eb-avatar-frame[data-frame="glacier"] {
+  --avatar-art: url("avatar-frames/glacier.svg?v=1");
+  --avatar-motion: url("avatar-frames/glacier-motion.svg?v=1");
+  --avatar-animation: eb-frame-twinkle;
+  --avatar-speed: 3.4s;
+}
+.eb-avatar-frame[data-frame="volt"] {
+  --avatar-art: url("avatar-frames/volt.svg?v=1");
+  --avatar-motion: url("avatar-frames/volt-motion.svg?v=1");
+  --avatar-animation: eb-frame-flicker;
+  --avatar-speed: 1.6s;
+}
+.eb-avatar-frame[data-frame="venom"] {
+  --avatar-art: url("avatar-frames/venom.svg?v=1");
+  --avatar-motion: url("avatar-frames/venom-motion.svg?v=1");
+  --avatar-animation: eb-frame-toxic;
+  --avatar-speed: 2.8s;
+}
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::before,
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::after {
   content: ""; position: absolute; inset: -26%; pointer-events: none;
@@ -75,12 +99,15 @@
   background-image: var(--avatar-motion); z-index: 2;
 }
 /* Avatar image stays fixed; reserve the whole irregular silhouette in room chat. */
-.eb-message-frame { width: 72px; height: 72px; place-items: center; }
-.eb-message-frame .message-avatar { width: 40px; height: 40px; }
+.eb-message-frame { --avatar: 40px; --art: 72px; display: grid; place-items: center; width: var(--avatar); height: var(--avatar); }
+.eb-message-frame .message-avatar { width: var(--avatar); height: var(--avatar); }
+.eb-message-frame[data-frame]:not([data-frame="none"]) { width: var(--art); height: var(--art); margin: calc((var(--avatar) - var(--art)) / 2) 0; }
 .eb-message-frame[data-frame]:not([data-frame="none"])::before,
 .eb-message-frame[data-frame]:not([data-frame="none"])::after { inset: 0; }
-.message > .eb-message-frame + .message-content { max-width: calc(100% - 80px); }
-.message.grouped .eb-message-frame { visibility: hidden; height: 30px; }
+.message > .eb-message-frame + .message-content { max-width: calc(100% - 48px); }
+.message:has(> .eb-message-frame[data-frame]:not([data-frame="none"])) { gap: 12px; }
+.message:has(> .eb-message-frame[data-frame]:not([data-frame="none"])) > .message-content { max-width: calc(100% - 84px); }
+.message.grouped .eb-message-frame { visibility: hidden; height: 30px; margin: 0; }
 .message.grouped .eb-message-frame::before,
 .message.grouped .eb-message-frame::after { content: none; }
 .users-avatar-wrap.eb-avatar-frame { display: flex; }
@@ -96,9 +123,9 @@
 .eb-cover-frame[data-frame]:not([data-frame="none"])::before,
 .eb-cover-frame[data-frame]:not([data-frame="none"])::after { inset: -32%; }
 @media (max-width: 480px) {
-  .eb-message-frame { width: 64px; height: 64px; }
-  .eb-message-frame .message-avatar { width: 36px; height: 36px; }
-  .message > .eb-message-frame + .message-content { max-width: calc(100% - 72px); }
+  .eb-message-frame { --avatar: 36px; --art: 64px; }
+  .message > .eb-message-frame + .message-content { max-width: calc(100% - 44px); }
+  .message:has(> .eb-message-frame[data-frame]:not([data-frame="none"])) > .message-content { max-width: calc(100% - 76px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .eb-avatar-frame[data-frame]:not([data-frame="none"])::after {
@@ -161,6 +188,28 @@
   @keyframes eb-frame-blackhole {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
+  }
+  .eb-avatar-frame[data-frame="volt"]:not([data-frame="none"])::after { animation-timing-function: linear; }
+  @keyframes eb-frame-shimmer {
+    0%,100% { transform: scale(.985); opacity: .55; }
+    50% { transform: scale(1.025); opacity: 1; }
+  }
+  @keyframes eb-frame-twinkle {
+    0%,100% { transform: rotate(-2deg) scale(.98); opacity: .45; }
+    50% { transform: rotate(2deg) scale(1.03); opacity: 1; }
+  }
+  @keyframes eb-frame-flicker {
+    0%,100% { opacity: 1; transform: translate(0, 0); }
+    8% { opacity: .25; }
+    12% { opacity: 1; transform: translate(1%, -1%); }
+    40% { opacity: .9; }
+    44% { opacity: .2; }
+    48% { opacity: 1; transform: translate(-1%, 1%); }
+    70% { opacity: .85; transform: translate(0, 0); }
+  }
+  @keyframes eb-frame-toxic {
+    0%,100% { transform: translateY(-1.5%); opacity: .7; }
+    55% { transform: translateY(3%); opacity: 1; }
   }
 }
 .eb-frame-picker { display: grid; gap: 12px; }

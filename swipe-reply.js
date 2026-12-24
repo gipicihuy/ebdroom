@@ -33,7 +33,7 @@
 
 	function getTargets(msg) {
 		const list = [];
-		const avatar = msg.querySelector('.message-avatar');
+		const avatar = msg.querySelector('.eb-message-frame, .message-avatar');
 		const content = msg.querySelector('.message-content, .sticker-wrap');
 		if (avatar) list.push(avatar);
 		if (content) list.push(content);
