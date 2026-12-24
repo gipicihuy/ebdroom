@@ -13,7 +13,8 @@
     ['gilded', 'Imperial Laurel'],
     ['glacier', 'Frost Crown'],
     ['volt', 'Thunder Ring'],
-    ['venom', 'Venom Thorns']
+    ['venom', 'Venom Thorns'],
+    ['king', 'KING']
   ]);
   const allowed = new Set(catalogue.map(([id]) => id));
   const selector = '[data-avatar-user]';

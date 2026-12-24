@@ -238,3 +238,34 @@
 @media (prefers-reduced-motion: reduce) { .eb-frame-option { transition: none; } }
 
 
+
+.eb-avatar-frame[data-frame="king"] {
+  --avatar-art: url("avatar-frames/king.svg?v=1");
+  --avatar-motion: url("avatar-frames/king-motion.svg?v=1");
+  --avatar-animation: eb-frame-king-spin;
+  --avatar-speed: 2.4s;
+}
+.eb-avatar-frame[data-frame="king"]:not([data-frame="none"])::after {
+  inset: auto -10% -8% auto;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #0009;
+}
+.eb-message-frame[data-frame="king"]:not([data-frame="none"])::after {
+  right: 12%;
+  bottom: 12%;
+  width: 25%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eb-avatar-frame[data-frame="king"]:not(.eb-frame-offscreen)::before {
+    animation: eb-frame-king-pulse 2.4s ease-in-out infinite;
+  }
+  .eb-avatar-frame[data-frame="king"]:not([data-frame="none"])::after {
+    animation-timing-function: linear;
+  }
+  @keyframes eb-frame-king-spin { to { transform: rotate(1turn); } }
+  @keyframes eb-frame-king-pulse {
+    50% { opacity: .82; }
+  }
+}
