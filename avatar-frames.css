@@ -1,91 +1,91 @@
 /* Silhouette cosmetics: detailed static geometry with a separate animated accent layer. */
 .eb-avatar-frame { position: relative; display: inline-grid; flex-shrink: 0; vertical-align: middle; isolation: isolate; overflow: visible; }
 .eb-avatar-frame[data-frame="orbit"] {
-  --avatar-art: url("avatar-frames/orbit.svg?v=8");
+  --avatar-art: url("avatar-frames/orbit.svg?v=9");
   --avatar-motion: url("avatar-frames/orbit-motion.svg?v=8");
   --avatar-animation: eb-frame-tech;
   --avatar-speed: 4.2s;
 }
 .eb-avatar-frame[data-frame="sakura"] {
-  --avatar-art: url("avatar-frames/sakura.svg?v=8");
+  --avatar-art: url("avatar-frames/sakura.svg?v=9");
   --avatar-motion: url("avatar-frames/sakura-motion.svg?v=8");
   --avatar-animation: eb-frame-petals;
   --avatar-speed: 5.8s;
 }
 .eb-avatar-frame[data-frame="ember"] {
-  --avatar-art: url("avatar-frames/ember.svg?v=8");
+  --avatar-art: url("avatar-frames/ember.svg?v=9");
   --avatar-motion: url("avatar-frames/ember-motion.svg?v=8");
   --avatar-animation: eb-frame-flare;
   --avatar-speed: 1.8s;
 }
 .eb-avatar-frame[data-frame="aurora"] {
-  --avatar-art: url("avatar-frames/aurora.svg?v=8");
+  --avatar-art: url("avatar-frames/aurora.svg?v=9");
   --avatar-motion: url("avatar-frames/aurora-motion.svg?v=8");
   --avatar-animation: eb-frame-shards;
   --avatar-speed: 4.5s;
 }
 .eb-avatar-frame[data-frame="luna"] {
-  --avatar-art: url("avatar-frames/luna.svg?v=8");
+  --avatar-art: url("avatar-frames/luna.svg?v=9");
   --avatar-motion: url("avatar-frames/luna-motion.svg?v=8");
   --avatar-animation: eb-frame-stars;
   --avatar-speed: 4.8s;
 }
 .eb-avatar-frame[data-frame="blackhole"] {
-  --avatar-art: url("avatar-frames/blackhole.svg?v=8");
+  --avatar-art: url("avatar-frames/blackhole.svg?v=9");
   --avatar-motion: url("avatar-frames/blackhole-motion.svg?v=8");
   --avatar-animation: eb-frame-blackhole;
   --avatar-speed: 3.2s;
 }
 .eb-avatar-frame[data-frame="dragon"] {
-  --avatar-art: url("avatar-frames/dragon.svg?v=8");
+  --avatar-art: url("avatar-frames/dragon.svg?v=9");
   --avatar-motion: url("avatar-frames/dragon-motion.svg?v=8");
   --avatar-animation: eb-frame-dragon;
   --avatar-speed: 4.2s;
 }
 .eb-avatar-frame[data-frame="cyber"] {
-  --avatar-art: url("avatar-frames/cyber.svg?v=8");
+  --avatar-art: url("avatar-frames/cyber.svg?v=9");
   --avatar-motion: url("avatar-frames/cyber-motion.svg?v=8");
   --avatar-animation: eb-frame-cyber;
   --avatar-speed: 3.2s;
 }
 .eb-avatar-frame[data-frame="seraph"] {
-  --avatar-art: url("avatar-frames/seraph.svg?v=8");
+  --avatar-art: url("avatar-frames/seraph.svg?v=9");
   --avatar-motion: url("avatar-frames/seraph-motion.svg?v=8");
   --avatar-animation: eb-frame-seraph;
   --avatar-speed: 4.8s;
 }
 .eb-avatar-frame[data-frame="reaper"] {
-  --avatar-art: url("avatar-frames/reaper.svg?v=8");
+  --avatar-art: url("avatar-frames/reaper.svg?v=9");
   --avatar-motion: url("avatar-frames/reaper-motion.svg?v=8");
   --avatar-animation: eb-frame-reaper;
   --avatar-speed: 3.6s;
 }
 .eb-avatar-frame[data-frame="tide"] {
-  --avatar-art: url("avatar-frames/tide.svg?v=8");
+  --avatar-art: url("avatar-frames/tide.svg?v=9");
   --avatar-motion: url("avatar-frames/tide-motion.svg?v=8");
   --avatar-animation: eb-frame-tide;
   --avatar-speed: 4.8s;
 }
 .eb-avatar-frame[data-frame="gilded"] {
-  --avatar-art: url("avatar-frames/gilded.svg?v=8");
+  --avatar-art: url("avatar-frames/gilded.svg?v=9");
   --avatar-motion: url("avatar-frames/gilded-motion.svg?v=8");
   --avatar-animation: eb-frame-shimmer;
   --avatar-speed: 3.6s;
 }
 .eb-avatar-frame[data-frame="glacier"] {
-  --avatar-art: url("avatar-frames/glacier.svg?v=8");
+  --avatar-art: url("avatar-frames/glacier.svg?v=9");
   --avatar-motion: url("avatar-frames/glacier-motion.svg?v=8");
   --avatar-animation: eb-frame-twinkle;
   --avatar-speed: 3.4s;
 }
 .eb-avatar-frame[data-frame="volt"] {
-  --avatar-art: url("avatar-frames/volt.svg?v=8");
+  --avatar-art: url("avatar-frames/volt.svg?v=9");
   --avatar-motion: url("avatar-frames/volt-motion.svg?v=8");
   --avatar-animation: eb-frame-flicker;
   --avatar-speed: 1.6s;
 }
 .eb-avatar-frame[data-frame="venom"] {
-  --avatar-art: url("avatar-frames/venom.svg?v=8");
+  --avatar-art: url("avatar-frames/venom.svg?v=9");
   --avatar-motion: url("avatar-frames/venom-motion.svg?v=8");
   --avatar-animation: eb-frame-toxic;
   --avatar-speed: 2.8s;
@@ -95,6 +95,9 @@
   content: ""; position: absolute; inset: -26%; pointer-events: none;
   background: var(--avatar-art) center / contain no-repeat; z-index: 1;
 }
+.eb-avatar-frame[data-frame]:not([data-frame="none"])::before {
+  inset: calc(-37% + var(--avatar-photo-edge, 0px) * 1.74);
+}
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::after {
   background-image: var(--avatar-motion); z-index: 2;
 }
@@ -102,7 +105,9 @@
 .eb-message-frame { --avatar: 40px; --art: 80px; --frame-zoom: 1.07; display: grid; place-items: center; width: var(--avatar); height: var(--avatar); }
 .eb-message-frame .message-avatar { width: var(--avatar); height: var(--avatar); }
 .eb-message-frame[data-frame]:not([data-frame="none"]) { width: var(--art); height: var(--art); margin: calc((var(--avatar) - var(--art)) / 2) 0; }
-.eb-message-frame[data-frame]:not([data-frame="none"])::before { inset: 4px; }
+.eb-message-frame[data-frame]:not([data-frame="none"])::before {
+  inset: calc((var(--art) - var(--avatar) * 1.74) / 2);
+}
 .eb-message-frame[data-frame]:not([data-frame="none"])::after { inset: 0; }
 .message > .eb-message-frame + .message-content { max-width: calc(100% - 48px); }
 .message:has(> .eb-message-frame[data-frame]:not([data-frame="none"])) { gap: 12px; }
@@ -112,16 +117,10 @@
 .message.grouped .eb-message-frame::after { content: none; }
 .users-avatar-wrap.eb-avatar-frame { display: flex; }
 .users-avatar-wrap .presence-dot { z-index: 3; }
-.eb-cover-frame { position: absolute; left: 30px; top: 104px; width: 92px; height: 92px; z-index: 1; }
+.eb-cover-frame { --avatar-photo-edge: 5px; position: absolute; left: 30px; top: 104px; width: 92px; height: 92px; z-index: 1; }
 .eb-cover-frame .cover-avatar { position: static; width: 100%; height: 100%; }
-.profile-avatar-wrap.eb-avatar-frame { display: block; }
+.profile-avatar-wrap.eb-avatar-frame { --avatar-photo-edge: 4px; display: block; }
 .profile-avatar-wrap .profile-avatar-badge { z-index: 3; }
-.profile-avatar-wrap.eb-avatar-frame[data-frame]:not([data-frame="none"])::before,
-.profile-avatar-wrap.eb-avatar-frame[data-frame]:not([data-frame="none"])::after,
-.eb-frame-sample[data-frame]:not([data-frame="none"])::before,
-.eb-frame-sample[data-frame]:not([data-frame="none"])::after { inset: -36%; }
-.eb-cover-frame[data-frame]:not([data-frame="none"])::before,
-.eb-cover-frame[data-frame]:not([data-frame="none"])::after { inset: -32%; }
 .profile-avatar-wrap.eb-avatar-frame[data-frame]:not([data-frame="none"])::after,
 .eb-frame-sample[data-frame]:not([data-frame="none"])::after { inset: -46%; }
 .eb-cover-frame[data-frame]:not([data-frame="none"])::after { inset: -38%; }
@@ -242,7 +241,7 @@
 @media (prefers-reduced-motion: reduce) { .eb-frame-option { transition: none; } }
 
 .eb-avatar-frame[data-frame="king"] {
-  --avatar-art: url("avatar-frames/king.svg?v=8");
+  --avatar-art: url("avatar-frames/king.svg?v=9");
   --avatar-motion: url("avatar-frames/king-sweep.svg?v=8");
   --avatar-animation: eb-frame-king-sweep;
   --avatar-speed: 4.6s;

@@ -7,5 +7,11 @@
     <path d="M5 73l15-30-3 18 15-1-19 28 2-17zM155 87l-15 30 3-18-15 1 19-28-2 17zM56 12l21-6-6 11 20-6" stroke="#ffdb29" stroke-width="4" opacity=".65"/>
     <path d="M5 73l15-30-3 18 15-1-19 28 2-17zM155 87l-15 30 3-18-15 1 19-28-2 17zM56 12l21-6-6 11 20-6" stroke="#fffac7" stroke-width="1.25" opacity=".9"/>
   </g>
+  <g class="avatar-edge" fill="none" stroke-linecap="round">
+    <path d="M48 47l-6-7m70 7 6-7m-70 73-6 7m70-7 6 7" stroke="#786222" stroke-width="4"/>
+    <circle cx="80" cy="80" r="48.2" stroke="#100c13" stroke-width="5.4"/>
+    <circle cx="80" cy="80" r="48.1" stroke="#786222" stroke-width="4.1"/>
+    <circle cx="80" cy="80" r="46.2" stroke="#eddb74" stroke-width="1.4" opacity=".86"/>
+  </g>
 </g>
 </svg>

@@ -18,5 +18,11 @@
     <path d="M151 18Q115 1 84 9L120 19l-14 4 46 21M9 128q24 27 55 23l-25-10 8-5-24-7M135 68l17 14-6-30" stroke="#2bd58b" stroke-width="4" opacity=".65"/>
     <path d="M151 18Q115 1 84 9L120 19l-14 4 46 21M9 128q24 27 55 23l-25-10 8-5-24-7M135 68l17 14-6-30" stroke="#d2ffe8" stroke-width="1.25" opacity=".9"/>
   </g>
+  <g class="avatar-edge" fill="none" stroke-linecap="round">
+    <path d="M42 54l-8-6m83 58 9 6" stroke="#326554" stroke-width="4"/>
+    <circle cx="80" cy="80" r="48.2" stroke="#100c13" stroke-width="5.4"/>
+    <circle cx="80" cy="80" r="48.1" stroke="#326554" stroke-width="4.1"/>
+    <circle cx="80" cy="80" r="46.2" stroke="#9ce3c2" stroke-width="1.4" opacity=".86"/>
+  </g>
 </g>
 </svg>

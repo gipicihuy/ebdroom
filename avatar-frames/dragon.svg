@@ -19,5 +19,11 @@
     <path d="M145 36Q150 17 134 8l4 14-17-11 7 17M153 50l-20 17 19-5-8 13M20 143q2-33 19-42M9 126l9-26 20-16" stroke="#ff3932" stroke-width="4" opacity=".65"/>
     <path d="M145 36Q150 17 134 8l4 14-17-11 7 17M153 50l-20 17 19-5-8 13M20 143q2-33 19-42M9 126l9-26 20-16" stroke="#ffd18a" stroke-width="1.25" opacity=".9"/>
   </g>
+  <g class="avatar-edge" fill="none" stroke-linecap="round">
+    <path d="M37 64l-9-4m17 52-7 7m66 2 4 8" stroke="#9f2c28" stroke-width="4"/>
+    <circle cx="80" cy="80" r="48.2" stroke="#100c13" stroke-width="5.4"/>
+    <circle cx="80" cy="80" r="48.1" stroke="#9f2c28" stroke-width="4.1"/>
+    <circle cx="80" cy="80" r="46.2" stroke="#fb9568" stroke-width="1.4" opacity=".86"/>
+  </g>
 </g>
 </svg>

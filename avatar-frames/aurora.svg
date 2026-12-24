@@ -12,5 +12,11 @@
     <path d="M5 63C25 43 22 5 77 11S125 42 151 37M9 124C37 131 49 160 89 149S123 116 153 112" stroke="#53f9cb" stroke-width="4" opacity=".65"/>
     <path d="M5 63C25 43 22 5 77 11S125 42 151 37M9 124C37 131 49 160 89 149S123 116 153 112" stroke="#dcfffa" stroke-width="1.25" opacity=".9"/>
   </g>
+  <g class="avatar-edge" fill="none" stroke-linecap="round">
+    <path d="M37 63q-4-7-12-6m98 40q6 3 12 1" stroke="#376f81" stroke-width="4"/>
+    <circle cx="80" cy="80" r="48.2" stroke="#100c13" stroke-width="5.4"/>
+    <circle cx="80" cy="80" r="48.1" stroke="#376f81" stroke-width="4.1"/>
+    <circle cx="80" cy="80" r="46.2" stroke="#83eddc" stroke-width="1.4" opacity=".86"/>
+  </g>
 </g>
 </svg>
