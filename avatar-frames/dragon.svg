@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
+<g mask="url(#clear-face)">
+<defs><linearGradient id="scale" x1="12" y1="7" x2="146" y2="149" gradientUnits="userSpaceOnUse"><stop stop-color="#ffdb8b"/><stop offset=".27" stop-color="#e74644"/><stop offset=".6" stop-color="#6b1133"/><stop offset="1" stop-color="#ff8d54"/></linearGradient><linearGradient id="horn" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2b4"/><stop offset="1" stop-color="#b97748"/></linearGradient></defs>
+<!-- Serpentine body emerging from a sculpted dragon head. -->
+<path d="M39 37C12 47 5 76 14 104c10 32 36 47 68 45 31-2 51-12 67-30l-3-19-8 4c-14 19-38 29-56 29-25 0-45-13-49-34-6-22-1-36 15-47Z" fill="#491525" stroke="#f3a562" stroke-width="2.5"/>
+<path d="M31 54C16 72 19 98 33 119c14 22 47 28 69 20 17-6 29-13 41-27" stroke="url(#scale)" stroke-width="12" stroke-linecap="round"/>
+<path d="m21 82-16-4 9 16-10 5 15 13m19 17-5 15 16-4 6 13 12-10m28 3 12 10 7-16 14 6 2-16" fill="#8d2940" stroke="#e49862" stroke-width="1.5"/>
+<path d="M17 24 14 5l20 19 13-13 2 15 14-9 2 19 15 8-13 10-17-5-9 12-15-9-17-2 8-12-8-8Z" fill="#841b32" stroke="#ebad66" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M16 6 33 24 23 30ZM48 12l1 15 13-10-4 21-15-6Z" fill="url(#horn)" stroke="#d0a36e" stroke-width="1.2"/>
+<path d="m23 34 14-6 16 7-9 8-14-1-8 6-8-3z" fill="#e95348" stroke="#ffb568" stroke-width="1.5"/>
+<path d="m36 35 13 2-8 4-5-2z" fill="#fff5b0"/><path d="m43 36-2 4" stroke="#5d1724" stroke-width="1.6"/>
+<path d="M64 44 80 43 67 51l-12-2M43 47l-14 8-10-4" stroke="#f6cf8a" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M16 43Q-1 52 6 66M52 39Q82 20 91 30" stroke="#ffe0a0" stroke-width="2" stroke-linecap="round"/>
+<path d="m139 104 10-23 9 9-6 22-12 11-10-4z" fill="url(#scale)" stroke="#f4be78" stroke-width="1.8"/>
+<path d="M45 113 50 124 60 130M74 139l9-6 10 5M112 130l6-10 10-2" stroke="#ffb06a" stroke-width="2.7" stroke-linecap="round"/>
+</g>
+</svg>

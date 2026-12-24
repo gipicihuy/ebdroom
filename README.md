@@ -81,3 +81,7 @@ Purple Black Hole, jalankan juga `supabase/migrations/20261224110000_avatar_deco
 Setiap dekorasi sekarang memiliki siluet khusus dan gerakan aksen tersendiri,
 bukan ring seragam. ID frame tetap sama, sehingga pilihan lama otomatis
 mendapatkan desain baru tanpa migrasi tambahan.
+
+Koleksi tambahan (Crimson Dragon, Neon Ronin, Seraph Ascendant, Void Reaper,
+dan Abyssal Tide) menggunakan ID baru. Jalankan juga `supabase/migrations/20261224120000_avatar_decorations_legendary_collection.sql`
+pada database yang telah menjalankan migrasi frame sebelumnya.

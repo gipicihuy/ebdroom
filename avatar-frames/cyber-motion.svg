@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
+<g mask="url(#clear-face)">
+<path d="M4 15h17v3H4zm1 7h8v3H5zm139 57h14v3h-14zm6 6h8v3h-8zM5 146h17v3H5zm0 6h10v3H5zM140 4h16v3h-16z" fill="#85fff3"/>
+<path d="M15 68h-9v4h9m134 24h10v4h-10m-97 55h13v-3H52M116 7h9v3h-9" stroke="#ff68d5" stroke-width="2"/>
+<path d="M7 31 24 16l16-4M153 120l-13 16-20 8" stroke="#a8fff6" stroke-width="3.2" stroke-linecap="square"/>
+</g>
+</svg>

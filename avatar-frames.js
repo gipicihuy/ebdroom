@@ -4,7 +4,12 @@
   const catalogue = Object.freeze([
     ['none', 'Tanpa frame'], ['orbit', 'Silver Orbit'], ['sakura', 'Sakura'],
     ['ember', 'Ember'], ['aurora', 'Aurora'], ['luna', 'Luna'],
-    ['blackhole', 'Purple Black Hole']
+    ['blackhole', 'Purple Black Hole'],
+    ['dragon', 'Crimson Dragon'],
+    ['cyber', 'Neon Ronin'],
+    ['seraph', 'Seraph Ascendant'],
+    ['reaper', 'Void Reaper'],
+    ['tide', 'Abyssal Tide']
   ]);
   const allowed = new Set(catalogue.map(([id]) => id));
   const selector = '[data-avatar-user]';

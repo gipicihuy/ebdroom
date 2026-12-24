@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
+<g mask="url(#clear-face)">
+<defs><linearGradient id="feather" x1="0" y1="0" x2="150" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#fffdf5"/><stop offset=".3" stop-color="#e5f4ff"/><stop offset=".6" stop-color="#b5d0e7"/><stop offset="1" stop-color="#fff2ce"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4be"/><stop offset=".5" stop-color="#e4ae66"/><stop offset="1" stop-color="#926448"/></linearGradient><g id="wing"><path d="M48 115C20 108 4 78 5 34 14 41 21 50 28 64 17 39 18 21 26 12 32 30 43 39 50 47 44 29 47 19 54 17 57 33 66 46 66 54 42 67 35 89 48 115Z" fill="#798ea8" stroke="#dbeeff" stroke-width="2"/><path d="M7 33Q10 77 37 102L25 72Q19 49 7 33Z" fill="url(#feather)" stroke="#a5bed7" stroke-width="1.1"/><path d="M26 12Q24 55 42 80L40 51Q31 27 26 12Z" fill="url(#feather)" stroke="#a5bed7" stroke-width="1.1"/><path d="M52 17Q43 42 55 60L63 52Q55 36 52 17Z" fill="url(#feather)" stroke="#a5bed7" stroke-width="1.1"/><path d="M10 65Q21 100 49 119L41 101 28 87ZM18 84Q28 119 59 127L49 113 38 106Z" fill="url(#feather)" stroke="#a5bed7" stroke-width="1.4"/></g></defs>
+<use href="#wing"/><use href="#wing" transform="translate(160 0) scale(-1 1)"/>
+<path d="M37 19C37 10 56 4 80 4s43 6 43 15c0 6-16 11-43 11S37 25 37 19Z" stroke="#ba8b55" stroke-width="6"/>
+<path d="M37 17C37 8 58 3 80 3s43 5 43 14c0 5-17 10-43 10S37 22 37 17Z" stroke="#ffefab" stroke-width="3"/>
+<path d="m80 0 5 14 14 4-14 4-5 14-5-14-14-4 14-4z" fill="#fff3c2" stroke="#d4ac70" stroke-width="1.2"/>
+<path d="M46 119 65 128 80 146 95 128 114 119 104 140 80 157 56 140Z" fill="url(#gold)" stroke="#fff4c3" stroke-width="1.8"/><path d="m80 128 8 13-8 11-8-11z" fill="#f8fcff" stroke="#a98456" stroke-width="1.4"/>
+</g>
+</svg>
