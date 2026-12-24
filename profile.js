@@ -90,6 +90,7 @@ function renderAvatar(e){
     avatarPreview.style.display="none";
     avatarLetter.style.display="flex";
   }
+  window.ebAvatarFrames?.updatePreview(e ? avatarPreview.src : "",avatarLetter.textContent,avatarLetter.style.background);
 }
 
 function renderBanner(url, dim){
@@ -256,6 +257,7 @@ async function initProfilePage(e){
   joinedField.value=formatJoinedDate(e.created_at);
 
   renderAvatar(currentProfile.avatar_url||"");
+  window.ebAvatarFrames?.mountPicker(supabaseClient,e.id,{src:currentProfile.avatar_url ? avatarPreview.src : "",letter:avatarLetter.textContent,background:avatarLetter.style.background},avatarWrap);
   renderBanner(originalBannerUrl, originalBannerDim);
   renderSong(originalSongUrl, originalSongTitle);
 
@@ -264,6 +266,8 @@ async function initProfilePage(e){
 }
 
 function showGuestOverlay(){
+  window.ebAvatarFrames?.resetPicker();
+  window.ebAvatarFrames?.setAccount(supabaseClient,null);
   guestOverlay.style.display="flex";
 }
 

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles.css?v=20261215u">
   <link rel="stylesheet" href="profile.css?v=20261215">
   <link rel="stylesheet" href="ui-assets/profile-crop.css?v=1">
+  <link rel="stylesheet" href="avatar-frames.css?v=1">
 </head>
 <body>
   <div class="profile-page">
@@ -37,7 +38,7 @@
 
       <!-- Avatar Section (Overlapping Banner) -->
       <div class="profile-avatar-section">
-        <div class="profile-avatar-wrap" id="profileAvatarWrap" title="Klik untuk ganti foto avatar">
+        <div class="profile-avatar-wrap eb-avatar-frame" id="profileAvatarWrap" title="Klik untuk ganti foto avatar">
           <img id="profileAvatarPreview" src="" alt="Avatar" style="display:none">
           <div class="profile-avatar-letter" id="profileAvatarLetter">?</div>
           <div class="profile-avatar-badge"><i class="fas fa-camera"></i></div>
@@ -47,6 +48,14 @@
 
       <!-- Field List -->
       <div class="profile-field-list">
+        <section class="profile-field-row eb-frame-picker" id="avatarFramePicker" aria-labelledby="avatarFrameTitle" hidden>
+          <div class="eb-frame-heading"><h2 id="avatarFrameTitle">Frame avatar</h2><span>Gratis untuk semua</span></div>
+          <div class="eb-frame-options" role="group" aria-label="Pilih frame avatar"></div>
+          <div class="eb-frame-footer">
+            <span class="eb-frame-status" role="status" aria-live="polite"></span>
+            <button type="button" class="eb-frame-apply" disabled>Simpan frame</button>
+          </div>
+        </section>
         <!-- Brightness Normalizer Controller (Aktif saat ada banner) -->
         <div class="profile-field-row" id="profileBannerDimRow" style="display:none;">
           <label for="profileBannerDim">
@@ -129,6 +138,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="env-config.js"></script>
   <script src="ui-assets/profile-crop.js?v=1"></script>
-  <script src="profile.js?v=20261215s"></script>
+  <script src="avatar-frames.js?v=1"></script>
+  <script src="profile.js?v=20261224frames"></script>
 </body>
 </html>

@@ -49,7 +49,7 @@
 		const canVerify = !user?.isBot && typeof canManageProfileVerification === 'function' && canManageProfileVerification(id);
 		const body = ctrl.open(`
 			<div class="profile-preview-identity">
-				<img class="profile-preview-avatar" src="${esc(user?.avatar || 'default-avatar.jpg')}" alt="">
+				<span class="eb-avatar-frame" data-avatar-user="${esc(id)}"><img class="profile-preview-avatar" src="${esc(user?.avatar || 'default-avatar.jpg')}" alt=""></span>
 				<div class="profile-preview-meta">
 					<h3 class="profile-preview-name"><span>${esc(name)}</span>${verified ? badge : ''}${botBadge}</h3>
 					${handle ? `<p class="profile-preview-handle">@${esc(handle)}</p>` : ''}

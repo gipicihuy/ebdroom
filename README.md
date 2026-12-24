@@ -59,3 +59,17 @@ Untuk proyek yang sudah berjalan, jalankan
 Migrasi mencabut jalur VIP dengan key lama dan mempertahankan data member VIP.
 Owner membuka panel dari **Akun → Kelola VIP** setelah masuk ke chat. Sesi panel
 berlaku lima menit. Buka lagi dari menu akun untuk memperbaruinya.
+
+## Frame avatar (avatar decorations)
+
+Jalankan `supabase/migrations/20261224000000_avatar_decorations.sql` sekali di
+Supabase SQL Editor untuk mengaktifkan koleksi frame bagi semua akun. Pengguna
+memilih lewat **Edit Profil → Frame avatar → Simpan frame**. Pilihan tersimpan
+per akun; pilih **Tanpa frame** untuk melepasnya. Data kosmetik bisa dibaca oleh
+akun yang masuk, tetapi hanya pemilik akun dapat memperbarui pilihannya.
+
+Katalog dikendalikan bersama oleh `avatar-frames.js`, `avatar-frames.css`,
+aset SVG di `avatar-frames/`, dan allowlist SQL. Jika menambah desain, sinkronkan
+keempatnya dan buat migrasi constraint baru. Frame tidak memengaruhi VIP,
+centang biru, admin, atau status online. Saat migrasi belum diterapkan, chat
+tetap dapat digunakan dengan avatar standar.
