@@ -77,3 +77,7 @@ tetap dapat digunakan dengan avatar standar.
 Frame versi animasi menggunakan dua layer SVG dengan rotasi CSS; animasi chat
 berhenti di luar viewport dan pada pengaturan reduced motion. Untuk koleksi
 Purple Black Hole, jalankan juga `supabase/migrations/20261224110000_avatar_decorations_blackhole.sql`.
+
+Setiap dekorasi sekarang memiliki siluet khusus dan gerakan aksen tersendiri,
+bukan ring seragam. ID frame tetap sama, sehingga pilihan lama otomatis
+mendapatkan desain baru tanpa migrasi tambahan.

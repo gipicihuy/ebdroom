@@ -1,9 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-<defs><radialGradient id="halo"><stop offset=".67" stop-color="#19082c" stop-opacity="0"/><stop offset=".72" stop-color="#35125d"/><stop offset=".84" stop-color="#8b37f5"/><stop offset=".92" stop-color="#5b19b5" stop-opacity=".8"/><stop offset="1" stop-color="#ad5bff" stop-opacity="0"/></radialGradient><linearGradient id="disk" x1="9" y1="10" x2="112" y2="109" gradientUnits="userSpaceOnUse"><stop stop-color="#fabdff"/><stop offset=".24" stop-color="#9a4cff"/><stop offset=".45" stop-color="#3e1180"/><stop offset=".72" stop-color="#dc85ff"/><stop offset="1" stop-color="#6b25d8"/></linearGradient></defs>
-<circle cx="60" cy="60" r="59" fill="url(#halo)"/>
-<circle cx="60" cy="60" r="47" stroke="#170a26" stroke-width="13"/>
-<circle cx="60" cy="60" r="47" stroke="url(#disk)" stroke-width="8.5"/>
-<circle cx="60" cy="60" r="42" stroke="#c97aff" stroke-width="2.2" stroke-opacity=".9"/>
-<path d="M7 65C4 37 29 9 60 8c-26 6-40 24-42 48l-5 12ZM113 55c3 28-22 56-53 57 26-6 40-24 42-48l5-12Z" fill="#7d25d9" stroke="#ad60ef" stroke-width="1.5"/>
-<path d="M14 42C20 21 42 10 60 10M106 78c-6 21-28 32-46 32" stroke="#f5bcff" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
+<g mask="url(#clear-face)">
+<defs><linearGradient id="abyss" x1="9" y1="0" x2="149" y2="157" gradientUnits="userSpaceOnUse"><stop stop-color="#dcb8ff"/><stop offset=".2" stop-color="#7f30d8"/><stop offset=".46" stop-color="#1e0b39"/><stop offset=".69" stop-color="#9025eb"/><stop offset="1" stop-color="#f393ff"/></linearGradient><linearGradient id="plasma" x1="0" y1="10" x2="155" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#18072e" stop-opacity="0"/><stop offset=".24" stop-color="#8136df"/><stop offset=".52" stop-color="#ef9fff"/><stop offset=".76" stop-color="#7332ee"/><stop offset="1" stop-color="#24094b" stop-opacity="0"/></linearGradient><g id="obsidian"><path d="m0-20 12 8 4 15-13 15-12-12-5-17Z" fill="#251337" stroke="#8153bb" stroke-width="1.4"/><path d="M0-20 3 18 12-12Z" fill="#6f3bb1"/><path d="M0-20 3 18-9 6" fill="#391762"/></g></defs>
+<!-- Angular gravity fracture and twisted accretion filaments, not a uniform ring. -->
+<path d="M7 48 16 24 39 11 53 19 68 8 92 5 117 15 140 34 147 58 133 49 119 29 98 22 73 25 56 35 37 35 21 58 9 72Z" fill="#211033" stroke="#7e47c1" stroke-width="2"/>
+<path d="M153 112l-9 24-23 13-14-8-15 11-24 3-25-10-23-19-7-24 14 9 14 20 21 7 25-3 17-10 19 0 16-23 12-14Z" fill="#1e0e30" stroke="#8f48e0" stroke-width="2"/>
+<path d="M8 60C18 19 51 2 100 11c23 4 43 18 51 42C131 21 104 22 85 26 53 30 30 50 21 79L7 94l7-20-11 7z" fill="url(#plasma)" stroke="#a361e6" stroke-width="1.2"/>
+<path d="M152 100c-10 41-43 58-92 49-23-4-43-18-51-42 20 32 47 31 66 27 32-4 55-24 64-53l14-15-7 20 11-7z" fill="url(#plasma)" stroke="#bc5bfb" stroke-width="1.2"/>
+<path d="M8 53 14 36 32 24 24 12 44 21 52 7 72 17 43 31 31 44 22 65 12 78Z" fill="url(#abyss)" stroke="#c082ff" stroke-width="1.8"/>
+<path d="M152 107l-6 17-18 12 8 12-20-9-8 14-20-10 29-14 12-13 9-21 10-13Z" fill="url(#abyss)" stroke="#da79ff" stroke-width="1.8"/>
+<use href="#obsidian" transform="translate(13 100) rotate(-27) scale(.66)"/><use href="#obsidian" transform="translate(140 18) rotate(36) scale(.64)"/><use href="#obsidian" transform="translate(37 145) rotate(64) scale(.6)"/><use href="#obsidian" transform="translate(119 5) rotate(-40) scale(.35)"/>
+<path d="M13 59C29 23 55 18 84 18M147 101c-16 36-42 41-71 41" stroke="#ecbcff" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M4 84 13 77 10 91M156 76l-9 7 3-14M50 8l10 9 13-7M110 152l-10-9-13 7" stroke="#f0a6ff" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M40 32 15 3l7 25-18-9 12 22-10 14 18-9 10-9Z" fill="#35134f" stroke="#c879ff" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="m15 3 20 28-12 8-1-11z" fill="#9d43ed"/><path d="M22 28 15 3l26 30" stroke="#e8a6ff" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M120 128l25 29-7-25 18 9-12-22 10-14-18 9-10 9Z" fill="#35134f" stroke="#c879ff" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="m145 157-20-28 12-8 1 11z" fill="#9d43ed"/><path d="m138 132 7 25-26-30" stroke="#e8a6ff" stroke-width="1.9" stroke-linecap="round"/>
+<path d="m3 10 4 7-3 6-3-7zM157 150l-4-7 3-6 3 7z" fill="#f2a1ff"/>
+</g>
 </svg>

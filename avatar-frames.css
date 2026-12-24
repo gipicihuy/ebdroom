@@ -1,86 +1,114 @@
-/* Two concentric layers: fixed ornament and independently rotating effects. */
+/* Silhouette cosmetics: detailed static geometry with a separate animated accent layer. */
 .eb-avatar-frame { position: relative; display: inline-grid; flex-shrink: 0; vertical-align: middle; isolation: isolate; overflow: visible; }
 .eb-avatar-frame[data-frame="orbit"] {
-  --avatar-art: url("avatar-frames/orbit.svg?v=2");
-  --avatar-motion: url("avatar-frames/orbit-motion.svg?v=2");
-  --avatar-speed: 5.2s;
-  
+  --avatar-art: url("avatar-frames/orbit.svg?v=3");
+  --avatar-motion: url("avatar-frames/orbit-motion.svg?v=3");
+  --avatar-animation: eb-frame-tech;
+  --avatar-speed: 4.2s;
 }
 .eb-avatar-frame[data-frame="sakura"] {
-  --avatar-art: url("avatar-frames/sakura.svg?v=2");
-  --avatar-motion: url("avatar-frames/sakura-motion.svg?v=2");
-  --avatar-speed: 7.5s;
-  --avatar-direction: reverse;
+  --avatar-art: url("avatar-frames/sakura.svg?v=3");
+  --avatar-motion: url("avatar-frames/sakura-motion.svg?v=3");
+  --avatar-animation: eb-frame-petals;
+  --avatar-speed: 5.8s;
 }
 .eb-avatar-frame[data-frame="ember"] {
-  --avatar-art: url("avatar-frames/ember.svg?v=2");
-  --avatar-motion: url("avatar-frames/ember-motion.svg?v=2");
-  --avatar-speed: 3.9s;
-  
+  --avatar-art: url("avatar-frames/ember.svg?v=3");
+  --avatar-motion: url("avatar-frames/ember-motion.svg?v=3");
+  --avatar-animation: eb-frame-flare;
+  --avatar-speed: 1.8s;
 }
 .eb-avatar-frame[data-frame="aurora"] {
-  --avatar-art: url("avatar-frames/aurora.svg?v=2");
-  --avatar-motion: url("avatar-frames/aurora-motion.svg?v=2");
-  --avatar-speed: 5.6s;
-  
+  --avatar-art: url("avatar-frames/aurora.svg?v=3");
+  --avatar-motion: url("avatar-frames/aurora-motion.svg?v=3");
+  --avatar-animation: eb-frame-shards;
+  --avatar-speed: 4.5s;
 }
 .eb-avatar-frame[data-frame="luna"] {
-  --avatar-art: url("avatar-frames/luna.svg?v=2");
-  --avatar-motion: url("avatar-frames/luna-motion.svg?v=2");
-  --avatar-speed: 8s;
-  --avatar-direction: reverse;
+  --avatar-art: url("avatar-frames/luna.svg?v=3");
+  --avatar-motion: url("avatar-frames/luna-motion.svg?v=3");
+  --avatar-animation: eb-frame-stars;
+  --avatar-speed: 4.8s;
 }
 .eb-avatar-frame[data-frame="blackhole"] {
-  --avatar-art: url("avatar-frames/blackhole.svg?v=2");
-  --avatar-motion: url("avatar-frames/blackhole-motion.svg?v=2");
-  --avatar-speed: 2.8s;
+  --avatar-art: url("avatar-frames/blackhole.svg?v=3");
+  --avatar-motion: url("avatar-frames/blackhole-motion.svg?v=3");
   --avatar-animation: eb-frame-blackhole;
-  
+  --avatar-speed: 3.2s;
 }
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::before,
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::after {
-  content: ""; position: absolute; inset: -18%; pointer-events: none;
+  content: ""; position: absolute; inset: -26%; pointer-events: none;
   background: var(--avatar-art) center / contain no-repeat; z-index: 1;
 }
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::after {
   background-image: var(--avatar-motion); z-index: 2;
 }
-/* Reserve the entire decoration footprint so it cannot hit the speech bubble. */
-.eb-message-frame { width: 56px; height: 56px; place-items: center; }
+/* Avatar image stays fixed; reserve the whole irregular silhouette in room chat. */
+.eb-message-frame { width: 72px; height: 72px; place-items: center; }
 .eb-message-frame .message-avatar { width: 40px; height: 40px; }
 .eb-message-frame[data-frame]:not([data-frame="none"])::before,
 .eb-message-frame[data-frame]:not([data-frame="none"])::after { inset: 0; }
-.message > .eb-message-frame + .message-content { max-width: calc(100% - 64px); }
+.message > .eb-message-frame + .message-content { max-width: calc(100% - 80px); }
 .message.grouped .eb-message-frame { visibility: hidden; height: 30px; }
 .message.grouped .eb-message-frame::before,
 .message.grouped .eb-message-frame::after { content: none; }
 .users-avatar-wrap.eb-avatar-frame { display: flex; }
 .users-avatar-wrap .presence-dot { z-index: 3; }
-.eb-cover-frame { position: absolute; left: 20px; top: 104px; width: 92px; height: 92px; z-index: 1; }
+.eb-cover-frame { position: absolute; left: 30px; top: 104px; width: 92px; height: 92px; z-index: 1; }
 .eb-cover-frame .cover-avatar { position: static; width: 100%; height: 100%; }
 .profile-avatar-wrap.eb-avatar-frame { display: block; }
 .profile-avatar-wrap .profile-avatar-badge { z-index: 3; }
 .profile-avatar-wrap.eb-avatar-frame[data-frame]:not([data-frame="none"])::before,
 .profile-avatar-wrap.eb-avatar-frame[data-frame]:not([data-frame="none"])::after,
+.eb-frame-sample[data-frame]:not([data-frame="none"])::before,
+.eb-frame-sample[data-frame]:not([data-frame="none"])::after { inset: -36%; }
 .eb-cover-frame[data-frame]:not([data-frame="none"])::before,
-.eb-cover-frame[data-frame]:not([data-frame="none"])::after { inset: -12%; }
-@media (max-width: 380px) {
-  .eb-message-frame { width: 50px; height: 50px; }
+.eb-cover-frame[data-frame]:not([data-frame="none"])::after { inset: -32%; }
+@media (max-width: 480px) {
+  .eb-message-frame { width: 64px; height: 64px; }
   .eb-message-frame .message-avatar { width: 36px; height: 36px; }
-  .message > .eb-message-frame + .message-content { max-width: calc(100% - 58px); }
+  .message > .eb-message-frame + .message-content { max-width: calc(100% - 72px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .eb-avatar-frame[data-frame]:not([data-frame="none"])::after {
-    animation: var(--avatar-animation, eb-frame-orbit) var(--avatar-speed, 5s) linear infinite;
-    animation-direction: var(--avatar-direction, normal);
+    animation: var(--avatar-animation) var(--avatar-speed, 5s) ease-in-out infinite;
   }
+  .eb-avatar-frame[data-frame="blackhole"]:not([data-frame="none"])::before {
+    animation: eb-frame-gravity 3.2s ease-in-out infinite;
+  }
+  .eb-avatar-frame[data-frame="blackhole"]:not([data-frame="none"])::after { animation-timing-function: linear; }
+  .eb-avatar-frame[data-frame].eb-frame-offscreen::before,
   .eb-avatar-frame[data-frame].eb-frame-offscreen::after { animation-play-state: paused; }
+  .message.grouped .eb-message-frame::before,
   .message.grouped .eb-message-frame::after { animation: none; }
-  @keyframes eb-frame-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes eb-frame-tech {
+    0%,100% { transform: translateY(-2%) rotate(-3deg); opacity: .72; }
+    50% { transform: translateY(2%) rotate(3deg); opacity: 1; }
+  }
+  @keyframes eb-frame-petals {
+    0%,100% { transform: translate(-2%, -2%) rotate(-8deg); opacity: .8; }
+    50% { transform: translate(3%, 3%) rotate(10deg); opacity: 1; }
+  }
+  @keyframes eb-frame-flare {
+    0%,100% { transform: scale(.97); opacity: .75; }
+    50% { transform: scale(1.06) translateY(-2%); opacity: 1; }
+  }
+  @keyframes eb-frame-shards {
+    0%,100% { transform: translateY(-2%) rotate(-6deg); opacity: .78; }
+    50% { transform: translateY(2%) rotate(6deg); opacity: 1; }
+  }
+  @keyframes eb-frame-stars {
+    0%,100% { transform: rotate(-6deg); opacity: .65; }
+    50% { transform: rotate(8deg); opacity: 1; }
+  }
+  @keyframes eb-frame-gravity {
+    0%,100% { transform: scale(1); opacity: .88; }
+    50% { transform: scale(1.025); opacity: 1; }
+  }
   @keyframes eb-frame-blackhole {
-    0% { transform: rotate(0deg) scale(.97); opacity: .85; }
-    50% { transform: rotate(180deg) scale(1.035); opacity: 1; }
-    100% { transform: rotate(360deg) scale(.97); opacity: .85; }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
   }
 }
 .eb-frame-picker { display: grid; gap: 12px; }
@@ -89,14 +117,14 @@
 .eb-frame-heading h2 { margin: 0; font-size: 14px; font-weight: 650; color: var(--text-primary); }
 .eb-frame-heading span { color: var(--text-muted); font-size: 12px; }
 .eb-frame-options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-.eb-frame-option { display: grid; place-items: center; gap: 8px; padding: 18px 4px 13px; min-width: 0;
-  min-height: 115px; border: 1px solid var(--panel-edge, #403a35); background: var(--bg-primary);
+.eb-frame-option { display: grid; place-items: center; gap: 8px; padding: 32px 4px 23px; min-width: 0;
+  min-height: 152px; border: 1px solid var(--panel-edge, #403a35); background: var(--bg-primary);
   border-radius: 12px; color: var(--text-primary); font: inherit; font-size: 12px; cursor: pointer;
   transition: border-color .16s, background-color .16s; }
 .eb-frame-option[aria-pressed="true"] { border-color: var(--accent-primary); background: var(--surface-3, #282320); }
 .eb-frame-option:focus-visible, .eb-frame-apply:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .eb-frame-option:disabled { cursor: default; opacity: .62; }
-.eb-frame-sample { width: 55px; height: 55px; }
+.eb-frame-sample { width: 60px; height: 60px; }
 .eb-frame-sample img, .eb-frame-initial { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .eb-frame-initial { display: grid; place-items: center; font-size: 21px; font-weight: 650; color: #fff; background: #60534f; }
 .eb-frame-sample img[hidden], .eb-frame-initial[hidden] { display: none; }
@@ -105,6 +133,7 @@
 .eb-frame-apply { flex-shrink: 0; padding: 9px 13px; border: 0; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 650;
   background: var(--accent-primary); color: var(--accent-ink); cursor: pointer; }
 .eb-frame-apply:disabled { opacity: .45; cursor: default; }
-@media (max-width: 350px) { .eb-frame-options { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 480px) { .eb-frame-options { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion: reduce) { .eb-frame-option { transition: none; } }
+
 
