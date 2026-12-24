@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#df2525" stroke-width="11" opacity=".64"/>
   <circle cx="80" cy="80" r="53" stroke="#080808" stroke-width="12"/>
   <circle cx="80" cy="80" r="52" stroke="#ff171e" stroke-width="9"/>
   <circle cx="80" cy="80" r="47.5" stroke="#fff" stroke-width="2.5"/>

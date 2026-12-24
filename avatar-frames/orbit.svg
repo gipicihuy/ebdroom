@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
 <defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
 <g mask="url(#clear-face)">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#48758b" stroke-width="11" opacity=".64"/>
 <defs><linearGradient id="steel" x1="0" y1="0" x2="145" y2="145" gradientUnits="userSpaceOnUse"><stop stop-color="#e6f6ff"/><stop offset=".27" stop-color="#7b9bb5"/><stop offset=".48" stop-color="#344357"/><stop offset=".72" stop-color="#bad6e7"/><stop offset="1" stop-color="#58677d"/></linearGradient><linearGradient id="core" x1="0" x2="1"><stop stop-color="#69cff6"/><stop offset="1" stop-color="#e8ffff"/></linearGradient></defs>
 <!-- Split exoskeleton: no circular outline. -->
 <path d="M12 68 26 33 49 25 57 10 79 4 92 19 112 18 134 34 146 65 132 59 121 42 105 36 93 32 79 20 63 35 42 39 30 59Z" fill="#172231" stroke="#93c1e0" stroke-width="2"/>

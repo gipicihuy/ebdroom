@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
 <defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
 <g mask="url(#clear-face)">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#994366" stroke-width="11" opacity=".64"/>
 <defs><linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8d7ab"/><stop offset="1" stop-color="#466d67"/></linearGradient><linearGradient id="petal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe9f4"/><stop offset="1" stop-color="#e891b3"/></linearGradient><g id="flower"><g fill="url(#petal)" stroke="#aa5b83" stroke-width=".8"><path id="p" d="M0 0C-15-5-17-18-6-18L0-12l6-6C17-18 15-5 0 0Z"/><use href="#p" transform="rotate(72)"/><use href="#p" transform="rotate(144)"/><use href="#p" transform="rotate(216)"/><use href="#p" transform="rotate(288)"/></g><circle r="4" fill="#ffe7a1"/><circle r="1.8" fill="#a9627f"/></g></defs>
 <path d="M5 25Q35 15 52 35Q19 44 25 83T61 132Q31 141 17 113T12 52Z" fill="#5a3c51" opacity=".9"/>
 <path d="M12 19Q45 32 27 68T46 129Q66 146 88 147M33 40Q14 42 8 56M39 112Q15 94 6 102M87 147Q111 137 128 117M112 136Q148 131 153 96" stroke="#98647a" stroke-width="5" stroke-linecap="round"/>

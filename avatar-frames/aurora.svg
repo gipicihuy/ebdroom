@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
 <defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
 <g mask="url(#clear-face)">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#376f81" stroke-width="11" opacity=".64"/>
 <defs><linearGradient id="ice" x1="1" y1="15" x2="156" y2="148" gradientUnits="userSpaceOnUse"><stop stop-color="#d0fff4"/><stop offset=".28" stop-color="#44d9cd"/><stop offset=".55" stop-color="#625ec2"/><stop offset=".82" stop-color="#d3b2ff"/><stop offset="1" stop-color="#82e4ee"/></linearGradient><g id="shard"><path d="M0-26 14-8 8 17 0 23-10 8-13-8Z" fill="url(#ice)" stroke="#d2f5ff" stroke-width="1.2"/><path d="M0-26 0 23 14-8Z" fill="#fff" opacity=".28"/><path d="M0-26-13-8 0 23" stroke="#405c9e" stroke-width="1.3"/></g></defs>
 <path d="M7 82C-1 48 18 17 47 11l-3 12C23 44 23 60 28 78L16 95Z" fill="#427e9f" stroke="#93f0e4" stroke-width="2"/>
 <path d="M153 78c8 34-11 65-40 71l3-12c21-21 21-37 16-55l12-17Z" fill="#6862b4" stroke="#d3bcff" stroke-width="2"/>

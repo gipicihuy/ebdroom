@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
 <defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
 <g mask="url(#clear-face)">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#9f2c28" stroke-width="11" opacity=".64"/>
 <defs><linearGradient id="scale" x1="12" y1="7" x2="146" y2="149" gradientUnits="userSpaceOnUse"><stop stop-color="#ffdb8b"/><stop offset=".27" stop-color="#e74644"/><stop offset=".6" stop-color="#6b1133"/><stop offset="1" stop-color="#ff8d54"/></linearGradient><linearGradient id="horn" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2b4"/><stop offset="1" stop-color="#b97748"/></linearGradient></defs>
 <!-- Serpentine body emerging from a sculpted dragon head. -->
 <path d="M39 37C12 47 5 76 14 104c10 32 36 47 68 45 31-2 51-12 67-30l-3-19-8 4c-14 19-38 29-56 29-25 0-45-13-49-34-6-22-1-36 15-47Z" fill="#491525" stroke="#f3a562" stroke-width="2.5"/>

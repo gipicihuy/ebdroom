@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
 <defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
 <g mask="url(#clear-face)">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#ac3827" stroke-width="11" opacity=".64"/>
 <defs><linearGradient id="flame" x1="0" y1="12" x2="0" y2="145" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4b2"/><stop offset=".24" stop-color="#ffb658"/><stop offset=".54" stop-color="#f36536"/><stop offset="1" stop-color="#812136"/></linearGradient><linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdc87"/><stop offset="1" stop-color="#ff7048"/></linearGradient></defs>
 <!-- Phoenix wings with individual swept feathers. -->
 <path d="M46 120C13 112 4 83 10 62L3 24l23 21L19 4l30 34-3-21 31 30C43 42 30 65 34 91l12 29ZM114 120c33-8 42-37 36-58l7-38-23 21 7-41-30 34 3-21-31 30c34-5 47 18 43 44l-12 29Z" fill="#5b2031" stroke="#ef7545" stroke-width="2"/>

@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
 <defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
 <g mask="url(#clear-face)">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#326554" stroke-width="11" opacity=".64"/>
 <defs><linearGradient id="armor" x1="0" y1="0" x2="150" y2="155" gradientUnits="userSpaceOnUse"><stop stop-color="#b2c2bf"/><stop offset=".2" stop-color="#435c62"/><stop offset=".5" stop-color="#151e30"/><stop offset=".77" stop-color="#3d3a5e"/><stop offset="1" stop-color="#b0e5d0"/></linearGradient><linearGradient id="edge" x1="0" y1="0" x2="150" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#e6ffcc"/><stop offset=".4" stop-color="#6edab0"/><stop offset="1" stop-color="#408077"/></linearGradient></defs>
 <!-- Hood, jagged mantle and crescent scythe silhouette. -->
 <path d="M11 68 17 40 36 19 58 9 80 1 102 9 124 19 143 40 149 68 133 49 114 32 96 31 80 23 64 31 46 32 27 49Z" fill="#182231" stroke="#68847d" stroke-width="2.1"/>

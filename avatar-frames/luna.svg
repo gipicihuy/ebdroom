@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
 <defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
 <g mask="url(#clear-face)">
+  <circle class="avatar-frame-seat" cx="80" cy="80" r="51.5" stroke="#7e7598" stroke-width="11" opacity=".64"/>
 <defs><linearGradient id="moon" x1="1" y1="3" x2="110" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8d9"/><stop offset=".4" stop-color="#e5c990"/><stop offset=".76" stop-color="#9d88b9"/><stop offset="1" stop-color="#5d5b9a"/></linearGradient><linearGradient id="space" x1="0" y1="0" x2="145" y2="145" gradientUnits="userSpaceOnUse"><stop stop-color="#c6c4f9"/><stop offset="1" stop-color="#535082"/></linearGradient></defs>
 <!-- Crescent cradle and hanging constellation. -->
 <path d="M86 8C26-2 1 42 8 91c5 36 39 59 84 51-37-9-50-35-54-63C33 48 54 17 86 8Z" fill="url(#moon)" stroke="#fff0c4" stroke-width="2.5"/>
