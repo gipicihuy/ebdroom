@@ -96,7 +96,7 @@
   background: var(--avatar-art) center / contain no-repeat; z-index: 1;
 }
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::before {
-  inset: calc(-37% + var(--avatar-photo-edge, 0px) * 1.74);
+  inset: calc(-37% + var(--avatar-photo-edge, 0px) * 1.74 + 1px);
 }
 .eb-avatar-frame[data-frame]:not([data-frame="none"])::after {
   background-image: var(--avatar-motion); z-index: 2;
@@ -106,7 +106,7 @@
 .eb-message-frame .message-avatar { width: var(--avatar); height: var(--avatar); }
 .eb-message-frame[data-frame]:not([data-frame="none"]) { width: var(--art); height: var(--art); margin: calc((var(--avatar) - var(--art)) / 2) 0; }
 .eb-message-frame[data-frame]:not([data-frame="none"])::before {
-  inset: calc((var(--art) - var(--avatar) * 1.74) / 2);
+  inset: calc((var(--art) - var(--avatar) * 1.74) / 2 + 1px);
 }
 .eb-message-frame[data-frame]:not([data-frame="none"])::after { inset: 0; }
 .message > .eb-message-frame + .message-content { max-width: calc(100% - 48px); }
@@ -117,8 +117,8 @@
 .message.grouped .eb-message-frame::after { content: none; }
 .users-avatar-wrap.eb-avatar-frame { display: flex; }
 .users-avatar-wrap .presence-dot { z-index: 3; }
-.eb-cover-frame { --avatar-photo-edge: 5px; position: absolute; left: 30px; top: 104px; width: 92px; height: 92px; z-index: 1; }
-.eb-cover-frame .cover-avatar { position: static; width: 100%; height: 100%; }
+.eb-cover-frame { --avatar-photo-edge: 5px; position: absolute; left: 30px; top: 104px; width: 92px; height: 92px; border-radius: 50%; z-index: 1; }
+.eb-cover-frame .cover-avatar { position: static; display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .profile-avatar-wrap.eb-avatar-frame { --avatar-photo-edge: 4px; display: block; }
 .profile-avatar-wrap .profile-avatar-badge { z-index: 3; }
 .profile-avatar-wrap.eb-avatar-frame[data-frame]:not([data-frame="none"])::after,

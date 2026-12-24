@@ -1,5 +1,8 @@
 import { translateMessage } from "./message-translation.mjs";
 import { renderMessageCard } from "./message-card.mjs";
+import "./vip-avatar-style.js";
+
+const vipAvatarStyle = globalThis.ebVipAvatarStyle;
 
 const S="https://cdn.zass.in/upload",U=52428800,SK=524288,b={zass:"https://cdn.zass.in",alya:"https://cdn.alyaurl.cloud"},A="https://athars.space";
 const BLOCKED_UPLOAD_EXT=/\.(?:html?|svgz?|m?js|cjs|jsx?|tsx?|exe|dll|bat|cmd|sh|ps1|php\d*|jsp|asp|aspx)$/i;
@@ -158,11 +161,11 @@ function parseStyleConfig(raw) {
     return {
       badgeStyle: bExt.inlineCss,
       cardStyle: cExt.inlineCss,
-      avatarStyle: aExt.inlineCss,
+      avatarStyle: vipAvatarStyle(aExt.inlineCss),
       nameStyle: nExt.inlineCss,
       icon: j.icon || "fa-shield-halved",
       badgeVariant: j.badgeVariant,
-      keyframes: [cExt.keyframes, aExt.keyframes, nExt.keyframes, bExt.keyframes].filter(Boolean).join("\n")
+      keyframes: [cExt.keyframes, nExt.keyframes, bExt.keyframes].filter(Boolean).join("\n")
     };
   } catch {
     const ext = extractKeyframes(raw);
@@ -184,14 +187,14 @@ Struktur JSON:
   "title": "NAMA_TITLE",
   "icon": "fa-bolt",
   "cardStyle": "clip-path: polygon(...); background: ...; border: ...; box-shadow: ...;",
-  "avatarStyle": "clip-path: polygon(...) atau border-radius: ...; border: ...; filter: ...;",
+  "avatarStyle": "box-shadow: 0 0 16px #32d6ff;",
   "nameStyle": "color: ...; text-shadow: ...; font-weight: 800;",
   "badgeStyle": "background: ...; color: ...; border-radius: ...; box-shadow: ...;"
 }
 
 Panduan Bentukan Fisik:
 - cardStyle: Jangan cuma warna! Buat bentukan unik dengan 'clip-path' (misal: chamfered polygon sudut potong mecha 'polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%)', rounded arch, asymmetrical borders, gradient outline, atau glassmorphism).
-- avatarStyle: Berikan bentukan avatar unik (misal: hexagon 'clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', diamond squircle, glowing outline filter, atau ring halo).
+- avatarStyle: Gunakan box-shadow untuk efek cahaya. Bentuk, ukuran, dan posisi foto mengikuti bingkai avatar.
 - nameStyle: Warna teks nama mencolok, bisa gradient text (-webkit-background-clip: text), text-shadow neon aura.
 - badgeStyle: Pill title badge dengan gradient kontras dan glow.
 - icon: Pilih 1 nama icon FontAwesome 6 (fa-crown, fa-bolt, fa-fire, fa-gem, fa-star, fa-skull, fa-shield-halved, fa-wand-magic-sparkles, fa-dragon, fa-ghost, fa-biohazard, fa-crosshairs, fa-meteor).
@@ -726,7 +729,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
     <section class="presets-section">
       <div class="presets-title"><i class="fas fa-bolt"></i> Preset Bentuk Kartu Fisik & Tema Eksotis</div>
       <div class="presets-list">
-        <button type="button" class="preset-card-btn" onclick="applyPreset('mecha')">⚡ Cyber Mecha (Chamfer Card + Hexagon Avatar)</button>
+        <button type="button" class="preset-card-btn" onclick="applyPreset('mecha')">⚡ Cyber Mecha (Chamfer Card + Cyan Glow)</button>
         <button type="button" class="preset-card-btn" onclick="applyPreset('sovereign')">👑 Royal Sovereign (Arch Crest + Gold Halo)</button>
         <button type="button" class="preset-card-btn" onclick="applyPreset('crimson')">🩸 Blood Void (Slice Edge + Crimson Aura)</button>
         <button type="button" class="preset-card-btn" onclick="applyPreset('hologram')">🔮 Void Hologram (Glass Prism + Violet Pulse)</button>
@@ -756,7 +759,8 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
           
           <div class="form-group">
             <label for="inputStyle">Struktur Styling Card (JSON AI atau CSS)</label>
-            <textarea id="inputStyle" name="style" placeholder='{"title":"CYBER LORD","icon":"fa-bolt","cardStyle":"clip-path: polygon(...); background: ...;","avatarStyle":"clip-path: polygon(...); border: ...;","nameStyle":"color: ...;","badgeStyle":"background: ...;"}' oninput="updateLivePreview()"></textarea>
+            <small>Efek avatar VIP memakai box-shadow. Bentuk dan ukuran foto mengikuti bingkai avatar.</small>
+            <textarea id="inputStyle" name="style" placeholder='{"title":"CYBER LORD","icon":"fa-bolt","cardStyle":"clip-path: polygon(...); background: ...;","avatarStyle":"box-shadow: 0 0 16px #00cfff;","nameStyle":"color: ...;","badgeStyle":"background: ...;"}' oninput="updateLivePreview()"></textarea>
           </div>
 
           <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Simpan VIP</button>
@@ -793,7 +797,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
         title: "CYBER MECHA",
         icon: "fa-bolt",
         cardStyle: "background: linear-gradient(135deg, #09131f 0%, #03080e 100%); border: 1px solid #00f2fe; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); box-shadow: 0 0 25px rgba(0, 242, 254, 0.35), inset 0 0 15px rgba(0, 242, 254, 0.1);",
-        avatarStyle: "clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); border: 2px solid #00f2fe; filter: drop-shadow(0 0 10px #00f2fe); border-radius: 0;",
+        avatarStyle: "box-shadow: 0 0 20px rgba(0, 242, 254, .55);",
         nameStyle: "background: linear-gradient(90deg, #00f2fe, #4facfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; letter-spacing: 0.05em;",
         badgeStyle: "background: #00f2fe; color: #02111a; font-weight: 900; letter-spacing: 0.08em; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px)); box-shadow: 0 0 14px rgba(0, 242, 254, 0.6);"
       },
@@ -801,7 +805,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
         title: "ROYAL SOVEREIGN",
         icon: "fa-crown",
         cardStyle: "background: radial-gradient(circle at 50% 0%, #2e2311 0%, #151008 100%); border: 2px solid #dfb15b; border-radius: 28px 28px 12px 12px; box-shadow: 0 12px 35px rgba(223, 177, 91, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);",
-        avatarStyle: "border-radius: 50%; border: 3px solid #dfb15b; box-shadow: 0 0 20px rgba(223, 177, 91, 0.6); padding: 3px; background: #1a140a;",
+        avatarStyle: "box-shadow: 0 0 20px rgba(223, 177, 91, .6);",
         nameStyle: "color: #ffd700; text-shadow: 0 2px 10px rgba(255, 215, 0, 0.5); font-weight: 800; letter-spacing: 0.04em;",
         badgeStyle: "background: linear-gradient(135deg, #ffd700, #b8860b); color: #211500; font-weight: 800; border: 1px solid #fff; box-shadow: 0 2px 12px rgba(255, 215, 0, 0.5);"
       },
@@ -809,7 +813,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
         title: "BLOOD VOID",
         icon: "fa-fire",
         cardStyle: "background: linear-gradient(145deg, #22080a, #100204); border-left: 4px solid #ff1a35; border-right: 1px solid #520e14; border-top: 1px solid #520e14; border-bottom: 1px solid #520e14; border-radius: 8px 24px 8px 24px; box-shadow: 0 8px 30px rgba(255, 26, 53, 0.3);",
-        avatarStyle: "border-radius: 18px; border: 2px solid #ff1a35; box-shadow: 0 0 18px rgba(255, 26, 53, 0.5);",
+        avatarStyle: "box-shadow: 0 0 20px rgba(255, 26, 53, .6);",
         nameStyle: "color: #ff4d63; text-shadow: 0 0 12px rgba(255, 26, 53, 0.6); font-weight: 800;",
         badgeStyle: "background: linear-gradient(135deg, #ff1a35, #80000e); color: #fff; font-weight: 800; box-shadow: 0 0 12px rgba(255, 26, 53, 0.6);"
       },
@@ -817,7 +821,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
         title: "VOID HOLOGRAM",
         icon: "fa-wand-magic-sparkles",
         cardStyle: "background: rgba(28, 18, 43, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(186, 104, 255, 0.4); border-radius: 24px; box-shadow: 0 8px 32px rgba(138, 43, 226, 0.35), inset 0 0 20px rgba(186, 104, 255, 0.15);",
-        avatarStyle: "border-radius: 50%; border: 2px dashed #ba68ff; box-shadow: 0 0 20px rgba(186, 104, 255, 0.5);",
+        avatarStyle: "box-shadow: 0 0 20px rgba(186, 104, 255, .55);",
         nameStyle: "background: linear-gradient(90deg, #e0aaff, #ba68ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800;",
         badgeStyle: "background: linear-gradient(135deg, #ba68ff, #7928ca); color: #fff; font-weight: 800; box-shadow: 0 0 15px rgba(186, 104, 255, 0.5);"
       },
@@ -825,7 +829,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
         title: "MATRIX HUD",
         icon: "fa-crosshairs",
         cardStyle: "background: #021208; border: 1px solid #00ff66; clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px); box-shadow: 0 0 20px rgba(0, 255, 102, 0.25), inset 0 0 12px rgba(0, 255, 102, 0.1);",
-        avatarStyle: "clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); border: 2px solid #00ff66; filter: drop-shadow(0 0 8px #00ff66); border-radius: 0;",
+        avatarStyle: "box-shadow: 0 0 20px rgba(0, 255, 102, .55);",
         nameStyle: "color: #00ff66; font-family: monospace; text-shadow: 0 0 8px #00ff66; font-weight: 700; letter-spacing: 0.1em;",
         badgeStyle: "background: #00ff66; color: #011408; font-family: monospace; font-weight: 900; letter-spacing: 0.1em; box-shadow: 0 0 10px #00ff66;"
       },
@@ -833,7 +837,7 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
         title: "OBSIDIAN ARMOR",
         icon: "fa-skull",
         cardStyle: "background: linear-gradient(160deg, #18181b 0%, #09090b 100%); border: 1px solid #3f3f46; border-radius: 4px 28px 4px 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 2px 4px rgba(255,255,255,0.05);",
-        avatarStyle: "border-radius: 4px 18px 4px 18px; border: 2px solid #71717a; box-shadow: 0 0 15px rgba(255,255,255,0.15);",
+        avatarStyle: "box-shadow: 0 0 20px rgba(113, 113, 122, .45);",
         nameStyle: "color: #fafafa; font-weight: 800; letter-spacing: 0.06em;",
         badgeStyle: "background: #27272a; color: #f4f4f5; border: 1px solid #52525b; font-weight: 800; box-shadow: 0 0 8px rgba(0,0,0,0.5);"
       }
@@ -852,6 +856,8 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
       const inlineCss = css.replace(kfRegex, "").trim();
       return { inlineCss, keyframes: matches.join("\\n") };
     }
+
+    const avatarEffectCss = ${vipAvatarStyle.toString()};
 
     function updateLivePreview() {
       const titleInput = document.getElementById("inputTitle");
@@ -897,8 +903,8 @@ Tema yang diinginkan: [GANTI_DENGAN_TEMA_ANDA, contoh: Cyberpunk Neon Mecha / Ro
         }
         if (j.avatarStyle) {
           const ext = extractKeyframesJs(j.avatarStyle);
-          if (ext.inlineCss) avatar.setAttribute("style", ext.inlineCss);
-          if (ext.keyframes) allKeyframes += ext.keyframes + "\\n";
+          const shadow = avatarEffectCss(ext.inlineCss);
+          if (shadow) avatar.setAttribute("style", shadow);
         }
         if (j.nameStyle) {
           const ext = extractKeyframesJs(j.nameStyle);
