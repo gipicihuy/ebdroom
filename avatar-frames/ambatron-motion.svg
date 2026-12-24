@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-  <g stroke-linejoin="round" stroke-linecap="round">
-    <path d="M4 56l16-23 15-5 8-15 17-6m40 146 17-6 8-15 15-5 16-23" stroke="#8b34f8" stroke-width="9" opacity=".25"/>
-    <path d="M4 56l16-23 15-5 8-15 17-6m40 146 17-6 8-15 15-5 16-23" stroke="#e0aaff" stroke-width="2.5"/>
-    <path d="M112 11l17 8 2 11 15 11m-98 108-17-8-2-11-15-11" stroke="#57e7ff" stroke-width="6" opacity=".27"/>
-    <path d="M112 11l17 8 2 11 15 11m-98 108-17-8-2-11-15-11" stroke="#9bfaff" stroke-width="1.8"/>
-    <path d="m80 2 4 5-4 5-4-5zM6 96l4 6-4 6-4-6zm148-44 4 6-4 6-4-6zm-74 96 4 5-4 5-4-5z" fill="#ffaf65" stroke="#fff2ca"/>
+  <defs>
+    <linearGradient id="spray" x1="14" y1="14" x2="146" y2="146" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset=".7" stop-color="#f5f5f5"/><stop offset="1" stop-color="#d1d1d1"/>
+    </linearGradient>
+    <mask id="clear"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="61" fill="black"/></mask>
+  </defs>
+  <g mask="url(#clear)" fill="url(#spray)">
+    <path d="M41 61C26 58 21 46 13 43c-7-3-10-9-5-11 5-2 11 6 15 4 5-3-11-17-6-21 5-4 14 9 19 13 5 4 8 3 7-1-2-6-3-13 1-14 5-1 7 7 7 14 1 10 10 15 14 17Z"/>
+    <path d="M118 100c13 4 19 13 27 17 8 4 11 10 6 12-5 2-13-6-16-4-3 2 9 13 6 17-4 6-16-10-21-12-6-3-6 3-3 10 2 5 0 10-4 8-4-2-5-8-6-14-2-11-9-15-14-19Z"/>
+    <path d="M12 68c-6 3-11 1-10-3 1-4 6-5 17-3-2 2-4 4-7 6Zm17-45c-5-3-7-10-4-13 3-3 7 3 8 10 1 4-1 5-4 3Zm114 83c6-3 13-2 14 2 1 4-5 5-14 2-3-1-3-3 0-4Zm-11 43c3 3 3 7 0 9-4 2-7-4-8-10-1-4 4-2 8 1Z"/>
+    <circle cx="54" cy="7" r="2.8"/><circle cx="103" cy="152" r="3"/><circle cx="9" cy="49" r="2.4"/><circle cx="150" cy="113" r="2.5"/>
   </g>
 </svg>

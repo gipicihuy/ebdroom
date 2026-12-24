@@ -303,11 +303,12 @@
 }
 
 .eb-avatar-frame[data-frame="ambatron"] {
-  --avatar-art: url("avatar-frames/ambatron.svg?v=1");
-  --avatar-motion: url("avatar-frames/ambatron-motion.svg?v=1");
-  --avatar-animation: eb-ambatron-sweep;
-  --avatar-speed: 5.8s;
+  --avatar-art: url("avatar-frames/ambatron.svg?v=2");
+  --avatar-motion: url("avatar-frames/ambatron-motion.svg?v=2");
+  --avatar-animation: eb-ambatron-spray;
+  --avatar-speed: 4.4s;
 }
+.eb-avatar-frame[data-frame="ambatron"]:not([data-frame="none"])::after { opacity: 0; }
 .eb-ambatron-portraits {
   position: absolute;
   z-index: 2;
@@ -321,28 +322,29 @@
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  border: 1px solid var(--portrait-color);
-  box-shadow: 0 0 0 1px #160b19, 0 0 6px var(--portrait-color);
+  border: 1px solid #f4f4f4;
+  box-shadow: 0 0 0 1px #232323, 0 0 4px #ffffff78;
+  filter: grayscale(1);
 }
 .eb-ambatron-portraits i:nth-child(1) {
-  left: 50%; top: 4%; --portrait-color: #ff564b;
-  background: #17121d url("/media/zass/96K0LIdnhA.webp") 87% 5% / 220% no-repeat;
+  left: 50%; top: 4%;
+  background: #1b1b1b url("/media/zass/96K0LIdnhA.webp") 87% 5% / 220% no-repeat;
 }
 .eb-ambatron-portraits i:nth-child(2) {
-  left: 94%; top: 37%; --portrait-color: #5cf5ff;
-  background: #17121d url("/media/zass/PJ3qubBdWq.webp") 50% 40% / 140% no-repeat;
+  left: 94%; top: 37%;
+  background: #1b1b1b url("/media/zass/PJ3qubBdWq.webp") 50% 40% / 140% no-repeat;
 }
 .eb-ambatron-portraits i:nth-child(3) {
-  left: 77%; top: 89%; --portrait-color: #c16dff;
-  background: #17121d url("/media/zass/rCapHp80Lb.webp") 48% 62% / 150% no-repeat;
+  left: 77%; top: 89%;
+  background: #1b1b1b url("/media/zass/rCapHp80Lb.webp") 48% 62% / 150% no-repeat;
 }
 .eb-ambatron-portraits i:nth-child(4) {
-  left: 23%; top: 89%; --portrait-color: #ffac4c;
-  background: #17121d url("/media/zass/oACkbEQAkf.webp") 52% 36% / 145% no-repeat;
+  left: 23%; top: 89%;
+  background: #1b1b1b url("/media/zass/oACkbEQAkf.webp") 52% 36% / 145% no-repeat;
 }
 .eb-ambatron-portraits i:nth-child(5) {
-  left: 6%; top: 37%; --portrait-color: #88ff95;
-  background: #17121d url("/media/zass/0OmdDQqfvT.webp") 50% 34% / 156% no-repeat;
+  left: 6%; top: 37%;
+  background: #1b1b1b url("/media/zass/0OmdDQqfvT.webp") 50% 34% / 156% no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
   .eb-ambatron-portraits { animation: eb-ambatron-orbit 12s linear infinite; }
@@ -353,8 +355,11 @@
   .message.grouped .eb-message-frame > .eb-ambatron-portraits i { animation: none; }
   @keyframes eb-ambatron-orbit { to { transform: rotate(1turn); } }
   @keyframes eb-ambatron-counterturn { to { transform: rotate(-1turn); } }
-  @keyframes eb-ambatron-sweep {
-    0%, 100% { transform: rotate(-8deg); opacity: .68; }
-    50% { transform: rotate(9deg) scale(var(--frame-zoom, 1.13)); opacity: 1; }
+  @keyframes eb-ambatron-spray {
+    0%, 30%, 100% { transform: scale(.76); opacity: 0; }
+    33% { transform: scale(.86); opacity: .55; }
+    40% { transform: scale(1); opacity: 1; }
+    57% { transform: scale(var(--frame-zoom, 1.13)); opacity: .35; }
+    66% { transform: scale(var(--frame-zoom, 1.13)); opacity: 0; }
   }
 }
