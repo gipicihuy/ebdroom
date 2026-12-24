@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="red" x1="17" y1="53" x2="80" y2="14" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff171e" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#ff171e"/>
+      <stop offset="1" stop-color="#fff4f0"/>
+    </linearGradient>
+  </defs>
+  <g id="sweep">
+    <path d="M17 54A68 68 0 0 1 81 12" stroke="url(#red)" stroke-width="7" stroke-linecap="round" opacity=".24"/>
+    <path d="M17 54A68 68 0 0 1 81 12" stroke="url(#red)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M52 12l2.2 3.8L52 20l-2.2-4.2zM26 30l1.7 3.3L26 37l-1.7-3.7z" fill="#ff6862"/>
+  </g>
+  <use href="#sweep" transform="rotate(180 80 80)"/>
+</svg>

@@ -34,8 +34,16 @@
     : null;
 
   function paint(el, id) {
-    if (!el || el.dataset.frame === clean(id)) return;
-    el.dataset.frame = clean(id);
+    if (!el) return;
+    const frame = clean(id);
+    const previousFrame = el.dataset.frame;
+    if (previousFrame === frame) return;
+    el.dataset.frame = frame;
+    if (previousFrame === 'king') el.querySelector(':scope > .eb-king-emblems')?.remove();
+    if (frame === 'king') {
+      el.insertAdjacentHTML('beforeend',
+        '<span class="eb-king-emblems" aria-hidden="true"><i></i><i></i><i></i><i></i></span>');
+    }
     if (roomAnimations && el.classList.contains('eb-message-frame')) {
       if (el.dataset.frame === 'none') {
         roomAnimations.unobserve(el);
