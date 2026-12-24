@@ -309,6 +309,12 @@
   --avatar-speed: 3.8s;
 }
 .eb-avatar-frame[data-frame="ambatron"]:not([data-frame="none"])::after { opacity: 0; }
+/* Keep the effect wrapper out of the avatar grid so the photo stays centered. */
+.eb-avatar-frame[data-frame="ambatron"] > .eb-frame-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .eb-ambatron-trails {
   position: absolute;
   z-index: 1;
@@ -317,14 +323,12 @@
   pointer-events: none;
   opacity: 0;
 }
-.eb-message-frame .eb-ambatron-trails { inset: 0; }
 .eb-ambatron-portraits {
   position: absolute;
   z-index: 2;
   inset: -21%;
   pointer-events: none;
 }
-.eb-message-frame > .eb-ambatron-portraits { inset: 10%; }
 .eb-ambatron-portraits i {
   position: absolute;
   width: 23%;
@@ -354,10 +358,28 @@
   left: 6%; top: 37%;
   background: #1b1b1b url("/media/zass/0OmdDQqfvT.webp") 50% 34% / 156% no-repeat;
 }
+/* Use a compact, fixed silhouette within the width reserved for chat avatars. */
+.eb-message-frame[data-frame="ambatron"] { --avatar-animation: eb-ambatron-chat-spray; }
+.eb-message-frame[data-frame="ambatron"]:not([data-frame="none"])::after { z-index: 1; }
+.eb-message-frame[data-frame="ambatron"] > .message-avatar { position: relative; z-index: 2; }
+.eb-message-frame .eb-ambatron-trails { display: none; }
+.eb-message-frame .eb-ambatron-portraits { inset: 4%; }
+.eb-message-frame .eb-ambatron-portraits i { width: 22%; }
+.eb-message-frame .eb-ambatron-portraits i:nth-child(1) { left: 22%; top: 17%; }
+.eb-message-frame .eb-ambatron-portraits i:nth-child(3) { left: 78%; top: 17%; }
+.eb-message-frame .eb-ambatron-portraits i:nth-child(5) { left: 50%; top: 89%; }
+.eb-message-frame .eb-ambatron-portraits i:nth-child(even) { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .eb-ambatron-trails { animation: eb-ambatron-drip 3.8s ease-out infinite; }
   .eb-ambatron-portraits { animation: eb-ambatron-orbit 12s linear infinite; }
   .eb-ambatron-portraits i { animation: eb-ambatron-counterturn 12s linear infinite; }
+  .eb-message-frame .eb-ambatron-portraits,
+  .eb-message-frame .eb-ambatron-portraits i { animation: none; }
+  @keyframes eb-ambatron-chat-spray {
+    0%, 24%, 100% { opacity: 0; }
+    35% { opacity: .52; }
+    58% { opacity: 0; }
+  }
   .eb-frame-offscreen .eb-ambatron-trails,
   .eb-frame-offscreen .eb-ambatron-portraits,
   .eb-frame-offscreen .eb-ambatron-portraits i { animation-play-state: paused; }
