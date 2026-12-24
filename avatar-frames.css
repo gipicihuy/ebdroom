@@ -303,12 +303,21 @@
 }
 
 .eb-avatar-frame[data-frame="ambatron"] {
-  --avatar-art: url("avatar-frames/ambatron.svg?v=2");
-  --avatar-motion: url("avatar-frames/ambatron-motion.svg?v=2");
+  --avatar-art: url("avatar-frames/ambatron.svg?v=3");
+  --avatar-motion: url("avatar-frames/ambatron-motion.svg?v=3");
   --avatar-animation: eb-ambatron-spray;
-  --avatar-speed: 4.4s;
+  --avatar-speed: 3.8s;
 }
 .eb-avatar-frame[data-frame="ambatron"]:not([data-frame="none"])::after { opacity: 0; }
+.eb-ambatron-trails {
+  position: absolute;
+  z-index: 1;
+  inset: -43%;
+  background: url("avatar-frames/ambatron-trails.svg?v=1") center / contain no-repeat;
+  pointer-events: none;
+  opacity: 0;
+}
+.eb-message-frame .eb-ambatron-trails { inset: 0; }
 .eb-ambatron-portraits {
   position: absolute;
   z-index: 2;
@@ -324,7 +333,6 @@
   border-radius: 50%;
   border: 1px solid #f4f4f4;
   box-shadow: 0 0 0 1px #232323, 0 0 4px #ffffff78;
-  filter: grayscale(1);
 }
 .eb-ambatron-portraits i:nth-child(1) {
   left: 50%; top: 4%;
@@ -347,19 +355,30 @@
   background: #1b1b1b url("/media/zass/0OmdDQqfvT.webp") 50% 34% / 156% no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .eb-ambatron-trails { animation: eb-ambatron-drip 3.8s ease-out infinite; }
   .eb-ambatron-portraits { animation: eb-ambatron-orbit 12s linear infinite; }
   .eb-ambatron-portraits i { animation: eb-ambatron-counterturn 12s linear infinite; }
-  .eb-frame-offscreen > .eb-ambatron-portraits,
-  .eb-frame-offscreen > .eb-ambatron-portraits i { animation-play-state: paused; }
-  .message.grouped .eb-message-frame > .eb-ambatron-portraits,
-  .message.grouped .eb-message-frame > .eb-ambatron-portraits i { animation: none; }
+  .eb-frame-offscreen .eb-ambatron-trails,
+  .eb-frame-offscreen .eb-ambatron-portraits,
+  .eb-frame-offscreen .eb-ambatron-portraits i { animation-play-state: paused; }
+  .message.grouped .eb-message-frame .eb-ambatron-trails,
+  .message.grouped .eb-message-frame .eb-ambatron-portraits,
+  .message.grouped .eb-message-frame .eb-ambatron-portraits i { animation: none; }
   @keyframes eb-ambatron-orbit { to { transform: rotate(1turn); } }
   @keyframes eb-ambatron-counterturn { to { transform: rotate(-1turn); } }
   @keyframes eb-ambatron-spray {
-    0%, 30%, 100% { transform: scale(.76); opacity: 0; }
-    33% { transform: scale(.86); opacity: .55; }
-    40% { transform: scale(1); opacity: 1; }
-    57% { transform: scale(var(--frame-zoom, 1.13)); opacity: .35; }
-    66% { transform: scale(var(--frame-zoom, 1.13)); opacity: 0; }
+    0%, 22%, 100% { transform: scale(.76); opacity: 0; }
+    26% { transform: scale(.9); opacity: .6; }
+    32% { transform: scale(1); opacity: 1; }
+    48% { transform: scale(var(--frame-zoom, 1.16)); opacity: .3; }
+    52% { transform: rotate(-13deg) scale(.9); opacity: .48; }
+    59% { transform: rotate(-13deg) scale(var(--frame-zoom, 1.16)); opacity: .78; }
+    71% { transform: rotate(-13deg) scale(var(--frame-zoom, 1.16)); opacity: 0; }
+  }
+  @keyframes eb-ambatron-drip {
+    0%, 38%, 100% { transform: translateY(0) scale(.92); opacity: 0; }
+    49% { transform: translateY(1%) scale(1); opacity: .95; }
+    66% { transform: translateY(4%) scale(var(--frame-zoom, 1.11)); opacity: .63; }
+    87% { transform: translateY(9%) scale(var(--frame-zoom, 1.11)); opacity: 0; }
   }
 }

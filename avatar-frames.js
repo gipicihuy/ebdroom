@@ -20,7 +20,7 @@
   const allowed = new Set(catalogue.map(([id]) => id));
   const overlays = new Map([
     ['king', '<span class="eb-frame-overlay eb-king-emblems" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'],
-    ['ambatron', '<span class="eb-frame-overlay eb-ambatron-portraits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>']
+    ['ambatron', '<span class="eb-frame-overlay" aria-hidden="true"><span class="eb-ambatron-trails"></span><span class="eb-ambatron-portraits"><i></i><i></i><i></i><i></i><i></i></span></span>']
   ]);
   const selector = '[data-avatar-user]';
   const validUser = id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
