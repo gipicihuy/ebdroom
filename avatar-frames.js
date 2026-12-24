@@ -14,9 +14,14 @@
     ['glacier', 'Frost Crown'],
     ['volt', 'Thunder Ring'],
     ['venom', 'Venom Thorns'],
-    ['king', 'KING']
+    ['king', 'KING'],
+    ['ambatron', 'Ambatron']
   ]);
   const allowed = new Set(catalogue.map(([id]) => id));
+  const overlays = new Map([
+    ['king', '<span class="eb-frame-overlay eb-king-emblems" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'],
+    ['ambatron', '<span class="eb-frame-overlay eb-ambatron-portraits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>']
+  ]);
   const selector = '[data-avatar-user]';
   const validUser = id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   const clean = id => allowed.has(id) ? id : 'none';
@@ -39,11 +44,9 @@
     const previousFrame = el.dataset.frame;
     if (previousFrame === frame) return;
     el.dataset.frame = frame;
-    if (previousFrame === 'king') el.querySelector(':scope > .eb-king-emblems')?.remove();
-    if (frame === 'king') {
-      el.insertAdjacentHTML('beforeend',
-        '<span class="eb-king-emblems" aria-hidden="true"><i></i><i></i><i></i><i></i></span>');
-    }
+    if (overlays.has(previousFrame)) el.querySelector(':scope > .eb-frame-overlay')?.remove();
+    const overlay = overlays.get(frame);
+    if (overlay) el.insertAdjacentHTML('beforeend', overlay);
     if (roomAnimations && el.classList.contains('eb-message-frame')) {
       if (el.dataset.frame === 'none') {
         roomAnimations.unobserve(el);

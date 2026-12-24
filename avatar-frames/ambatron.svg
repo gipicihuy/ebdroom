@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="metal" x1="23" y1="16" x2="144" y2="139" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a279f8"/><stop offset=".36" stop-color="#2e253d"/><stop offset=".73" stop-color="#473049"/><stop offset="1" stop-color="#ff5c4a"/>
+    </linearGradient>
+    <mask id="face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask>
+  </defs>
+  <g mask="url(#face)" stroke-linejoin="round">
+    <circle cx="80" cy="80" r="50.5" stroke="#4b284b" stroke-width="10"/>
+    <path d="M19 57 23 38 47 15 67 13 80 4 93 13 113 15 137 38 141 57 154 68 144 84 143 105 130 128 107 141 91 141 80 154 69 141 53 141 30 128 17 105 16 84 6 68Z
+             M80 34A46 46 0 1 0 80 126 46 46 0 1 0 80 34Z" fill="url(#metal)" fill-rule="evenodd" stroke="#1e142b" stroke-width="2.6"/>
+    <circle cx="80" cy="80" r="46.7" stroke="#ffc8f6" stroke-width="2"/>
+    <circle cx="80" cy="80" r="53" stroke="#ff776f" stroke-width="1.6" stroke-dasharray="24 6 9 7"/>
+    <path d="M17 66l13-16 14-7 7-16 16-6M143 66l-13-16-14-7-7-16-16-6M22 92l12 6 3 15 15 7 8 14M138 92l-12 6-3 15-15 7-8 14" stroke="#63eaff" stroke-width="3"/>
+    <path d="M74 16h12l5 7-11 10-11-10zm0 120h12l5 5-11 10-11-10z" fill="#ff9d74" stroke="#ffdfb4" stroke-width="1.4"/>
+    <path d="m13 75 7 6-3 9-6-8zm134 0-7 6 3 9 6-8z" fill="#c478ff"/>
+  </g>
+</svg>
