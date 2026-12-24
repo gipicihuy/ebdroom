@@ -73,3 +73,7 @@ aset SVG di `avatar-frames/`, dan allowlist SQL. Jika menambah desain, sinkronka
 keempatnya dan buat migrasi constraint baru. Frame tidak memengaruhi VIP,
 centang biru, admin, atau status online. Saat migrasi belum diterapkan, chat
 tetap dapat digunakan dengan avatar standar.
+
+Frame versi animasi menggunakan dua layer SVG dengan rotasi CSS; animasi chat
+berhenti di luar viewport dan pada pengaturan reduced motion. Untuk koleksi
+Purple Black Hole, jalankan juga `supabase/migrations/20261224110000_avatar_decorations_blackhole.sql`.

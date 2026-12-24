@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-  <defs><linearGradient id="a" x1="13" y1="15" x2="107" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#abe9d4"/><stop offset=".48" stop-color="#78b3c7"/><stop offset="1" stop-color="#ccb8eb"/></linearGradient></defs>
-  <circle cx="60" cy="60" r="48" stroke="#526f83" stroke-width="2"/>
-  <path d="M11 70A50 50 0 0 1 80 14M39 106A50 50 0 0 0 109 50" stroke="url(#a)" stroke-width="4" stroke-linecap="round"/>
-  <path d="M8 45c-1-13 7-24 22-30M90 105c14-6 22-16 22-30" stroke="#a4dcd8" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="m100 20 5 7-5 7-5-7z" fill="#dbd1fa" stroke="#626e93"/>
-  <circle cx="16" cy="92" r="3.2" fill="#bae8df"/>
+<defs><linearGradient id="ice" x1="5" y1="20" x2="116" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#b2ffe1"/><stop offset=".35" stop-color="#37bbd2"/><stop offset=".72" stop-color="#8b7bdd"/><stop offset="1" stop-color="#e2d4ff"/></linearGradient></defs>
+<circle cx="60" cy="60" r="48" stroke="#243c5b" stroke-width="13"/><circle cx="60" cy="60" r="47" stroke="url(#ice)" stroke-width="9"/>
+<path d="M12 71A50 50 0 0 1 80 14M39 106A50 50 0 0 0 109 50" stroke="#d4fff3" stroke-width="3" stroke-linecap="round"/>
+<path d="M99 10 108 24 99 38 92 24zM20 84l9 14-9 14-7-14z" fill="url(#ice)" stroke="#d8e8ff" stroke-width="1.5"/>
 </svg>

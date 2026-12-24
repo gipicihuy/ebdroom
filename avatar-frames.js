@@ -3,7 +3,8 @@
 
   const catalogue = Object.freeze([
     ['none', 'Tanpa frame'], ['orbit', 'Silver Orbit'], ['sakura', 'Sakura'],
-    ['ember', 'Ember'], ['aurora', 'Aurora'], ['luna', 'Luna']
+    ['ember', 'Ember'], ['aurora', 'Aurora'], ['luna', 'Luna'],
+    ['blackhole', 'Purple Black Hole']
   ]);
   const allowed = new Set(catalogue.map(([id]) => id));
   const selector = '[data-avatar-user]';
@@ -15,8 +16,31 @@
   let client, account, channel, timer, generation = 0;
   let picker = null;
 
+  // Pause offscreen room avatars rather than spinning hundreds of layers on mobile.
+  const roomAnimations = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) entry.target.classList.toggle('eb-frame-offscreen', !entry.isIntersecting);
+      })
+    : null;
+
   function paint(el, id) {
-    if (el && el.dataset.frame !== clean(id)) el.dataset.frame = clean(id);
+    if (!el || el.dataset.frame === clean(id)) return;
+    el.dataset.frame = clean(id);
+    if (roomAnimations && el.classList.contains('eb-message-frame')) {
+      if (el.dataset.frame === 'none') {
+        roomAnimations.unobserve(el);
+        el.classList.remove('eb-frame-offscreen');
+      } else {
+        el.classList.add('eb-frame-offscreen');
+        roomAnimations.observe(el);
+      }
+    }
+  }
+
+  function releaseRoomAnimations(node) {
+    if (!roomAnimations || node.nodeType !== 1 || node.isConnected) return;
+    if (node.matches('.eb-message-frame')) roomAnimations.unobserve(node);
+    node.querySelectorAll('.eb-message-frame').forEach(el => roomAnimations.unobserve(el));
   }
 
   function repaint(ids) {
@@ -199,7 +223,10 @@
   }
 
   new MutationObserver(records => {
-    for (const record of records) for (const node of record.addedNodes) if (node.isConnected) scan(node);
+    for (const record of records) {
+      for (const node of record.removedNodes) releaseRoomAnimations(node);
+      for (const node of record.addedNodes) if (node.isConnected) scan(node);
+    }
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) scan(document, true); });
   window.ebAvatarFrames = { setAccount, bind, mountPicker, updatePreview, resetPicker };

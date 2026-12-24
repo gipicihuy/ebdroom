@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+<defs><radialGradient id="halo"><stop offset=".67" stop-color="#19082c" stop-opacity="0"/><stop offset=".72" stop-color="#35125d"/><stop offset=".84" stop-color="#8b37f5"/><stop offset=".92" stop-color="#5b19b5" stop-opacity=".8"/><stop offset="1" stop-color="#ad5bff" stop-opacity="0"/></radialGradient><linearGradient id="disk" x1="9" y1="10" x2="112" y2="109" gradientUnits="userSpaceOnUse"><stop stop-color="#fabdff"/><stop offset=".24" stop-color="#9a4cff"/><stop offset=".45" stop-color="#3e1180"/><stop offset=".72" stop-color="#dc85ff"/><stop offset="1" stop-color="#6b25d8"/></linearGradient></defs>
+<circle cx="60" cy="60" r="59" fill="url(#halo)"/>
+<circle cx="60" cy="60" r="47" stroke="#170a26" stroke-width="13"/>
+<circle cx="60" cy="60" r="47" stroke="url(#disk)" stroke-width="8.5"/>
+<circle cx="60" cy="60" r="42" stroke="#c97aff" stroke-width="2.2" stroke-opacity=".9"/>
+<path d="M7 65C4 37 29 9 60 8c-26 6-40 24-42 48l-5 12ZM113 55c3 28-22 56-53 57 26-6 40-24 42-48l5-12Z" fill="#7d25d9" stroke="#ad60ef" stroke-width="1.5"/>
+<path d="M14 42C20 21 42 10 60 10M106 78c-6 21-28 32-46 32" stroke="#f5bcff" stroke-width="3" stroke-linecap="round"/>
+</svg>
