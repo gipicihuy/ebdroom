@@ -1,6 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
-<g mask="url(#clear-face)">
-<g fill="#ffcc80" stroke="#f86b3b" stroke-width="1"><path d="M9 8 15 19 8 26 7 15zM151 7l-6 12 7 7 1-11zM4 105l13 7 1 9-11-6zM156 105l-13 7-1 9 11-6z"/><path d="m39 143 5-10 5 5-7 12zM121 143l-5-10-5 5 7 12z"/></g><path d="M10 44 19 60m131-16-9 16M34 116l16 8m76-8-16 8" stroke="#ffedb0" stroke-width="3" stroke-linecap="round"/>
-</g>
+  <defs>
+    <mask id="face"><rect width="160" height="160" fill="#fff"/><circle cx="80" cy="80" r="53" fill="#000"/></mask>
+    <linearGradient id="energy" x1="12" y1="150" x2="150" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff491c"/><stop offset=".47" stop-color="#ffe0a1"/><stop offset="1" stop-color="#ff491c"/>
+    </linearGradient>
+  </defs>
+  <g mask="url(#face)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 108l13 9 10 23M137 36l6 23-11 13 15 10M27 28l7 11-10 9m101 84 10-15 11-3" stroke="#ff491c" stroke-width="12" opacity=".13"/>
+    <path d="M13 108l13 9 10 23M137 36l6 23-11 13 15 10M27 28l7 11-10 9m101 84 10-15 11-3" stroke="#ff491c" stroke-width="6" opacity=".39"/>
+    <path d="M13 108l13 9 10 23M137 36l6 23-11 13 15 10M27 28l7 11-10 9m101 84 10-15 11-3" stroke="url(#energy)" stroke-width="2.6"/>
+    <g fill="#ffe0a1" stroke="#ff491c" stroke-width=".8">
+    <path d="M19 24l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M148 29l2 2 2 2-2 2-2 2-2-2-2-2 2-2Z"/>
+    <path d="M139 123l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M34 139l2 2 2 2-2 2-2 2-2-2-2-2 2-2Z"/>
+    </g>
+  </g>
 </svg>

@@ -7,5 +7,10 @@
 <path d="M37 17C37 8 58 3 80 3s43 5 43 14c0 5-17 10-43 10S37 22 37 17Z" stroke="#ffefab" stroke-width="3"/>
 <path d="m80 0 5 14 14 4-14 4-5 14-5-14-14-4 14-4z" fill="#fff3c2" stroke="#d4ac70" stroke-width="1.2"/>
 <path d="M46 119 65 128 80 146 95 128 114 119 104 140 80 157 56 140Z" fill="url(#gold)" stroke="#fff4c3" stroke-width="1.8"/><path d="m80 128 8 13-8 11-8-11z" fill="#f8fcff" stroke="#a98456" stroke-width="1.4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 17Q80-2 111 17M18 48L6 26l16 6-4-16 24 21M142 48l12-22-16 6 4-16-24 21M55 145l25 9 25-9" stroke="#0b0711" stroke-width="7" opacity=".88"/>
+    <path d="M49 17Q80-2 111 17M18 48L6 26l16 6-4-16 24 21M142 48l12-22-16 6 4-16-24 21M55 145l25 9 25-9" stroke="#ffbb50" stroke-width="4" opacity=".65"/>
+    <path d="M49 17Q80-2 111 17M18 48L6 26l16 6-4-16 24 21M142 48l12-22-16 6 4-16-24 21M55 145l25 9 25-9" stroke="#fff8d3" stroke-width="1.25" opacity=".9"/>
+  </g>
 </g>
 </svg>

@@ -1,8 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
-<g mask="url(#clear-face)">
-<g fill="#9dfaff" stroke="#eaffff" stroke-width="1"><circle cx="15" cy="15" r="5"/><circle cx="7" cy="36" r="3.3"/><circle cx="106" cy="10" r="4"/><circle cx="148" cy="145" r="5.5"/><circle cx="154" cy="124" r="2.8"/><circle cx="54" cy="150" r="3.7"/></g>
-<path d="M6 48Q22 16 52 12M154 112q-16 32-46 36" stroke="#deffff" stroke-width="3.5" stroke-linecap="round"/>
-<path d="m116 9 5 5-3 7-6-5zm-72 142-5-5 3-7 6 5z" fill="#a8e7f9"/>
-</g>
+  <defs>
+    <mask id="face"><rect width="160" height="160" fill="#fff"/><circle cx="80" cy="80" r="53" fill="#000"/></mask>
+    <linearGradient id="energy" x1="12" y1="150" x2="150" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#15aaff"/><stop offset=".47" stop-color="#cefcff"/><stop offset="1" stop-color="#15aaff"/>
+    </linearGradient>
+  </defs>
+  <g mask="url(#face)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 75q-4-19 13-31m123 44q2 20-16 33M118 21l12 9-2-8 13 12m-93 107-17-10 4 7-11-9" stroke="#15aaff" stroke-width="12" opacity=".13"/>
+    <path d="M12 75q-4-19 13-31m123 44q2 20-16 33M118 21l12 9-2-8 13 12m-93 107-17-10 4 7-11-9" stroke="#15aaff" stroke-width="6" opacity=".39"/>
+    <path d="M12 75q-4-19 13-31m123 44q2 20-16 33M118 21l12 9-2-8 13 12m-93 107-17-10 4 7-11-9" stroke="url(#energy)" stroke-width="2.6"/>
+    <g fill="#cefcff" stroke="#15aaff" stroke-width=".8">
+    <path d="M19 94l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M143 46l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M124 135l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M36 14l2 2 2 2-2 2-2 2-2-2-2-2 2-2Z"/>
+    <path d="M39 148l1.5 1.5 1.5 1.5-1.5 1.5-1.5 1.5-1.5-1.5-1.5-1.5 1.5-1.5Z"/>
+    </g>
+  </g>
 </svg>

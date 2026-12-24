@@ -1,8 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
-<g mask="url(#clear-face)">
-<path d="M4 15h17v3H4zm1 7h8v3H5zm139 57h14v3h-14zm6 6h8v3h-8zM5 146h17v3H5zm0 6h10v3H5zM140 4h16v3h-16z" fill="#85fff3"/>
-<path d="M15 68h-9v4h9m134 24h10v4h-10m-97 55h13v-3H52M116 7h9v3h-9" stroke="#ff68d5" stroke-width="2"/>
-<path d="M7 31 24 16l16-4M153 120l-13 16-20 8" stroke="#a8fff6" stroke-width="3.2" stroke-linecap="square"/>
-</g>
+  <defs>
+    <mask id="face"><rect width="160" height="160" fill="#fff"/><circle cx="80" cy="80" r="53" fill="#000"/></mask>
+    <linearGradient id="energy" x1="12" y1="150" x2="150" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#15f2ff"/><stop offset=".47" stop-color="#ffd8ff"/><stop offset="1" stop-color="#15f2ff"/>
+    </linearGradient>
+  </defs>
+  <g mask="url(#face)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 47l25 8-10-8 23 9M154 110l-25-8 10 8-23-9M5 120l24-12M155 40l-24 12" stroke="#15f2ff" stroke-width="12" opacity=".13"/>
+    <path d="M6 47l25 8-10-8 23 9M154 110l-25-8 10 8-23-9M5 120l24-12M155 40l-24 12" stroke="#15f2ff" stroke-width="6" opacity=".39"/>
+    <path d="M6 47l25 8-10-8 23 9M154 110l-25-8 10 8-23-9M5 120l24-12M155 40l-24 12" stroke="url(#energy)" stroke-width="2.6"/>
+    <g fill="#ffd8ff" stroke="#15f2ff" stroke-width=".8">
+    <path d="M14 83l2 2 2 2-2 2-2 2-2-2-2-2 2-2Z"/>
+    <path d="M147 69l2 2 2 2-2 2-2 2-2-2-2-2 2-2Z"/>
+    <path d="M52 11l1.5 1.5 1.5 1.5-1.5 1.5-1.5 1.5-1.5-1.5-1.5-1.5 1.5-1.5Z"/>
+    <path d="M108 143l1.5 1.5 1.5 1.5-1.5 1.5-1.5 1.5-1.5-1.5-1.5-1.5 1.5-1.5Z"/>
+    </g>
+  </g>
 </svg>

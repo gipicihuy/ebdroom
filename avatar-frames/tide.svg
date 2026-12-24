@@ -12,5 +12,10 @@
 <path d="M11 121Q9 111 19 110t8 10q14-5 12 8 8 0 6 10-12 18-29 4Z" fill="#d3f0f3" stroke="#518caa" stroke-width="1.7"/>
 <path d="M18 114 25 138M27 117l-2 21m11-13-11 13m16-3-16 3" stroke="#79b8d0" stroke-width="2" stroke-linecap="round"/>
 <path d="M144 27Q154 31 150 43l-5-7-9 2 2-9-8-5 9-3 2-9z" fill="#bfeaf9" stroke="#7dc6e3" stroke-width="1.4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 88q-5-37 24-52-9 28 6 39M151 70q9 35-23 56 12-28-7-40M40 144q23 11 41 6" stroke="#0b0711" stroke-width="7" opacity=".88"/>
+    <path d="M7 88q-5-37 24-52-9 28 6 39M151 70q9 35-23 56 12-28-7-40M40 144q23 11 41 6" stroke="#15aaff" stroke-width="4" opacity=".65"/>
+    <path d="M7 88q-5-37 24-52-9 28 6 39M151 70q9 35-23 56 12-28-7-40M40 144q23 11 41 6" stroke="#cefcff" stroke-width="1.25" opacity=".9"/>
+  </g>
 </g>
 </svg>

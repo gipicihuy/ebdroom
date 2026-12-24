@@ -16,5 +16,10 @@
 <path d="M10 16 3 42m154 16 1-20M2 95l5 31m149 5-11 17" stroke="#e7feff" stroke-width="2" stroke-linecap="square"/>
 <path d="M7 57 23 49m114 22 11-11M23 139l16 4m77 4 22-9" stroke="url(#signal)" stroke-width="3.3" stroke-linecap="square"/>
 <path d="m59 14 5-3 3 4-5 3zm8-4 5-3 3 4-5 3zm62 121 5-4 3 4-5 4zm9-8 5-4 3 4-5 4z" fill="#d5fefb"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 32l36 7-11-8 26 7M151 124l-36-7 11 8-26-7M17 15l24 8M145 147l-24-8" stroke="#0b0711" stroke-width="7" opacity=".88"/>
+    <path d="M8 32l36 7-11-8 26 7M151 124l-36-7 11 8-26-7M17 15l24 8M145 147l-24-8" stroke="#15f2ff" stroke-width="4" opacity=".65"/>
+    <path d="M8 32l36 7-11-8 26 7M151 124l-36-7 11 8-26-7M17 15l24 8M145 147l-24-8" stroke="#ffd8ff" stroke-width="1.25" opacity=".9"/>
+  </g>
 </g>
 </svg>

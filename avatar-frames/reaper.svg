@@ -13,5 +13,10 @@
 <path d="M3 18Q18 36 8 76L18 50 34 31 49 25 65 26 83 14Q34 3 3 18Z" fill="url(#edge)" opacity=".65"/>
 <path d="M144 39 158 47l-4 62-12 22-6-12 9-23z" fill="#384954" stroke="#8ed3b4" stroke-width="1.8"/>
 <path d="m142 117 12-13 3 11-10 19-7-6z" fill="#a3e4c4" stroke="#dbffda" stroke-width="1.4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M151 18Q115 1 84 9L120 19l-14 4 46 21M9 128q24 27 55 23l-25-10 8-5-24-7M135 68l17 14-6-30" stroke="#0b0711" stroke-width="7" opacity=".88"/>
+    <path d="M151 18Q115 1 84 9L120 19l-14 4 46 21M9 128q24 27 55 23l-25-10 8-5-24-7M135 68l17 14-6-30" stroke="#2bd58b" stroke-width="4" opacity=".65"/>
+    <path d="M151 18Q115 1 84 9L120 19l-14 4 46 21M9 128q24 27 55 23l-25-10 8-5-24-7M135 68l17 14-6-30" stroke="#d2ffe8" stroke-width="1.25" opacity=".9"/>
+  </g>
 </g>
 </svg>

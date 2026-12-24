@@ -1,10 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
-<g mask="url(#clear-face)">
-<defs><linearGradient id="flare" x1="0" y1="0" x2="155" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#8c42ef" stop-opacity=".12"/><stop offset=".28" stop-color="#d083ff"/><stop offset=".5" stop-color="#fff1ff"/><stop offset=".7" stop-color="#d564ff"/><stop offset="1" stop-color="#7426db" stop-opacity=".12"/></linearGradient></defs>
-<path d="M2 91C4 40 35 6 81 7c-24 7-44 21-52 42L15 77 9 93zM158 69c-2 51-33 85-79 84 24-7 44-21 52-42l14-28 6-16z" fill="url(#flare)"/>
-<path d="M2 92C8 46 31 21 58 15M158 68c-6 46-29 71-56 77" stroke="#f4bbff" stroke-width="3.5" stroke-linecap="round"/>
-<path d="m135 9 8 10-2 14-9-10-4-9zM20 133l8 4 5 12-13-4-7-7Z" fill="#542a92" stroke="#eeb0ff" stroke-width="1.5"/><path d="m151 40 3 8 5 2-5 2-3 8-3-8-6-2 6-2zM9 116l3-8 6-2-6-2-3-8-3 8-5 2 5 2z" fill="#ffe0ff"/>
-<circle cx="121" cy="145" r="3.5" fill="#f1a6ff"/><circle cx="39" cy="15" r="3.5" fill="#f1a6ff"/>
-</g>
+  <defs>
+    <mask id="face"><rect width="160" height="160" fill="#fff"/><circle cx="80" cy="80" r="53" fill="#000"/></mask>
+    <linearGradient id="energy" x1="12" y1="150" x2="150" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a831ff"/><stop offset=".47" stop-color="#f4adff"/><stop offset="1" stop-color="#a831ff"/>
+    </linearGradient>
+  </defs>
+  <g mask="url(#face)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 91q6 40 42 53m104-84q-8-31-35-42M14 50l13-6M141 110l-13 5" stroke="#a831ff" stroke-width="12" opacity=".13"/>
+    <path d="M7 91q6 40 42 53m104-84q-8-31-35-42M14 50l13-6M141 110l-13 5" stroke="#a831ff" stroke-width="6" opacity=".39"/>
+    <path d="M7 91q6 40 42 53m104-84q-8-31-35-42M14 50l13-6M141 110l-13 5" stroke="url(#energy)" stroke-width="2.6"/>
+    <g fill="#f4adff" stroke="#a831ff" stroke-width=".8">
+    <path d="M30 13l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M145 22l3 3 3 3-3 3-3 3-3-3-3-3 3-3Z"/>
+    <path d="M130 141l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M15 129l3 3 3 3-3 3-3 3-3-3-3-3 3-3Z"/>
+    <path d="M12 65l1.5 1.5 1.5 1.5-1.5 1.5-1.5 1.5-1.5-1.5-1.5-1.5 1.5-1.5Z"/>
+    <path d="M146 89l1.5 1.5 1.5 1.5-1.5 1.5-1.5 1.5-1.5-1.5-1.5-1.5 1.5-1.5Z"/>
+    </g>
+  </g>
 </svg>

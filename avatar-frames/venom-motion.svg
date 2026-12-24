@@ -1,6 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-<defs><mask id="clear-face"><rect width="160" height="160" fill="white"/><circle cx="80" cy="80" r="45.5" fill="black"/></mask></defs>
-<g mask="url(#clear-face)">
-<path transform="translate(70 152) scale(0.55)" d="M0 -7C3 -2 5 1 5 3.6A5 5 0 0 1-5 3.6C-5 1-3-2 0-7Z" fill="#7dff4f" stroke="#e8ffd0" stroke-width="1.1"/><path transform="translate(90 152) scale(0.55)" d="M0 -7C3 -2 5 1 5 3.6A5 5 0 0 1-5 3.6C-5 1-3-2 0-7Z" fill="#7dff4f" stroke="#e8ffd0" stroke-width="1.1"/><path transform="translate(80 146) scale(0.42)" d="M0 -7C3 -2 5 1 5 3.6A5 5 0 0 1-5 3.6C-5 1-3-2 0-7Z" fill="#7dff4f" stroke="#e8ffd0" stroke-width="1.1"/><circle cx="30" cy="40" r="2.2" fill="#9dff7a"/><circle cx="130" cy="42" r="2" fill="#9dff7a"/><circle cx="22" cy="104" r="1.8" fill="#9dff7a"/><circle cx="138" cy="108" r="2.4" fill="#9dff7a"/><circle cx="48" cy="22" r="1.6" fill="#c8ffb0"/><circle cx="112" cy="20" r="1.8" fill="#c8ffb0"/><path d="M36 52Q42 34 60 26M124 52Q118 34 100 26" stroke="#b9ff9a" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
-</g>
+  <defs>
+    <mask id="face"><rect width="160" height="160" fill="#fff"/><circle cx="80" cy="80" r="53" fill="#000"/></mask>
+    <linearGradient id="energy" x1="12" y1="150" x2="150" y2="10" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#66ef16"/><stop offset=".47" stop-color="#deffa5"/><stop offset="1" stop-color="#66ef16"/>
+    </linearGradient>
+  </defs>
+  <g mask="url(#face)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 77l14 8-11 13m139-15-14-8 11-13M50 146q30 5 60 0M21 109q18 7 19 24m99-82q-18-7-19-24" stroke="#66ef16" stroke-width="12" opacity=".13"/>
+    <path d="M9 77l14 8-11 13m139-15-14-8 11-13M50 146q30 5 60 0M21 109q18 7 19 24m99-82q-18-7-19-24" stroke="#66ef16" stroke-width="6" opacity=".39"/>
+    <path d="M9 77l14 8-11 13m139-15-14-8 11-13M50 146q30 5 60 0M21 109q18 7 19 24m99-82q-18-7-19-24" stroke="url(#energy)" stroke-width="2.6"/>
+    <g fill="#deffa5" stroke="#66ef16" stroke-width=".8">
+    <path d="M48 18l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M112 132l2.5 2.5 2.5 2.5-2.5 2.5-2.5 2.5-2.5-2.5-2.5-2.5 2.5-2.5Z"/>
+    <path d="M22 112l3 3 3 3-3 3-3 3-3-3-3-3 3-3Z"/>
+    <path d="M138 36l3 3 3 3-3 3-3 3-3-3-3-3 3-3Z"/>
+    </g>
+  </g>
 </svg>

@@ -9,5 +9,10 @@
 <path d="m112 9 4 11 11 4-11 4-4 11-4-11-11-4 11-4ZM139 48l4 10 10 4-10 4-4 10-4-10-10-4 10-4ZM130 99l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#e5dcff" stroke="#8f84bb" stroke-width="1.2"/>
 <path d="M81 137v12m0 0-7 5 7 5 7-5zM105 126v14m0 0-6 4 6 8 6-8z" stroke="#f1d49a" stroke-width="1.6" fill="#ffefb8"/>
 <circle cx="25" cy="49" r="6" fill="#9d89b0" opacity=".26"/><circle cx="19" cy="73" r="3" fill="#9d89b0" opacity=".32"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 47A72 72 0 0 1 89 8M105 144a69 69 0 0 0 46-80M10 112a74 74 0 0 0 45 34" stroke="#0b0711" stroke-width="7" opacity=".88"/>
+    <path d="M15 47A72 72 0 0 1 89 8M105 144a69 69 0 0 0 46-80M10 112a74 74 0 0 0 45 34" stroke="#ad9cff" stroke-width="4" opacity=".65"/>
+    <path d="M15 47A72 72 0 0 1 89 8M105 144a69 69 0 0 0 46-80M10 112a74 74 0 0 0 45 34" stroke="#fff0c4" stroke-width="1.25" opacity=".9"/>
+  </g>
 </g>
 </svg>

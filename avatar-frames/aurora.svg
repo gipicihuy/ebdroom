@@ -7,5 +7,10 @@
 <use href="#shard" transform="translate(34 26) rotate(-38) scale(1.0)"/><use href="#shard" transform="translate(14 60) rotate(-20) scale(.68)"/><use href="#shard" transform="translate(56 13) rotate(25) scale(.5)"/>
 <use href="#shard" transform="translate(126 134) rotate(142) scale(1.05)"/><use href="#shard" transform="translate(146 100) rotate(160) scale(.68)"/><use href="#shard" transform="translate(104 147) rotate(205) scale(.5)"/>
 <path d="M5 100C15 128 45 151 85 148M155 60C145 32 115 9 75 12" stroke="#b5ffeb" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 63C25 43 22 5 77 11S125 42 151 37M9 124C37 131 49 160 89 149S123 116 153 112" stroke="#0b0711" stroke-width="7" opacity=".88"/>
+    <path d="M5 63C25 43 22 5 77 11S125 42 151 37M9 124C37 131 49 160 89 149S123 116 153 112" stroke="#53f9cb" stroke-width="4" opacity=".65"/>
+    <path d="M5 63C25 43 22 5 77 11S125 42 151 37M9 124C37 131 49 160 89 149S123 116 153 112" stroke="#dcfffa" stroke-width="1.25" opacity=".9"/>
+  </g>
 </g>
 </svg>
